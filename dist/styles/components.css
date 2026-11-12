@@ -22,6 +22,8 @@
 @import './integration.css';
 /* スージーの部品（.suzy-*）。単独でも '@handy-jp/smologi-ui/suzy.css' で読める（v0.23.1）。 */
 @import './suzy.css';
+/* 共通のボタンと入力欄（v0.24.0）。 */
+@import './controls.css';
 
 @keyframes toast-enter {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }

@@ -72,6 +72,7 @@ export * from './components/CellPopover';
 export * from './components/GuideTour';
 export * from './components/SummaryTile';
 export * from './components/TonePill';
+export * from './components/Button';
 export * from './components/MessageThread';
 export * from './components/ReplyComposer';
 export * from './components/SplitInbox';

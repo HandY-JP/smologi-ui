@@ -16,6 +16,12 @@
   --accent-light: #fff7ed;
   --accent-on: #ffffff;
   --page-bg: #f9f1e8;
+  /* 共通のボタン（副）と入力欄の面・線・文字（styles/controls.css が読む）。Seller は暖色の灰色。 */
+  --sm-control-bg: #ffffff;
+  --sm-control-line: #d6cdc3;
+  --sm-control-ink: #2a2623;
+  --sm-control-hover: #faf7f3;
+  --sm-control-placeholder: #a79c93;
   /* ガラス（2026-09-23 ユーザー決定: 納品プラン作成の下部ガラスピル基準に統一。
      v0.1.5: ライトは面を塗らない「透明＋blur＋内側ハイライト＋落ち影」の上質レシピ。縁も持たない）。
      blur/saturate は部品側（.sb-glass-surface）が持つ固定値。ここは暖色（Seller）。 */
