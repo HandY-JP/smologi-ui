@@ -48,6 +48,7 @@ export * from "./components/CellPopover.js";
 export * from "./components/GuideTour.js";
 export * from "./components/SummaryTile.js";
 export * from "./components/TonePill.js";
+export * from "./components/Button.js";
 export * from "./components/MessageThread.js";
 export * from "./components/ReplyComposer.js";
 export * from "./components/SplitInbox.js";

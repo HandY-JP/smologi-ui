@@ -20,6 +20,8 @@
 
 /* 連携ページ・ショップ設定の部品（v0.14.0）。単独でも '@handy-jp/smologi-ui/integration.css' で読める。 */
 @import './integration.css';
+/* 共通のボタンと入力欄（v0.24.0）。 */
+@import './controls.css';
 
 @keyframes toast-enter {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }

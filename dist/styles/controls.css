@@ -1,0 +1,96 @@
+/* @handy/smologi-ui — 共通のボタンと入力欄（v0.24.0）。
+ *
+ * ボタンは 3 種類（主 / 副 / 危険）+ 文字だけ、高さは 2 段（標準 40 / 小 32）。角は 8px。
+ * 上部の道具バーや下部のガラスの帯の中だけ丸（.sm-btn-pill）にする。
+ * 入力欄は角 8・高さ 40 の 1 種類（小は 32）。
+ *
+ *   <button class="sm-btn sm-btn-primary">保存する</button>
+ *   <button class="sm-btn sm-btn-secondary sm-btn-sm">やり直す</button>
+ *   <input class="sm-field" />
+ *
+ * React からは Button / buttonClass / FIELD_CLASS（src/components/Button.tsx）を使う。
+ * 色はアプリのトークン（--sb-accent-bg / --accent-on / --accent-ring）と、下の --sm-control-* を読む。
+ * --sm-control-* はアプリ別の tokens/<app>.css で上書きできる（Seller は暖色）。
+ * display だけは :where() で詳細度 0 にしてある（hidden / md:inline-flex などのユーティリティが勝つように）。
+ */
+/* 明るいテーマの既定値は各 var() の fallback に書いてある（:root で定義すると、あとから読まれたこのファイルが
+   tokens/<app>.css の値を上書きしてしまうため）。 */
+html.theme-dark {
+  --sm-control-bg: var(--dc-bg-white, #1e293b);
+  --sm-control-line: var(--dc-border-gray-300, #475569);
+  --sm-control-ink: var(--dc-text-gray-800, #f4f4f5);
+  --sm-control-hover: var(--dc-hover-bg-gray-50, #252a33);
+  --sm-control-placeholder: var(--dc-text-gray-300, #858b96);
+  --sm-danger-line: var(--dc-border-rose-300, #8e2d41);
+  --sm-danger-ink: var(--dc-text-rose-600, #fb7185);
+  --sm-danger-hover: var(--dc-bg-rose-50, #441f2b);
+}
+
+:where(.sm-btn) { display: inline-flex; }
+.sm-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, filter 120ms ease;
+}
+.sm-btn:disabled,
+.sm-btn[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
+.sm-btn:focus-visible { outline: 2px solid var(--sb-accent-bg, #2563eb); outline-offset: 2px; }
+
+/* 小（一覧の行・道具バー）。指で押す幅（md 未満）では 40 に戻す。 */
+.sm-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; line-height: 20px; }
+@media (max-width: 767px) {
+  .sm-btn-sm { height: 40px; padding: 0 16px; }
+}
+
+/* 主: その画面でいちばん大事な 1 つだけ。色はアプリのアクセント。 */
+.sm-btn-primary { background-color: var(--sb-accent-bg, #2563eb); color: var(--accent-on, #ffffff); }
+.sm-btn-primary:hover:not(:disabled) { filter: brightness(0.94); }
+
+/* 副: 白地に線。 */
+.sm-btn-secondary { background-color: var(--sm-control-bg, #ffffff); border-color: var(--sm-control-line, #d1d5db); color: var(--sm-control-ink, #1f2937); }
+.sm-btn-secondary:hover:not(:disabled) { background-color: var(--sm-control-hover, #f9fafb); }
+
+/* 危険: 削除・取り消し。赤い線と赤い文字（塗らない）。 */
+.sm-btn-danger { background-color: var(--sm-control-bg, #ffffff); border-color: var(--sm-danger-line, #fda4af); color: var(--sm-danger-ink, #be123c); }
+.sm-btn-danger:hover:not(:disabled) { background-color: var(--sm-danger-hover, #fff1f2); }
+
+/* 文字だけ: 行の中の軽い操作。 */
+.sm-btn-ghost { padding: 0 8px; background-color: transparent; color: var(--sb-label, #6b7280); }
+.sm-btn-ghost:hover:not(:disabled) { background-color: var(--sb-hover, #f3f4f6); color: var(--sb-text, #1f2937); }
+
+/* 丸: 道具バー・ガラスの帯の中だけ。 */
+.sm-btn-pill { border-radius: 9999px; }
+
+/* 入力欄（input / select / textarea）。高さだけは :where() で詳細度 0（textarea の h-20 などのユーティリティが勝つように）。 */
+:where(.sm-field) { height: 40px; }
+:where(textarea.sm-field) { height: auto; }
+:where(.sm-field-sm) { height: 32px; }
+.sm-field {
+  padding: 0 12px;
+  border: 1px solid var(--sm-control-line, #d1d5db);
+  border-radius: 8px;
+  background-color: var(--sm-control-bg, #ffffff);
+  color: var(--sm-control-ink, #1f2937);
+  font-size: 14px;
+  line-height: 22px;
+}
+textarea.sm-field { padding: 8px 12px; }
+.sm-field::placeholder { color: var(--sm-control-placeholder, #9ca3af); }
+.sm-field:focus { outline: none; border-color: var(--sb-accent-bg, #2563eb); box-shadow: 0 0 0 3px var(--accent-ring, rgba(37, 99, 235, 0.15)); }
+.sm-field:disabled { cursor: not-allowed; opacity: 0.5; }
+.sm-field-sm { padding: 0 8px; }
+@media (max-width: 767px) {
+  :where(.sm-field-sm) { height: 40px; }
+  .sm-field-sm { padding: 0 12px; }
+}
