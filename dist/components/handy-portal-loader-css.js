@@ -1,16 +1,15 @@
 const HP_BALL_CSS = `
 .hp-ball {
   --hp-ball-accent: var(--sb-accent-bg, #2563eb);
-  --hp-ball-track: rgb(var(--surface-muted, 228 232 239));
-  --hp-ball-muted: rgb(var(--ink-muted, 91 101 117));
-  --hp-ball-ink: rgb(var(--ink, 31 41 55));
+  --hp-ball-track: color-mix(in srgb, currentColor 14%, transparent);
+  --hp-ball-muted: color-mix(in srgb, currentColor 68%, transparent);
   --hp-ball-dot: rgb(var(--surface, 255 255 255));
-  --hp-ball-line: rgb(var(--line-strong, 203 210 220));
+  --hp-ball-line: color-mix(in srgb, currentColor 28%, transparent);
   box-sizing: border-box;
   transition: opacity 300ms ease;
 }
 .hp-ball *, .hp-ball *::before, .hp-ball *::after { box-sizing: border-box; }
-.hp-ball.is-failed { --hp-ball-accent: rgb(var(--ink-faint, 150 158 172)); }
+.hp-ball.is-failed { --hp-ball-accent: color-mix(in srgb, currentColor 38%, transparent); }
 .hp-ball.is-done { opacity: 0; pointer-events: none; }
 .hp-ball--page { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 40vh; padding: 16px; }
 .hp-ball--screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--page-bg, rgb(var(--canvas, 246 247 251))); }
@@ -29,11 +28,11 @@ const HP_BALL_CSS = `
 .hp-ball__roll--card .hp-ball__dot { width: 10px; height: 10px; margin-left: -5px; }
 .hp-ball__roll--card .hp-ball__dot::after { right: 1.5px; top: 3.75px; width: 2.5px; height: 2.5px; }
 
-.hp-ball__status { width: 100%; min-height: 36px; text-align: center; font-size: var(--sm-text-note, 12px); line-height: var(--sm-leading-note, 18px); color: var(--hp-ball-muted); }
-.hp-ball__status > span { display: block; min-height: 18px; transition: opacity 110ms ease; }
+.hp-ball__status { width: 100%; min-height: 36px; text-align: center; font-size: var(--sm-text-note, 12px); line-height: var(--sm-leading-note, 18px); }
+.hp-ball__status > span { display: block; min-height: 18px; color: var(--hp-ball-muted); transition: opacity 110ms ease; }
 .hp-ball__status > .is-out { opacity: 0; }
-.hp-ball.is-failed .hp-ball__status > span:first-child { color: var(--hp-ball-ink); font-weight: var(--sm-weight-strong, 600); }
-.hp-ball__retry { margin-top: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--hp-ball-line); border-radius: 8px; background: var(--hp-ball-dot); color: var(--hp-ball-ink); font: inherit; font-size: var(--sm-text-note, 12px); font-weight: var(--sm-weight-strong, 600); cursor: pointer; }
+.hp-ball.is-failed .hp-ball__status > span:first-child { color: inherit; font-weight: var(--sm-weight-strong, 600); }
+.hp-ball__retry { margin-top: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--hp-ball-line); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: var(--sm-text-note, 12px); font-weight: var(--sm-weight-strong, 600); cursor: pointer; }
 .hp-ball__retry:focus-visible { outline: 2px solid var(--hp-ball-accent); outline-offset: 2px; }
 
 .hp-ball-hop { position: relative; display: inline-block; flex: none; width: 10px; height: 16px; vertical-align: middle; }

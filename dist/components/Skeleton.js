@@ -12,7 +12,7 @@ function BoneStyle() {
 }
 function SkeletonBox({
   className = "",
-  tone = "muted",
+  tone,
   style
 }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [

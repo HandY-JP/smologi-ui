@@ -27,7 +27,7 @@ function BoneStyle() {
  */
 export function SkeletonBox({
   className = '',
-  tone = 'muted',
+  tone,
   style,
 }: {
   className?: string;
