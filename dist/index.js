@@ -61,6 +61,7 @@ export * from "./components/ErrorBanner.js";
 export * from "./components/SortIndicator.js";
 export * from "./components/Skeleton.js";
 export * from "./components/HandyPortalLoader.js";
+export * from "./lib/loading-progress.js";
 export * from "./components/ProductThumb.js";
 export * from "./components/ProductCells.js";
 export * from "./components/ThemeIcon.js";

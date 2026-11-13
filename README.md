@@ -628,20 +628,26 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 - `PeriodProgress` — `start?` / `end?` / `now?`、`showLabel?`。細い進み線＋「あと◯日」「本日まで」「◯日後に開始」「終了」。計算は純関数 `computePeriodState`（`lib/period`）。
 - `SettingsToggle` のつまみの白指定を `--accent-on`（入）／`bg-white`（切）に変更。
 
-### 読み込み表示（v0.6.0）
+### 読み込み表示（v0.6.0 → 玉に作り替え・次の版）
+
+線の上を玉が転がる表示。**CSS は部品自身が持つ**（`hp-ball-*`、React 19 の `<style href precedence>` で head に 1 回）ので、`styles.css` を読んでいないアプリも版を上げるだけで同じ見た目になる。
 
 ```tsx
-import { HandyPortalLoader, LoadingIndicator, DualRingLoader } from '@handy-jp/smologi-ui';
+import { HandyPortalLoader, LoadingBall } from '@handy-jp/smologi-ui';
 
-<HandyPortalLoader />                       {/* page: 表のスケルトン + リング */}
-<HandyPortalLoader variant="inline" />      {/* 小さな枠内 */}
-<HandyPortalLoader variant="screen" />      {/* 全面オーバーレイ（--page-bg） */}
-<HandyPortalLoader mark={<MyBrandMark />} /> {/* リングをアプリ独自のマークに差し替え */}
+<HandyPortalLoader />                          {/* page: 中央（min-height 40vh）。線＋玉＋文 */}
+<HandyPortalLoader variant="screen" />         {/* 全面（--page-bg） */}
+<HandyPortalLoader variant="inline" />         {/* 親の幅いっぱいの細い線＋小さい玉だけ（文なし） */}
+<HandyPortalLoader actualProgress={pct} />     {/* 実進捗（0〜100）を 60〜100% の位置に反映 */}
+<HandyPortalLoader onRetry={reload} error={failed} done={loaded} />
+<button><LoadingBall /> 保存中…</button>        {/* ボタンの中の弾む玉（色は currentColor） */}
 ```
 
-CSS（`.hp-*`）は `styles.css` に入っている。色は `--sb-accent-bg`、枠・背景は
-`--hp-panel-border` / `--hp-panel-bg` / `--hp-inline-border` / `--hp-head-bg` で上書きできる
-（未指定は Logistic の見た目。B2B は `--sb-line` / `--sb-panel` などに向ける）。
+- props: `label`（読み上げ用・画面には出さない）/ `variant` / `actualProgress` / `onRetry`（渡すと 30 秒超で「やり直す」、失敗で「もう一度読み込む」）/ `error`（true か文言。玉を止めて灰色）/ `done`（0.3 秒で消える）/ `mark`（互換のため受けるだけで使わない）。
+- 文: 60%未満「画面を準備しています」→ 75%未満「データを読み込んでいます」→「もう少しで表示します」。10 秒超で「いつもより時間がかかっています」、30 秒超で「通信が混み合っています。このままお待ちください」。
+- 0.3 秒より短い待ちは何も出さない（場所は先に確保）。`prefers-reduced-motion` では玉を出さず線が伸びるだけ。
+- 進み方の計算は `getAutomaticLoadingProgress` / `getDisplayedLoadingProgress`（`lib/loading-progress`、Seller から移した）と、玉用の切り捨てなし版 `getSmoothLoadingProgress` / `getSmoothDisplayedProgress`。
+- **移行**: 旧 skeleton（`.hp-skeleton-line` / `.hp-inline-*` / `.hp-page-*` / `.hp-skeleton-ring`）と `--hp-panel-border` などの上書き変数、`dark-compat-core.css` の同名ルールは削除。`DualRingLoader` / `LoadingIndicator`（`.hp-dual-ring*` / `.hp-loading-*`）はそのまま使える。アプリ側が自前の `globals.css` に写していた旧 `.hp-*` は不要になる。
 
 ### 共通サイドバー本体 `AppSidebar`（v0.11.0）
 
