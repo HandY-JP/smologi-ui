@@ -649,6 +649,37 @@ import { HandyPortalLoader, LoadingBall } from '@handy-jp/smologi-ui';
 - 進み方の計算は `getAutomaticLoadingProgress` / `getDisplayedLoadingProgress`（`lib/loading-progress`、Seller から移した）と、玉用の切り捨てなし版 `getSmoothLoadingProgress` / `getSmoothDisplayedProgress`。
 - **移行**: 旧 skeleton（`.hp-skeleton-line` / `.hp-inline-*` / `.hp-page-*` / `.hp-skeleton-ring`）と `--hp-panel-border` などの上書き変数、`dark-compat-core.css` の同名ルールは削除。`DualRingLoader` / `LoadingIndicator`（`.hp-dual-ring*` / `.hp-loading-*`）はそのまま使える。アプリ側が自前の `globals.css` に写していた旧 `.hp-*` は不要になる。
 
+### 読み込みの共通部品（第2段）と置き換えの手引き
+
+CSS は部品自身が持つ（アプリ側で足さない）。import 例: `import { LoadingBall, InlineLoading, BusyLabel, ListSkeleton, CardSkeleton, SkeletonBox, LoadError, LOADING_TEXT } from '@handy-jp/smologi-ui';`
+
+| 部品 | props | 使いどころ |
+|---|---|---|
+| `LoadingBall` | `size?: 'sm'｜'md'`、`className` | 弾む玉（色は `currentColor`）。手書きの `animate-spin` の輪の置き換え |
+| `InlineLoading` | `label?`（既定「読み込み中…」）、`size?`、`className` | 玉＋文。`role="status"`。色は親の文字色 |
+| `BusyLabel` | `busy`、`busyText?`（無ければ玉だけ）、`children` | ボタンの中身を包む。通常と読み込み中を同じ grid セルに重ね、出ていない方を `visibility:hidden` ＝ボタンの幅が変わらない。`disabled` は触らない |
+| `ListSkeleton` | `rows?`（5）、`columns?: number｜string[]`（3）、`showHeader?`、`thumb?`、`className` | 行・表の骨組み |
+| `CardSkeleton` | `lines?`（3）、`className` | カードの骨組み |
+| `SkeletonBox` | `className`（寸法）、`tone?`、`style?` | 灰色の箱 1 つ（2.8s で 1→0.62 の明滅、reduced-motion で止まる）。既存の `Skeleton` は同じものの別名（tone ごとの背景クラスもそのまま） |
+| `LoadError` | `message?`、`onRetry?`（あれば「もう一度読み込む」）、`className` | 失敗の表示 |
+| `LOADING_TEXT` | — | `'読み込み中…'` |
+
+置き換えの決まり: **変えるのは見た目と文言だけ。条件式・`disabled`・state・effect・イベントは触らない。**
+
+| 今の書き方 | 置き換え先 |
+|---|---|
+| 手書きの輪（`animate-spin` の span / svg） | `<LoadingBall />`（大きい所は `size="md"`、余白の className は引き継ぐ） |
+| 名前つきの輪の部品（`Spinner` など） | 中身を `LoadingBall` の薄い包みにする（利用箇所は変えない） |
+| `DualRingLoader` / `LoadingIndicator` の利用 | `LoadingBall` か `InlineLoading`（全面の覆いは `HandyPortalLoader variant="screen"`） |
+| 回る更新アイコン | そのまま残す |
+| 文字だけ「読み込み中...」「読込中」「Loading...」 | `読み込み中…`（隣に輪があれば `InlineLoading`） |
+| 「保存中...」「送信中」 | 言葉はそのまま末尾を「…」に（名詞・状態名・DB の値・API の文字列は触らない） |
+| `{busy ? '保存中...' : '保存'}` | `<BusyLabel busy={busy} busyText="保存中…">保存</BusyLabel>` |
+| 単純な骨組みの重複 | `ListSkeleton` / `CardSkeleton` |
+| 画面専用の骨組み | 形は残し、箱だけ `SkeletonBox` |
+
+`done` で 0.3 秒かけて消える動きは `HandyPortalLoader` の props のみ（呼び出し側が unmount する場合、部品側だけでは遅らせられない）。
+
 ### 共通サイドバー本体 `AppSidebar`（v0.11.0）
 
 Seller（AmazonSidebar / SellerNav）と Smologi（CustomerSidebar / AdminSidebar）を一本化した部品。**この版ではどのアプリも切り替えていない**（部品を足しただけ）。

@@ -42,9 +42,11 @@ export const HP_BALL_CSS = `
 
 .hp-ball-hop { position: relative; display: inline-block; flex: none; width: 10px; height: 16px; vertical-align: middle; }
 .hp-ball-hop > i { position: absolute; left: 1px; bottom: 1px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: hp-ball-hop 0.62s infinite; }
+.hp-ball-hop--md { --hp-ball-hop-y: -11px; width: 14px; height: 22px; }
+.hp-ball-hop--md > i { left: 1.5px; bottom: 1.5px; width: 11px; height: 11px; }
 @keyframes hp-ball-hop {
   0%, 100% { transform: translateY(0) scale(1.1, 0.88); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  50% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  50% { transform: translateY(var(--hp-ball-hop-y, -8px)); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

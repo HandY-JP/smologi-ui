@@ -16,9 +16,13 @@ export declare function LoadingIndicator({ size, className, label, mark, }: {
     label?: string;
     mark?: ReactNode;
 }): import("react").JSX.Element;
-/** ボタンの中などに置く、小さく弾む玉（色は currentColor）。 */
-export declare function LoadingBall({ className }: {
+/**
+ * 小さく弾む玉（色は currentColor）。ボタンの中・行の中・一部更新に置く。
+ * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）。
+ */
+export declare function LoadingBall({ className, size }: {
     className?: string;
+    size?: 'sm' | 'md';
 }): import("react").JSX.Element;
 /**
  * アプリ共通の読み込み表示（線の上を玉が転がる）。進み具合は疑似進捗（最初の2.4秒で60%、その後ゆっくり90%まで）。

@@ -86,6 +86,7 @@ export * from './components/integration/index';
 export * from './components/ErrorBanner';
 export * from './components/SortIndicator';
 export * from './components/Skeleton';
+export * from './components/LoadingParts';
 export * from './components/HandyPortalLoader';
 export * from './lib/loading-progress';
 export * from './components/ProductThumb';

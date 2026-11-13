@@ -72,10 +72,13 @@ function BallStyle() {
   );
 }
 
-/** ボタンの中などに置く、小さく弾む玉（色は currentColor）。 */
-export function LoadingBall({ className = '' }: { className?: string }) {
+/**
+ * 小さく弾む玉（色は currentColor）。ボタンの中・行の中・一部更新に置く。
+ * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）。
+ */
+export function LoadingBall({ className = '', size = 'sm' }: { className?: string; size?: 'sm' | 'md' }) {
   return (
-    <span className={`hp-ball-hop ${className}`.trim()} aria-hidden="true">
+    <span className={`hp-ball-hop${size === 'md' ? ' hp-ball-hop--md' : ''} ${className}`.trim()} aria-hidden="true">
       <BallStyle />
       <i />
     </span>

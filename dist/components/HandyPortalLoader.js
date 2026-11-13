@@ -31,8 +31,8 @@ function LoadingIndicator({
 function BallStyle() {
   return /* @__PURE__ */ jsx("style", { href: "hp-ball-loader", precedence: "hp-ball-loader", children: HP_BALL_CSS });
 }
-function LoadingBall({ className = "" }) {
-  return /* @__PURE__ */ jsxs("span", { className: `hp-ball-hop ${className}`.trim(), "aria-hidden": "true", children: [
+function LoadingBall({ className = "", size = "sm" }) {
+  return /* @__PURE__ */ jsxs("span", { className: `hp-ball-hop${size === "md" ? " hp-ball-hop--md" : ""} ${className}`.trim(), "aria-hidden": "true", children: [
     /* @__PURE__ */ jsx(BallStyle, {}),
     /* @__PURE__ */ jsx("i", {})
   ] });
