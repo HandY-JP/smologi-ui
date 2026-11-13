@@ -7,7 +7,7 @@ export const HP_PARTS_CSS = `
 .hp-busy__hold[data-hold="hidden"] { visibility: hidden; }
 .hp-busy__hold[data-hold="clear"] { opacity: 0; }
 .hp-busy__hold { display: inline-flex; align-items: center; gap: inherit; max-width: 100%; }
-.hp-busy__layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: visible; }
+.hp-busy__layer { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .hp-busy__run { flex: none; display: inline-flex; align-items: center; gap: 6px; }
 .hp-busy__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .hp-load-error { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: var(--sm-text-note, 12px); line-height: var(--sm-leading-note, 18px); color: currentColor; font-weight: var(--sm-weight-strong, 600); }

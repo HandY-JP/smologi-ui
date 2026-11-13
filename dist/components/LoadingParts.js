@@ -26,6 +26,23 @@ function BusyLabel({
   if (!busy) return /* @__PURE__ */ jsx(Fragment, { children });
   return /* @__PURE__ */ jsx(BusyOverlay, { busyText, children });
 }
+function getBusyAvailableWidth(wrapWidth, leftSpace, rightSpace) {
+  const l = Math.max(0, leftSpace);
+  const r = Math.max(0, rightSpace);
+  const centered = Math.abs(l - r) <= 1.5;
+  return wrapWidth + (centered ? 2 * Math.min(l, r) : 0);
+}
+function measureAvailableWidth(wrap) {
+  const wrapRect = wrap.getBoundingClientRect();
+  const parent = wrap.parentElement;
+  if (!parent) return wrapRect.width;
+  const cs = window.getComputedStyle(parent);
+  const pr = parent.getBoundingClientRect();
+  const innerLeft = pr.left + parent.clientLeft + (parseFloat(cs.paddingLeft) || 0);
+  const innerRight = pr.left + parent.clientLeft + parent.clientWidth - (parseFloat(cs.paddingRight) || 0);
+  if (parent.clientWidth === 0) return wrapRect.width;
+  return getBusyAvailableWidth(wrapRect.width, wrapRect.left - innerLeft, innerRight - wrapRect.right);
+}
 function BusyOverlay({ busyText, children }) {
   const wrapRef = useRef(null);
   const runRef = useRef(null);
@@ -33,7 +50,7 @@ function BusyOverlay({ busyText, children }) {
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {
     if (!hasText) return;
-    const wrap = wrapRef.current?.getBoundingClientRect().width ?? 0;
+    const wrap = wrapRef.current ? measureAvailableWidth(wrapRef.current) : 0;
     const run = runRef.current?.getBoundingClientRect().width ?? 0;
     if (run > wrap + 0.5) setFits(false);
   }, [hasText]);
@@ -65,6 +82,7 @@ export {
   BusyLabel,
   InlineLoading,
   LOADING_TEXT,
-  LoadError
+  LoadError,
+  getBusyAvailableWidth
 };
 //# sourceMappingURL=LoadingParts.js.map

@@ -52,6 +52,30 @@ export function BusyLabel({
   return <BusyOverlay busyText={busyText}>{children}</BusyOverlay>;
 }
 
+/**
+ * 読み込み中の文を出してよい幅。wrapper の幅に、親（ボタン）の中の空きを足す。
+ * 空きを使ってよいのは wrapper が親の中で左右均等（中央寄せ）のときだけ。左寄せ・右寄せ・他の子と並ぶときは wrapper の幅のまま。
+ * `leftSpace` / `rightSpace` は wrapper から親の内側の端（border・padding の内側）までの距離。
+ */
+export function getBusyAvailableWidth(wrapWidth: number, leftSpace: number, rightSpace: number): number {
+  const l = Math.max(0, leftSpace);
+  const r = Math.max(0, rightSpace);
+  const centered = Math.abs(l - r) <= 1.5;
+  return wrapWidth + (centered ? 2 * Math.min(l, r) : 0);
+}
+
+function measureAvailableWidth(wrap: HTMLElement): number {
+  const wrapRect = wrap.getBoundingClientRect();
+  const parent = wrap.parentElement;
+  if (!parent) return wrapRect.width;
+  const cs = window.getComputedStyle(parent);
+  const pr = parent.getBoundingClientRect();
+  const innerLeft = pr.left + parent.clientLeft + (parseFloat(cs.paddingLeft) || 0);
+  const innerRight = pr.left + parent.clientLeft + parent.clientWidth - (parseFloat(cs.paddingRight) || 0);
+  if (parent.clientWidth === 0) return wrapRect.width;
+  return getBusyAvailableWidth(wrapRect.width, wrapRect.left - innerLeft, innerRight - wrapRect.right);
+}
+
 function BusyOverlay({ busyText, children }: { busyText?: ReactNode; children: ReactNode }) {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const runRef = useRef<HTMLSpanElement>(null);
@@ -60,7 +84,7 @@ function BusyOverlay({ busyText, children }: { busyText?: ReactNode; children: R
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {
     if (!hasText) return;
-    const wrap = wrapRef.current?.getBoundingClientRect().width ?? 0;
+    const wrap = wrapRef.current ? measureAvailableWidth(wrapRef.current) : 0;
     const run = runRef.current?.getBoundingClientRect().width ?? 0;
     if (run > wrap + 0.5) setFits(false);
   }, [hasText]);

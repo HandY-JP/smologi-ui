@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BusyLabel, CardSkeleton, InlineLoading, ListSkeleton, LoadError, LOADING_TEXT, LoadingBall, Skeleton, SkeletonBox } from '../src/index';
+import { getBusyAvailableWidth, BusyLabel, CardSkeleton, InlineLoading, ListSkeleton, LoadError, LOADING_TEXT, LoadingBall, Skeleton, SkeletonBox } from '../src/index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const body = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, '');
@@ -68,6 +68,22 @@ describe('読み込みの共通部品', () => {
     act(() => root2.unmount());
     spy2.mockRestore();
     host.remove();
+  });
+
+  it('getBusyAvailableWidth: 中央寄せのときだけ親の空きを足す', () => {
+    // 幅いっぱいのボタンの中で wrapper だけが中央（ログインの「次へ」）
+    expect(getBusyAvailableWidth(24, 172, 172)).toBe(368);
+    // min-width つき（左右 40 ずつ空き）
+    expect(getBusyAvailableWidth(30, 40, 40)).toBe(110);
+    // 内容ぴったり
+    expect(getBusyAvailableWidth(24, 0, 0)).toBe(24);
+    // 左寄せ・右寄せ・他の子と並ぶ（アイコン）: wrapper の幅のまま
+    expect(getBusyAvailableWidth(24, 0, 344)).toBe(24);
+    expect(getBusyAvailableWidth(24, 344, 0)).toBe(24);
+    expect(getBusyAvailableWidth(24, 30, 90)).toBe(24);
+    // 誤差 1.5px までは中央扱い、負の値は 0
+    expect(getBusyAvailableWidth(24, 10, 11)).toBe(24 + 20);
+    expect(getBusyAvailableWidth(24, -3, -3)).toBe(24);
   });
 
   it('LoadingBall lg', () => {
