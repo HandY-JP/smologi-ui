@@ -110,25 +110,32 @@ interface EngineInput {
 /**
  * 進みの計算と玉の描画。玉・線は毎フレーム DOM を直接動かし（再描画しない）、
  * 文・注記・「出してよいか」だけが変わったときに state を更新する。
- * 開始時刻は sessionStorage に残し、同じ場所の再マウントで巻き戻らないようにする。
+ * sessionStorage に残すのは「進み具合の開始時刻」だけ（同じ場所の再マウントで玉が巻き戻らないように）。
+ * 10 秒・30 秒の注記は、この部品がマウントされた時刻から数える。
+ * 失敗・完了で消え切った後・reduced-motion（250ms ごと）では回し続けない。幅はマウント時と ResizeObserver で測る。
  */
 function useLoaderEngine(input: EngineInput) {
   const ballRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLElement>(null);
   const [stage, setStage] = useState<Stage>({ text: 'prep', note: 'none', shown: false });
   const latest = useRef(input);
+  const kick = useRef<() => void>(() => {});
+  const resetRequested = useRef(false);
   useEffect(() => {
     latest.current = input;
+    kick.current();
   });
 
   useEffect(() => {
     const key = `${STORAGE_PREFIX}${window.location.pathname}`;
-    let startedAt = Date.now();
+    const mountedAtInit = Date.now();
+    let mountedAt = mountedAtInit;
+    let startedAt = mountedAtInit;
     try {
       const saved = window.sessionStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved) as { startedAt?: number; savedAt?: number };
-        if (typeof parsed.startedAt === 'number' && typeof parsed.savedAt === 'number' && Date.now() - parsed.savedAt < 1_500) {
+        if (typeof parsed.startedAt === 'number' && typeof parsed.savedAt === 'number' && mountedAtInit - parsed.savedAt < 1_500) {
           startedAt = parsed.startedAt;
         }
       }
@@ -136,31 +143,54 @@ function useLoaderEngine(input: EngineInput) {
       // 復元できなくても 1% から始める。
     }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    let cur = 1;
+    // 引き継いだときは、玉が左から走り直さないよう今の位置から始める。
+    let cur = startedAt === mountedAtInit ? 1 : getSmoothDisplayedProgress(getSmoothLoadingProgress(mountedAtInit - startedAt));
     let last = performance.now();
     let wasFailed = false;
     let finished = false;
+    let running = false;
     let raf = 0;
+    let timer = 0;
+    let trackWidth = 0;
+    let ballSize = 0;
 
+    const measure = () => {
+      const ball = ballRef.current;
+      trackWidth = ball?.parentElement?.clientWidth ?? 0;
+      ballSize = ball?.offsetWidth ?? 0;
+    };
+    measure();
+    const track = ballRef.current?.parentElement;
+    const observer = typeof ResizeObserver === 'undefined' || !track ? null : new ResizeObserver(measure);
+    if (track) observer?.observe(track);
+
+    const schedule = () => {
+      if (reduce) timer = window.setTimeout(() => frame(performance.now()), 250);
+      else raf = window.requestAnimationFrame(frame);
+    };
     const frame = (t: number) => {
-      raf = window.requestAnimationFrame(frame);
       const { actualProgress, failed, done } = latest.current;
       const dt = Math.min(100, t - last);
       last = t;
       if (failed) {
+        // 止める。やり直し（failed が false に戻る）で kick されて再開する。
         wasFailed = true;
+        running = false;
         return;
       }
-      if (wasFailed) {
-        // やり直し: 最初から数え直す。
+      if (wasFailed || resetRequested.current) {
+        // やり直し: 進み具合も注記も最初から数え直す。
         wasFailed = false;
+        resetRequested.current = false;
         finished = false;
-        startedAt = Date.now();
+        mountedAt = Date.now();
+        startedAt = mountedAt;
         cur = 1;
       }
-      const elapsed = Date.now() - startedAt;
-      const target = done ? 100 : getSmoothDisplayedProgress(getSmoothLoadingProgress(elapsed), actualProgress);
-      cur = Math.max(cur, cur + (target - cur) * (1 - Math.exp(-dt / 70)));
+      const now = Date.now();
+      const progressElapsed = now - startedAt;
+      const target = done ? 100 : getSmoothDisplayedProgress(getSmoothLoadingProgress(progressElapsed), actualProgress);
+      cur = Math.max(cur, cur + (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt / 70)));
       if (target >= 100 && cur > 99.8) cur = 100;
       if (cur >= 100 && !finished) {
         finished = true;
@@ -172,25 +202,41 @@ function useLoaderEngine(input: EngineInput) {
       }
 
       const ball = ballRef.current;
-      const track = ball?.parentElement;
-      if (ball && track) {
-        const holding = !done && cur > 84 && !reduce;
-        const rock = holding ? Math.sin(elapsed / 420) * 0.6 * Math.min(1, (cur - 84) / 3) : 0;
-        const size = ball.offsetWidth;
-        const x = ((cur + rock) / 100) * (track.clientWidth - size) + size / 2;
-        ball.style.transform = `translateX(${x.toFixed(1)}px) rotate(${((x / (size / 2)) * 57.3).toFixed(0)}deg)`;
+      if (ball && !reduce && ballSize > 0) {
+        const holding = !done && cur > 84;
+        const rock = holding ? Math.sin(progressElapsed / 420) * 0.6 * Math.min(1, (cur - 84) / 3) : 0;
+        const x = ((cur + rock) / 100) * (trackWidth - ballSize) + ballSize / 2;
+        ball.style.transform = `translateX(${x.toFixed(1)}px) rotate(${((x / (ballSize / 2)) * 57.3).toFixed(0)}deg)`;
       }
       if (fillRef.current) fillRef.current.style.width = `${cur.toFixed(1)}%`;
 
+      const mountedElapsed = now - mountedAt;
       const text: Stage['text'] = cur < 60 ? 'prep' : cur < 75 ? 'load' : 'soon';
-      const note: Stage['note'] = done ? 'none' : elapsed > 30_000 ? 'busy' : elapsed > 10_000 ? 'slow' : 'none';
-      const shown = elapsed >= 300;
+      const note: Stage['note'] = done ? 'none' : mountedElapsed > 30_000 ? 'busy' : mountedElapsed > 10_000 ? 'slow' : 'none';
+      const shown = progressElapsed >= 300;
       setStage((prev) => (prev.text === text && prev.note === note && prev.shown === shown ? prev : { text, note, shown }));
+
+      // 消え切ったら止める（done が false に戻れば kick で再開）。
+      if (done && cur >= 100 && finished) {
+        running = false;
+        return;
+      }
+      schedule();
     };
-    raf = window.requestAnimationFrame(frame);
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      schedule();
+    };
+    kick.current = start;
+    start();
 
     return () => {
+      kick.current = () => {};
+      observer?.disconnect();
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       if (finished || wasFailed) return;
       try {
         window.sessionStorage.setItem(key, JSON.stringify({ startedAt, savedAt: Date.now() }));
@@ -200,7 +246,14 @@ function useLoaderEngine(input: EngineInput) {
     };
   }, []);
 
-  return { ballRef, fillRef, stage };
+  /** 「やり直す」を押したとき、onRetry の前に呼ぶ。進み具合と注記の時計を最初に戻す。 */
+  const reset = () => {
+    resetRequested.current = true;
+    setStage({ text: 'prep', note: 'none', shown: false });
+    kick.current();
+  };
+
+  return { ballRef, fillRef, stage, reset };
 }
 
 /** 文の入れ替え。110ms で薄くなってから替え、位置は動かさない。 */
@@ -249,7 +302,7 @@ export function HandyPortalLoader({
   done?: boolean;
 }) {
   const failed = Boolean(error);
-  const { ballRef, fillRef, stage } = useLoaderEngine({ actualProgress, failed, done });
+  const { ballRef, fillRef, stage, reset } = useLoaderEngine({ actualProgress, failed, done });
   const inline = variant === 'inline';
   const main = failed ? (typeof error === 'string' ? error : FAILED_TEXT) : TEXTS[stage.text];
   const note = failed ? '' : NOTES[stage.note];
@@ -267,12 +320,15 @@ export function HandyPortalLoader({
           <i className="hp-ball__dot" ref={ballRef} />
           <i className="hp-ball__fill" ref={fillRef} />
         </div>
-        {inline ? null : (
+        {inline && !failed ? null : (
           <div className="hp-ball__status">
             <FadeText text={main} />
             <span>{note}</span>
             {onRetry && retryLabel ? (
-              <button type="button" className="hp-ball__retry" onClick={onRetry}>
+              <button type="button" className="hp-ball__retry" onClick={() => {
+                  reset();
+                  onRetry();
+                }}>
                 {retryLabel}
               </button>
             ) : null}

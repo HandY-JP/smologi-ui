@@ -54,46 +54,72 @@ function useLoaderEngine(input) {
   const fillRef = useRef(null);
   const [stage, setStage] = useState({ text: "prep", note: "none", shown: false });
   const latest = useRef(input);
+  const kick = useRef(() => {
+  });
+  const resetRequested = useRef(false);
   useEffect(() => {
     latest.current = input;
+    kick.current();
   });
   useEffect(() => {
     const key = `${STORAGE_PREFIX}${window.location.pathname}`;
-    let startedAt = Date.now();
+    const mountedAtInit = Date.now();
+    let mountedAt = mountedAtInit;
+    let startedAt = mountedAtInit;
     try {
       const saved = window.sessionStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (typeof parsed.startedAt === "number" && typeof parsed.savedAt === "number" && Date.now() - parsed.savedAt < 1500) {
+        if (typeof parsed.startedAt === "number" && typeof parsed.savedAt === "number" && mountedAtInit - parsed.savedAt < 1500) {
           startedAt = parsed.startedAt;
         }
       }
     } catch {
     }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    let cur = 1;
+    let cur = startedAt === mountedAtInit ? 1 : getSmoothDisplayedProgress(getSmoothLoadingProgress(mountedAtInit - startedAt));
     let last = performance.now();
     let wasFailed = false;
     let finished = false;
+    let running = false;
     let raf = 0;
+    let timer = 0;
+    let trackWidth = 0;
+    let ballSize = 0;
+    const measure = () => {
+      const ball = ballRef.current;
+      trackWidth = ball?.parentElement?.clientWidth ?? 0;
+      ballSize = ball?.offsetWidth ?? 0;
+    };
+    measure();
+    const track = ballRef.current?.parentElement;
+    const observer = typeof ResizeObserver === "undefined" || !track ? null : new ResizeObserver(measure);
+    if (track) observer?.observe(track);
+    const schedule = () => {
+      if (reduce) timer = window.setTimeout(() => frame(performance.now()), 250);
+      else raf = window.requestAnimationFrame(frame);
+    };
     const frame = (t) => {
-      raf = window.requestAnimationFrame(frame);
       const { actualProgress, failed, done } = latest.current;
       const dt = Math.min(100, t - last);
       last = t;
       if (failed) {
         wasFailed = true;
+        running = false;
         return;
       }
-      if (wasFailed) {
+      if (wasFailed || resetRequested.current) {
         wasFailed = false;
+        resetRequested.current = false;
         finished = false;
-        startedAt = Date.now();
+        mountedAt = Date.now();
+        startedAt = mountedAt;
         cur = 1;
       }
-      const elapsed = Date.now() - startedAt;
-      const target = done ? 100 : getSmoothDisplayedProgress(getSmoothLoadingProgress(elapsed), actualProgress);
-      cur = Math.max(cur, cur + (target - cur) * (1 - Math.exp(-dt / 70)));
+      const now = Date.now();
+      const progressElapsed = now - startedAt;
+      const target = done ? 100 : getSmoothDisplayedProgress(getSmoothLoadingProgress(progressElapsed), actualProgress);
+      cur = Math.max(cur, cur + (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt / 70)));
       if (target >= 100 && cur > 99.8) cur = 100;
       if (cur >= 100 && !finished) {
         finished = true;
@@ -103,23 +129,38 @@ function useLoaderEngine(input) {
         }
       }
       const ball = ballRef.current;
-      const track = ball?.parentElement;
-      if (ball && track) {
-        const holding = !done && cur > 84 && !reduce;
-        const rock = holding ? Math.sin(elapsed / 420) * 0.6 * Math.min(1, (cur - 84) / 3) : 0;
-        const size = ball.offsetWidth;
-        const x = (cur + rock) / 100 * (track.clientWidth - size) + size / 2;
-        ball.style.transform = `translateX(${x.toFixed(1)}px) rotate(${(x / (size / 2) * 57.3).toFixed(0)}deg)`;
+      if (ball && !reduce && ballSize > 0) {
+        const holding = !done && cur > 84;
+        const rock = holding ? Math.sin(progressElapsed / 420) * 0.6 * Math.min(1, (cur - 84) / 3) : 0;
+        const x = (cur + rock) / 100 * (trackWidth - ballSize) + ballSize / 2;
+        ball.style.transform = `translateX(${x.toFixed(1)}px) rotate(${(x / (ballSize / 2) * 57.3).toFixed(0)}deg)`;
       }
       if (fillRef.current) fillRef.current.style.width = `${cur.toFixed(1)}%`;
+      const mountedElapsed = now - mountedAt;
       const text = cur < 60 ? "prep" : cur < 75 ? "load" : "soon";
-      const note = done ? "none" : elapsed > 3e4 ? "busy" : elapsed > 1e4 ? "slow" : "none";
-      const shown = elapsed >= 300;
+      const note = done ? "none" : mountedElapsed > 3e4 ? "busy" : mountedElapsed > 1e4 ? "slow" : "none";
+      const shown = progressElapsed >= 300;
       setStage((prev) => prev.text === text && prev.note === note && prev.shown === shown ? prev : { text, note, shown });
+      if (done && cur >= 100 && finished) {
+        running = false;
+        return;
+      }
+      schedule();
     };
-    raf = window.requestAnimationFrame(frame);
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      schedule();
+    };
+    kick.current = start;
+    start();
     return () => {
+      kick.current = () => {
+      };
+      observer?.disconnect();
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       if (finished || wasFailed) return;
       try {
         window.sessionStorage.setItem(key, JSON.stringify({ startedAt, savedAt: Date.now() }));
@@ -127,7 +168,12 @@ function useLoaderEngine(input) {
       }
     };
   }, []);
-  return { ballRef, fillRef, stage };
+  const reset = () => {
+    resetRequested.current = true;
+    setStage({ text: "prep", note: "none", shown: false });
+    kick.current();
+  };
+  return { ballRef, fillRef, stage, reset };
 }
 function FadeText({ text }) {
   const [shownText, setShownText] = useState(text);
@@ -152,7 +198,7 @@ function HandyPortalLoader({
   done = false
 }) {
   const failed = Boolean(error);
-  const { ballRef, fillRef, stage } = useLoaderEngine({ actualProgress, failed, done });
+  const { ballRef, fillRef, stage, reset } = useLoaderEngine({ actualProgress, failed, done });
   const inline = variant === "inline";
   const main = failed ? typeof error === "string" ? error : FAILED_TEXT : TEXTS[stage.text];
   const note = failed ? "" : NOTES[stage.note];
@@ -166,10 +212,13 @@ function HandyPortalLoader({
         /* @__PURE__ */ jsx("i", { className: "hp-ball__dot", ref: ballRef }),
         /* @__PURE__ */ jsx("i", { className: "hp-ball__fill", ref: fillRef })
       ] }),
-      inline ? null : /* @__PURE__ */ jsxs("div", { className: "hp-ball__status", children: [
+      inline && !failed ? null : /* @__PURE__ */ jsxs("div", { className: "hp-ball__status", children: [
         /* @__PURE__ */ jsx(FadeText, { text: main }),
         /* @__PURE__ */ jsx("span", { children: note }),
-        onRetry && retryLabel ? /* @__PURE__ */ jsx("button", { type: "button", className: "hp-ball__retry", onClick: onRetry, children: retryLabel }) : null
+        onRetry && retryLabel ? /* @__PURE__ */ jsx("button", { type: "button", className: "hp-ball__retry", onClick: () => {
+          reset();
+          onRetry();
+        }, children: retryLabel }) : null
       ] })
     ] })
   ] });

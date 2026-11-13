@@ -95,17 +95,70 @@ describe('HandyPortalLoader（玉）', () => {
     expect(q('.hp-ball')!.getAttribute('aria-busy')).toBe('false');
   });
 
-  it('同じ場所の再マウントで開始時刻を引き継ぐ（巻き戻らない）', () => {
+  it('同じ場所の再マウントでは進み具合だけ引き継ぎ、10 秒・30 秒の注記はマウントから数え直す', () => {
     mount(h(HandyPortalLoader));
-    advance(12_000);
+    advance(8_000);
     act(() => root.unmount());
     host.remove();
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
     mount(h(HandyPortalLoader));
-    advance(100);
+    advance(300);
+    advance(200);
+    expect(q('.hp-ball')!.className).not.toContain('is-waiting');
+    expect(q('.hp-ball__status')!.textContent).toContain('もう少しで表示します');
+    expect(q('.hp-ball__status')!.textContent).not.toContain('いつもより時間がかかっています');
+    advance(10_500);
     expect(q('.hp-ball__status')!.textContent).toContain('いつもより時間がかかっています');
+  });
+
+  it('「やり直す」を押すと onRetry の前に時計（進み具合と注記）が最初に戻る', () => {
+    const order: string[] = [];
+    mount(h(HandyPortalLoader, { onRetry: () => order.push(q('.hp-ball__status')!.textContent ?? '') }));
+    advance(31_000);
+    expect(q('.hp-ball__retry')).not.toBeNull();
+    act(() => q('.hp-ball__retry')!.click());
+    // onRetry が呼ばれた時点で注記は消えている
+    expect(order).toHaveLength(1);
+    expect(order[0]).toBeDefined();
+    advance(400);
+    expect(q('.hp-ball__retry')).toBeNull();
+    expect(q('.hp-ball__status')!.textContent).toContain('画面を準備しています');
+    expect(q('.hp-ball__status')!.textContent).not.toContain('混み合っています');
+    advance(10_500);
+    expect(q('.hp-ball__status')!.textContent).toContain('いつもより時間がかかっています');
+  });
+
+  it('error のあと error を外すと（やり直し）時計が最初に戻る', () => {
+    mount(h(HandyPortalLoader, { error: true }));
+    advance(40_000);
+    mount(h(HandyPortalLoader, { error: false }));
+    advance(400);
+    expect(q('.hp-ball__status')!.textContent).toContain('画面を準備しています');
+    expect(q('.hp-ball__status')!.textContent).not.toContain('混み合っています');
+  });
+
+  it('inline でも error のときは失敗の文と「もう一度読み込む」を出す', () => {
+    const onRetry = vi.fn();
+    mount(h(HandyPortalLoader, { variant: 'inline', error: true, onRetry }));
+    expect(q('.hp-ball--inline .hp-ball__status')!.textContent).toContain('読み込めませんでした');
+    const btn = q('.hp-ball__retry')!;
+    expect(btn.textContent).toBe('もう一度読み込む');
+    act(() => btn.click());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    mount(h(HandyPortalLoader, { variant: 'inline' }));
+    expect(q('.hp-ball__status')).toBeNull();
+  });
+
+  it('done で消え切ったらフレームを回し続けない', () => {
+    const raf = vi.spyOn(window, 'requestAnimationFrame');
+    mount(h(HandyPortalLoader, { done: true }));
+    advance(2_000);
+    const calls = raf.mock.calls.length;
+    advance(2_000);
+    expect(raf.mock.calls.length).toBe(calls);
+    raf.mockRestore();
   });
 });
 

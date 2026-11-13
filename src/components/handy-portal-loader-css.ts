@@ -16,9 +16,9 @@ export const HP_BALL_CSS = `
 .hp-ball *, .hp-ball *::before, .hp-ball *::after { box-sizing: border-box; }
 .hp-ball.is-failed { --hp-ball-accent: rgb(var(--ink-faint, 150 158 172)); }
 .hp-ball.is-done { opacity: 0; pointer-events: none; }
-.hp-ball--page { display: flex; align-items: center; justify-content: center; min-height: 40vh; padding: 16px; }
+.hp-ball--page { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 40vh; padding: 16px; }
 .hp-ball--screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--page-bg, rgb(var(--canvas, 246 247 251))); }
-.hp-ball--inline { padding: 12px 0; }
+.hp-ball--inline { width: 100%; padding: 12px 0; }
 .hp-ball__stack { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .hp-ball__late { transition: opacity 300ms ease; }
 .hp-ball.is-waiting .hp-ball__late { visibility: hidden; }
