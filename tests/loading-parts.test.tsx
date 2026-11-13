@@ -25,17 +25,53 @@ describe('読み込みの共通部品', () => {
     expect(body(renderToStaticMarkup(h(LoadingBall, { size: 'md', className: 'mr-1' })))).toContain('hp-ball-hop hp-ball-hop--md mr-1');
   });
 
-  it('BusyLabel: 通常と読み込み中を重ね、出ていない方だけ hidden（幅が変わらない）', () => {
-    const idle = body(renderToStaticMarkup(h(BusyLabel, { busy: false, busyText: '保存中…' }, '保存')));
-    expect(idle).toContain('保存');
-    expect(idle).toContain('保存中…');
-    expect(idle).toMatch(/<span data-hidden="false">保存<\/span>/);
-    expect(idle).toMatch(/data-hidden="true" aria-hidden="true"/);
-    const busy = body(renderToStaticMarkup(h(BusyLabel, { busy: true, busyText: '保存中…' }, '保存')));
-    expect(busy).toMatch(/<span data-hidden="true">保存<\/span>/);
-    expect(busy).toMatch(/data-hidden="false" aria-hidden="false"/);
-    // 玉だけ
-    expect(body(renderToStaticMarkup(h(BusyLabel, { busy: true }, '送信')))).toContain('hp-ball-hop');
+  it('BusyLabel: busy でないときは children だけ（DOM は包む前と同じ）', () => {
+    const idle = renderToStaticMarkup(h(BusyLabel, { busy: false, busyText: '取り込み中…' }, '保存'));
+    expect(idle).toBe('保存');
+  });
+
+  it('BusyLabel: busy のとき children を hidden で残して幅を保ち、玉＋文を重ねる（読み込み用の層は絶対配置）', () => {
+    const html = body(renderToStaticMarkup(h(BusyLabel, { busy: true, busyText: '保存中…' }, '保存')));
+    expect(html).toContain('class="hp-busy__hold" data-hold="hidden" aria-hidden="true">保存');
+    expect(html).toContain('hp-busy__layer');
+    expect(html).toContain('hp-ball-hop');
+    expect(html).toContain('<span>保存中…</span>');
+    expect(html).not.toContain('role="status"');
+    // 文が無いときは玉だけ。children は読み上げに残す（hidden / aria-hidden にしない）
+    const ballOnly = body(renderToStaticMarkup(h(BusyLabel, { busy: true }, '送信')));
+    expect(ballOnly).toContain('data-hold="clear"');
+    expect(ballOnly).not.toContain('aria-hidden="true">送信');
+  });
+
+  it('BusyLabel: 文が普段の幅に収まらないときは玉だけにして、文は sr-only に残す', () => {
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const w = this.classList.contains('hp-busy__run') ? 90 : this.classList.contains('hp-busy') ? 24 : 0;
+      return { width: w, height: 20, top: 0, left: 0, right: w, bottom: 20, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(h(BusyLabel, { busy: true, busyText: '取り込み中…' }, 'はい')));
+    expect(host.querySelector('.hp-busy__sr')!.textContent).toBe('取り込み中…');
+    expect(host.querySelector('.hp-busy__run')!.textContent).toBe('');
+    act(() => root.unmount());
+    spy.mockRestore();
+    // 収まるときは文を出す
+    const spy2 = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const w = this.classList.contains('hp-busy__run') ? 50 : this.classList.contains('hp-busy') ? 100 : 0;
+      return { width: w, height: 20, top: 0, left: 0, right: w, bottom: 20, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+    const root2 = createRoot(host);
+    act(() => root2.render(h(BusyLabel, { busy: true, busyText: '保存中…' }, '保存する内容')));
+    expect(host.querySelector('.hp-busy__sr')).toBeNull();
+    expect(host.querySelector('.hp-busy__run')!.textContent).toBe('保存中…');
+    act(() => root2.unmount());
+    spy2.mockRestore();
+    host.remove();
+  });
+
+  it('LoadingBall lg', () => {
+    expect(body(renderToStaticMarkup(h(LoadingBall, { size: 'lg' })))).toContain('hp-ball-hop hp-ball-hop--lg');
   });
 
   it('LoadError: 既定の文、onRetry があるときだけ「もう一度読み込む」', () => {

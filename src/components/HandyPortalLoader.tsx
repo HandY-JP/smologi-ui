@@ -74,11 +74,11 @@ function BallStyle() {
 
 /**
  * 小さく弾む玉（色は currentColor）。ボタンの中・行の中・一部更新に置く。
- * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）。
+ * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）/ 'lg'（全面の覆い・カードの中央用）。
  */
-export function LoadingBall({ className = '', size = 'sm' }: { className?: string; size?: 'sm' | 'md' }) {
+export function LoadingBall({ className = '', size = 'sm' }: { className?: string; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <span className={`hp-ball-hop${size === 'md' ? ' hp-ball-hop--md' : ''} ${className}`.trim()} aria-hidden="true">
+    <span className={`hp-ball-hop${size === 'sm' ? '' : ` hp-ball-hop--${size}`} ${className}`.trim()} aria-hidden="true">
       <BallStyle />
       <i />
     </span>

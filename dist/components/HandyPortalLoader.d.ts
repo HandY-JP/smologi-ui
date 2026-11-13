@@ -18,11 +18,11 @@ export declare function LoadingIndicator({ size, className, label, mark, }: {
 }): import("react").JSX.Element;
 /**
  * 小さく弾む玉（色は currentColor）。ボタンの中・行の中・一部更新に置く。
- * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）。
+ * size: 'sm'（既定・今の輪と同じくらい）/ 'md'（一回り大きい）/ 'lg'（全面の覆い・カードの中央用）。
  */
 export declare function LoadingBall({ className, size }: {
     className?: string;
-    size?: 'sm' | 'md';
+    size?: 'sm' | 'md' | 'lg';
 }): import("react").JSX.Element;
 /**
  * アプリ共通の読み込み表示（線の上を玉が転がる）。進み具合は疑似進捗（最初の2.4秒で60%、その後ゆっくり90%まで）。

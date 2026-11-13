@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LoadingBall } from './HandyPortalLoader';
 import { HP_PARTS_CSS } from './loading-parts-css';
 
@@ -22,7 +22,7 @@ export function InlineLoading({
   className = '',
 }: {
   label?: ReactNode;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }) {
   return (
@@ -35,9 +35,9 @@ export function InlineLoading({
 }
 
 /**
- * ボタンの中身を包む。通常の中身と読み込み中の中身を同じ grid セルに重ね、出ていない方を `visibility: hidden`
- * にするので、busy が変わってもボタンの幅・高さは動かない。ボタン本体・`disabled` は呼び出し側のまま。
- * `busyText` が無ければ玉だけ。
+ * ボタンの中身を包む。busy でないときは `children` だけを描く（DOM・幅・見た目は包む前と同じ）。
+ * busy のときは `children` を `visibility: hidden` で残して幅を保ち、その上に玉（＋ `busyText`）を中央に重ねる。
+ * `busyText` が普段の幅に収まらないときは玉だけにして、文は読み上げ用に残す。ボタン本体・`disabled` は呼び出し側のまま。
  */
 export function BusyLabel({
   busy,
@@ -48,13 +48,35 @@ export function BusyLabel({
   busyText?: ReactNode;
   children: ReactNode;
 }) {
+  if (!busy) return <>{children}</>;
+  return <BusyOverlay busyText={busyText}>{children}</BusyOverlay>;
+}
+
+function BusyOverlay({ busyText, children }: { busyText?: ReactNode; children: ReactNode }) {
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const runRef = useRef<HTMLSpanElement>(null);
+  const hasText = busyText !== undefined && busyText !== null && busyText !== false;
+  // 初回（SSR を含む）は玉＋文字で描き、レイアウト前に一度だけ測って収まらなければ玉だけにする。
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    if (!hasText) return;
+    const wrap = wrapRef.current?.getBoundingClientRect().width ?? 0;
+    const run = runRef.current?.getBoundingClientRect().width ?? 0;
+    if (run > wrap + 0.5) setFits(false);
+  }, [hasText]);
+  const showText = hasText && fits;
   return (
-    <span className="hp-busy">
+    <span className="hp-busy" ref={wrapRef}>
       <PartsStyle />
-      <span data-hidden={busy}>{children}</span>
-      <span data-hidden={!busy} aria-hidden={!busy}>
-        <LoadingBall />
-        {busyText}
+      <span className="hp-busy__hold" data-hold={hasText ? 'hidden' : 'clear'} aria-hidden={hasText ? true : undefined}>
+        {children}
+      </span>
+      <span className="hp-busy__layer">
+        <span className="hp-busy__run" ref={runRef}>
+          <LoadingBall />
+          {showText ? <span>{busyText}</span> : null}
+        </span>
+        {hasText && !showText ? <span className="hp-busy__sr">{busyText}</span> : null}
       </span>
     </span>
   );

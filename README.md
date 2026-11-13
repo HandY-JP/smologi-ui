@@ -655,9 +655,9 @@ CSS は部品自身が持つ（アプリ側で足さない）。import 例: `imp
 
 | 部品 | props | 使いどころ |
 |---|---|---|
-| `LoadingBall` | `size?: 'sm'｜'md'`、`className` | 弾む玉（色は `currentColor`）。手書きの `animate-spin` の輪の置き換え |
-| `InlineLoading` | `label?`（既定「読み込み中…」）、`size?`、`className` | 玉＋文。`role="status"`。色は親の文字色 |
-| `BusyLabel` | `busy`、`busyText?`（無ければ玉だけ）、`children` | ボタンの中身を包む。通常と読み込み中を同じ grid セルに重ね、出ていない方を `visibility:hidden` ＝ボタンの幅が変わらない。`disabled` は触らない |
+| `LoadingBall` | `size?: 'sm'｜'md'｜'lg'`、`className` | 弾む玉（色は `currentColor`）。手書きの `animate-spin` の輪の置き換え。`lg` は全面の覆い・カードの中央用 |
+| `InlineLoading` | `label?`（既定「読み込み中…」）、`size?`、`className` | 玉＋文。`role="status"`。文字の大きさは親から継承、色は親の文字色の 68% |
+| `BusyLabel` | `busy`、`busyText?`（無ければ玉だけ）、`children` | ボタンの中身を包む。busy でないときは `children` だけを描く（普段の幅・DOM は変わらない）。busy のときは `children` を `visibility:hidden` で残して幅を保ち、玉（＋文）を絶対配置で中央に重ねる。文が普段の幅に収まらなければ玉だけにして文は読み上げ用に残す。`disabled` は触らない |
 | `ListSkeleton` | `rows?`（5）、`columns?: number｜string[]`（3）、`showHeader?`、`thumb?`、`className` | 行・表の骨組み |
 | `CardSkeleton` | `lines?`（3）、`className` | カードの骨組み |
 | `SkeletonBox` | `className`（寸法）、`tone?`、`style?` | 灰色の箱 1 つ（2.8s で 1→0.62 の明滅、reduced-motion で止まる）。既存の `Skeleton` は同じものの別名（tone ごとの背景クラスもそのまま） |

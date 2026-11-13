@@ -1,5 +1,6 @@
 "use client";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LoadingBall } from "./HandyPortalLoader.js";
 import { HP_PARTS_CSS } from "./loading-parts-css.js";
 const LOADING_TEXT = "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026";
@@ -22,12 +23,30 @@ function BusyLabel({
   busyText,
   children
 }) {
-  return /* @__PURE__ */ jsxs("span", { className: "hp-busy", children: [
+  if (!busy) return /* @__PURE__ */ jsx(Fragment, { children });
+  return /* @__PURE__ */ jsx(BusyOverlay, { busyText, children });
+}
+function BusyOverlay({ busyText, children }) {
+  const wrapRef = useRef(null);
+  const runRef = useRef(null);
+  const hasText = busyText !== void 0 && busyText !== null && busyText !== false;
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    if (!hasText) return;
+    const wrap = wrapRef.current?.getBoundingClientRect().width ?? 0;
+    const run = runRef.current?.getBoundingClientRect().width ?? 0;
+    if (run > wrap + 0.5) setFits(false);
+  }, [hasText]);
+  const showText = hasText && fits;
+  return /* @__PURE__ */ jsxs("span", { className: "hp-busy", ref: wrapRef, children: [
     /* @__PURE__ */ jsx(PartsStyle, {}),
-    /* @__PURE__ */ jsx("span", { "data-hidden": busy, children }),
-    /* @__PURE__ */ jsxs("span", { "data-hidden": !busy, "aria-hidden": !busy, children: [
-      /* @__PURE__ */ jsx(LoadingBall, {}),
-      busyText
+    /* @__PURE__ */ jsx("span", { className: "hp-busy__hold", "data-hold": hasText ? "hidden" : "clear", "aria-hidden": hasText ? true : void 0, children }),
+    /* @__PURE__ */ jsxs("span", { className: "hp-busy__layer", children: [
+      /* @__PURE__ */ jsxs("span", { className: "hp-busy__run", ref: runRef, children: [
+        /* @__PURE__ */ jsx(LoadingBall, {}),
+        showText ? /* @__PURE__ */ jsx("span", { children: busyText }) : null
+      ] }),
+      hasText && !showText ? /* @__PURE__ */ jsx("span", { className: "hp-busy__sr", children: busyText }) : null
     ] })
   ] });
 }

@@ -41,6 +41,8 @@ export const HP_BALL_CSS = `
 
 .hp-ball-hop { position: relative; display: inline-block; flex: none; width: 10px; height: 16px; vertical-align: middle; }
 .hp-ball-hop > i { position: absolute; left: 1px; bottom: 1px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: hp-ball-hop 0.62s infinite; }
+.hp-ball-hop--lg { --hp-ball-hop-y: -14px; width: 18px; height: 28px; }
+.hp-ball-hop--lg > i { left: 2.5px; bottom: 2px; width: 13px; height: 13px; }
 .hp-ball-hop--md { --hp-ball-hop-y: -11px; width: 14px; height: 22px; }
 .hp-ball-hop--md > i { left: 1.5px; bottom: 1.5px; width: 11px; height: 11px; }
 @keyframes hp-ball-hop {
@@ -48,6 +50,10 @@ export const HP_BALL_CSS = `
   50% { transform: translateY(var(--hp-ball-hop-y, -8px)); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
 }
 
+@supports not (color: color-mix(in srgb, red 10%, transparent)) {
+  .hp-ball { --hp-ball-track: rgba(128, 128, 128, 0.16); --hp-ball-muted: rgb(107, 114, 128); --hp-ball-line: rgba(128, 128, 128, 0.4); }
+  .hp-ball.is-failed { --hp-ball-accent: rgba(128, 128, 128, 0.6); }
+}
 @media (prefers-reduced-motion: reduce) {
   .hp-ball__dot { display: none; }
   .hp-ball__roll::before { height: 4px; border-radius: 9999px; }

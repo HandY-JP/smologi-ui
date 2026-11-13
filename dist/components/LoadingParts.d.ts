@@ -1,16 +1,16 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 /** 読み込み中の文言（文字だけ出す所はこれにそろえる）。 */
 export declare const LOADING_TEXT = "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026";
 /** 弾む玉 + 文（既定「読み込み中…」）。色は親の文字色に従う（className で上書きできる）。 */
 export declare function InlineLoading({ label, size, className, }: {
     label?: ReactNode;
-    size?: 'sm' | 'md';
+    size?: 'sm' | 'md' | 'lg';
     className?: string;
 }): import("react").JSX.Element;
 /**
- * ボタンの中身を包む。通常の中身と読み込み中の中身を同じ grid セルに重ね、出ていない方を `visibility: hidden`
- * にするので、busy が変わってもボタンの幅・高さは動かない。ボタン本体・`disabled` は呼び出し側のまま。
- * `busyText` が無ければ玉だけ。
+ * ボタンの中身を包む。busy でないときは `children` だけを描く（DOM・幅・見た目は包む前と同じ）。
+ * busy のときは `children` を `visibility: hidden` で残して幅を保ち、その上に玉（＋ `busyText`）を中央に重ねる。
+ * `busyText` が普段の幅に収まらないときは玉だけにして、文は読み上げ用に残す。ボタン本体・`disabled` は呼び出し側のまま。
  */
 export declare function BusyLabel({ busy, busyText, children, }: {
     busy: boolean;
