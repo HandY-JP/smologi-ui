@@ -58,6 +58,11 @@ export * from './components/SettingsRow';
 export * from './components/FilterPopover';
 export * from './components/SearchFilterBar';
 export * from './components/SearchableSelect';
+// ---- CSV 取込（v0.25.0。見出しの自動対応・列の対応の表・パーサ） ----
+export * from './lib/csv-import/header-match';
+export * from './lib/csv-import/column-plan';
+export * from './lib/csv-import/parse';
+export * from './components/CsvColumnMatchStage';
 
 // ---- モーダル ----
 export * from './components/Modal';
