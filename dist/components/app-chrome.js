@@ -8,7 +8,8 @@ function ChromeProvider({ children }) {
   const [panel, setPanel] = useState(null);
   const [topBarCollapsed, setTopBarCollapsed] = useState(false);
   const [topBarFit, setTopBarFit] = useState(DEFAULT_TOP_BAR_FIT);
-  return /* @__PURE__ */ jsx(ChromeCtx.Provider, { value: { panel, setPanel, topBarCollapsed, setTopBarCollapsed, topBarFit, setTopBarFit }, children });
+  const [noProcess, setNoProcess] = useState(false);
+  return /* @__PURE__ */ jsx(ChromeCtx.Provider, { value: { panel, setPanel, topBarCollapsed, setTopBarCollapsed, topBarFit, setTopBarFit, noProcess, setNoProcess }, children });
 }
 function useChrome() {
   const ctx = useContext(ChromeCtx);

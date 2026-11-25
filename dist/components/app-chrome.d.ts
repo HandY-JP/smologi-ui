@@ -50,6 +50,13 @@ type ChromeValue = {
     /** 上記 TopBarFit 参照。AdminTopBar が書き込み、ページ側（入荷・出荷）が読む。 */
     topBarFit: TopBarFit;
     setTopBarFit: React.Dispatch<React.SetStateAction<TopBarFit>>;
+    /**
+     * 表示中のページが工程セグメントを持たないことの明示（例: 保存ビューを検索ピル内に置く商品マスタ）。
+     * 立っている間、useTopBarFit は中央スロットの実測を待たず工程幅 0 で幅を確定する。
+     * ページが mount で true にし、unmount で false へ戻す。
+     */
+    noProcess: boolean;
+    setNoProcess: React.Dispatch<React.SetStateAction<boolean>>;
 };
 export declare function ChromeProvider({ children }: {
     children: React.ReactNode;
