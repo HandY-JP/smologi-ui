@@ -347,22 +347,17 @@ html.theme-dark .sb-tool-dot { box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9); }
 }
 .sb-stage-tab:hover { background: rgba(0, 0, 0, 0.04); }
 .sb-stage-tab.current { background: var(--accent-subtle); color: var(--sb-accent-bg, #2563eb); }
-.sb-stage-tab.danger { color: #be123c; background: #fff1f2; }
-.sb-stage-tab.danger.current { background: #e11d48; color: #fff; }
+/* 要対応（danger）もタブ自体は通常と同じ見た目。赤は件数バッジだけ（タブ全体を赤くしない）。 */
 html.theme-dark .sb-stage-tab { color: #cbd5e1; }
 html.theme-dark .sb-stage-tab:hover { background: rgba(255, 255, 255, 0.08); }
 /* 選択中の工程。ライトは「淡いアクセント面＋アクセント文字」だが、ダークの
    --accent-subtle（#1e3a8a）に --sb-accent-bg（#3b82f6）を乗せると 2.7:1 しかなく、
    文字が面に沈む。面はアクセントの薄塗り、文字は同系の明るい色へ振り分ける。 */
-html.theme-dark .sb-stage-tab.current:not(.danger) {
+html.theme-dark .sb-stage-tab.current {
   background: rgba(59, 130, 246, 0.22);
   color: #bfdbfe;
 }
-html.theme-dark .sb-stage-tab.danger { background: rgba(225, 29, 72, 0.16); color: #fda4af; }
-/* 滞留（danger）の選択中。`html.theme-dark .sb-stage-tab.danger`（0,3,1）が
-   `.sb-stage-tab.danger.current`（0,3,0）に勝ってしまい、ダークでは滞留タブを選んでも
-   非選択と同じ見た目のままだった。選択中はライトと同じ「塗り＋白文字」に戻す。 */
-html.theme-dark .sb-stage-tab.danger.current { background: #e11d48; color: #fff; }
+
 .sb-stage-badge {
   display: inline-flex; min-width: 18px; align-items: center; justify-content: center;
   border-radius: 999px; padding: 0 4px; font-size: 11px; font-weight: 600; line-height: 16px;
@@ -370,7 +365,7 @@ html.theme-dark .sb-stage-tab.danger.current { background: #e11d48; color: #fff;
 }
 .sb-stage-tab.current .sb-stage-badge { background: var(--sb-accent-bg, #2563eb); color: #fff; }
 .sb-stage-tab.danger .sb-stage-badge { background: #f43f5e; color: #fff; }
-.sb-stage-tab.danger.current .sb-stage-badge { background: rgba(255, 255, 255, 0.26); color: #fff; }
+.sb-stage-tab.danger.current .sb-stage-badge { background: #f43f5e; color: #fff; }
 html.theme-dark .sb-stage-badge { background: #334155; color: #cbd5e1; }
 
 /* --- 出荷グループのチップ（工程行と同じ行・出荷作業中のときだけ）。
@@ -520,8 +515,6 @@ html.theme-dark .sb-glass-lead::after { background: rgba(255, 255, 255, 0.16); }
 .sb-glass-stage.is-disabled { opacity: 0.38; cursor: default; }
 .sb-glass-stage.is-disabled:hover { background: transparent; }
 .sb-glass-stage.on { background: var(--sb-accent-bg, #2563eb); color: #fff; box-shadow: 0 4px 10px -4px rgba(37, 99, 235, 0.6); }
-.sb-glass-stage.danger { color: #be123c; }
-.sb-glass-stage.danger.on { background: #e11d48; color: #fff; box-shadow: 0 4px 10px -4px rgba(225, 29, 72, 0.6); }
 html.theme-dark .sb-glass-stage { color: #e2e8f0; }
 html.theme-dark .sb-glass-stage:hover { background: rgba(255, 255, 255, 0.14); }
 .sb-glass-stage b, .sb-glass-search .sb-group-chip b {
@@ -530,6 +523,7 @@ html.theme-dark .sb-glass-stage:hover { background: rgba(255, 255, 255, 0.14); }
   color: #4b5563; font-variant-numeric: tabular-nums;
 }
 .sb-glass-stage.on b { background: rgba(255, 255, 255, 0.26); color: #fff; }
+.sb-glass-stage.danger b, .sb-glass-stage.danger.on b { background: #f43f5e; color: #fff; }
 
 /* 工程セグメントのカプセル末尾に置く「履歴」（2026-09-22 ユーザー決定で第2行から移設）。
    土台は工程ピル（.sb-glass-stage）と同じで、塗りつぶし無し・薄いグレー文字にして工程と

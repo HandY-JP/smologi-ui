@@ -2,7 +2,8 @@ export interface ProcessStage {
     key: string;
     label: string;
     /**
-     * 件数バッジ。省略（undefined/null）すると件数を出さない。
+     * 件数バッジ。赤（tone='danger'）の工程で 1 件以上のときだけ出す（利用者ルール 11/20・11/25:
+     * 件数は赤いエラー件数のみ）。それ以外は渡しても表示しない。
      * 商品マスタの「保存ビュー」のように、そもそも件数の概念が無いセグメントで使う。
      */
     count?: number | null;

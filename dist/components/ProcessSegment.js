@@ -101,7 +101,7 @@ function ProcessSegment({
           className: `sb-glass-stage${currentStage === s.key ? " on" : ""}${s.tone === "danger" ? " danger" : ""}${dense ? " dense" : ""}${s.disabled ? " is-disabled" : ""}`,
           children: [
             s.label,
-            !dense && s.count != null && /* @__PURE__ */ jsx("b", { children: s.count > 999 ? "999+" : s.count })
+            !dense && s.tone === "danger" && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("b", { children: s.count > 999 ? "999+" : s.count })
           ]
         }
       )
@@ -146,7 +146,7 @@ function ProcessSegment({
               className: `sb-stage-tab${currentStage === s.key ? " current" : ""}${s.tone === "danger" ? " danger" : ""}`,
               children: [
                 s.label,
-                s.count != null && /* @__PURE__ */ jsx("span", { className: "sb-stage-badge", children: s.count > 999 ? "999+" : s.count })
+                s.tone === "danger" && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("span", { className: "sb-stage-badge", children: s.count > 999 ? "999+" : s.count })
               ]
             },
             s.key

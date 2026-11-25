@@ -16,7 +16,8 @@ export interface ProcessStage {
   key: string;
   label: string;
   /**
-   * 件数バッジ。省略（undefined/null）すると件数を出さない。
+   * 件数バッジ。赤（tone='danger'）の工程で 1 件以上のときだけ出す（利用者ルール 11/20・11/25:
+   * 件数は赤いエラー件数のみ）。それ以外は渡しても表示しない。
    * 商品マスタの「保存ビュー」のように、そもそも件数の概念が無いセグメントで使う。
    */
   count?: number | null;
@@ -202,7 +203,7 @@ export function ProcessSegment({
             className={`sb-glass-stage${currentStage === s.key ? ' on' : ''}${s.tone === 'danger' ? ' danger' : ''}${dense ? ' dense' : ''}${s.disabled ? ' is-disabled' : ''}`}
           >
             {s.label}
-            {!dense && s.count != null && <b>{s.count > 999 ? '999+' : s.count}</b>}
+            {!dense && s.tone === 'danger' && s.count != null && s.count > 0 && <b>{s.count > 999 ? '999+' : s.count}</b>}
           </button>
         </span>
       ))}
@@ -287,7 +288,7 @@ export function ProcessSegment({
               className={`sb-stage-tab${currentStage === s.key ? ' current' : ''}${s.tone === 'danger' ? ' danger' : ''}`}
             >
               {s.label}
-              {s.count != null && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
+              {s.tone === 'danger' && s.count != null && s.count > 0 && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
             </button>
           ))}
           {/* 狭い幅で工程（＝商品マスタの保存ビュー）が第2行へ回ったときも、末尾の「▾」
