@@ -44,6 +44,7 @@
       "import": "./dist/product-label/ui/index.js"
     },
     "./styles.css": "./dist/styles/components.css",
+    "./controls.css": "./dist/styles/controls.css",
     "./integration.css": "./dist/styles/integration.css",
     "./suzy.css": "./dist/styles/suzy.css",
     "./dark-compat.css": "./dist/styles/dark-compat.css",

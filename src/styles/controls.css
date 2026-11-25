@@ -54,7 +54,8 @@ html.theme-dark {
 }
 
 /* 主: その画面でいちばん大事な 1 つだけ。色はアプリのアクセント。 */
-.sm-btn-primary { background-color: var(--sb-accent-bg, #2563eb); color: var(--accent-on, #ffffff); }
+/* --sm-btn-primary-bg / --sm-btn-primary-ink: ボタンだけアクセントと別の色にしたいアプリ用（ポータル＝スレート）。 */
+.sm-btn-primary { background-color: var(--sm-btn-primary-bg, var(--sb-accent-bg, #2563eb)); color: var(--sm-btn-primary-ink, var(--accent-on, #ffffff)); }
 .sm-btn-primary:hover:not(:disabled) { filter: brightness(0.94); }
 
 /* 副: 白地に線。 */
