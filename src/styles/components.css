@@ -346,7 +346,8 @@ html.theme-dark .sb-tool-dot { box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9); }
   font-size: 15px; font-weight: 600; color: #4b5563; cursor: pointer; white-space: nowrap; height: 30px;
 }
 .sb-stage-tab:hover { background: rgba(0, 0, 0, 0.04); }
-.sb-stage-tab.current { background: var(--accent-subtle); color: var(--sb-accent-bg, #2563eb); }
+/* --accent-subtle が無いアプリ（スマホ・工場）はパレットの accent-soft（v0.27.0）。 */
+.sb-stage-tab.current { background: var(--accent-subtle, rgb(var(--accent-soft, 239 246 255))); color: var(--sb-accent-bg, #2563eb); }
 /* 要対応（danger）もタブ自体は通常と同じ見た目。赤は件数バッジだけ（タブ全体を赤くしない）。 */
 html.theme-dark .sb-stage-tab { color: #cbd5e1; }
 html.theme-dark .sb-stage-tab:hover { background: rgba(255, 255, 255, 0.08); }
@@ -356,6 +357,10 @@ html.theme-dark .sb-stage-tab:hover { background: rgba(255, 255, 255, 0.08); }
 html.theme-dark .sb-stage-tab.current {
   background: rgba(59, 130, 246, 0.22);
   color: #bfdbfe;
+  /* v0.27.0: アプリのアクセント（Seller＝橙・B2B＝紫）で塗る。青に固定だと Seller・B2B のダークで選択だけ青く浮いていた。
+     color-mix が使えないブラウザは上の青のまま。Logistic（#3b82f6）は上とほぼ同じ色になる。 */
+  background: color-mix(in srgb, var(--sb-accent-bg, #3b82f6) 22%, transparent);
+  color: color-mix(in srgb, var(--sb-accent-bg, #3b82f6) 40%, #ffffff);
 }
 
 .sb-stage-badge {
