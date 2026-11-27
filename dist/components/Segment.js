@@ -1,16 +1,28 @@
 "use client";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { jsx } from "react/jsx-runtime";
+import { createElement } from "react";
 import { useRef } from "react";
-import { nextTabIndex, tabBadgeText, tabKeyMove } from "../lib/tab-keys.js";
+import { nextTabIndex, tabKeyMove } from "../lib/tab-keys.js";
+import { TabBadgeView, TabLabel, tabAriaLabel } from "./tab-parts.js";
 const SIZE_CLASS = { sm: "sm-segment-sm", md: "sm-segment-md", lg: "sm-segment-lg" };
 const TONE_CLASS = { soft: "sm-segment-soft", solid: "sm-segment-solid" };
 function segmentClass({
   size = "md",
   tone = "soft",
   fullWidth = false,
+  dense = false,
+  selectedTone = "accent",
   className
 } = {}) {
-  return ["sm-segment", SIZE_CLASS[size], TONE_CLASS[tone], fullWidth ? "sm-segment-full" : "", className ?? ""].filter(Boolean).join(" ");
+  return [
+    "sm-segment",
+    SIZE_CLASS[size],
+    TONE_CLASS[tone],
+    fullWidth ? "sm-segment-full" : "",
+    dense ? "sm-segment-dense" : "",
+    tone === "solid" && selectedTone === "ink" ? "sm-segment-ink" : "",
+    className ?? ""
+  ].filter(Boolean).join(" ");
 }
 function Segment({
   ariaLabel,
@@ -23,7 +35,11 @@ function Segment({
   asGroup = false,
   disabled = false,
   className,
-  id
+  id,
+  onReselect,
+  badgeMax = 999,
+  dense = false,
+  selectedTone = "accent"
 }) {
   const refs = useRef([]);
   const items = options.map((o) => ({ disabled: disabled || o.disabled }));
@@ -46,18 +62,22 @@ function Segment({
       id,
       role: asGroup ? "group" : "tablist",
       "aria-label": ariaLabel,
-      className: segmentClass({ size, tone, fullWidth, className }),
+      className: segmentClass({ size, tone, fullWidth, dense, selectedTone, className }),
       style: fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` } : void 0,
       children: options.map((option, index) => {
         const on = option.value === value;
-        const badge = tabBadgeText(option.badge);
-        return /* @__PURE__ */ jsxs(
+        return /* @__PURE__ */ createElement(
           "button",
           {
+            ...option.data,
+            key: option.value,
             ref: (el) => {
               refs.current[index] = el;
             },
+            id: option.id,
             type: "button",
+            "aria-label": tabAriaLabel(option.ariaLabel, option.badge, badgeMax),
+            "aria-controls": option.panelId,
             role: asGroup ? void 0 : "tab",
             "aria-selected": asGroup ? void 0 : on,
             "aria-pressed": asGroup ? on : void 0,
@@ -66,15 +86,13 @@ function Segment({
             title: option.title,
             onClick: () => {
               if (!on) onChange(option.value);
+              else onReselect?.(option.value);
             },
             onKeyDown: (event) => onKeyDown(event, index),
-            className: `sm-segment-opt${on ? " is-on" : ""}`,
-            children: [
-              /* @__PURE__ */ jsx("span", { className: "sm-segment-label", children: option.label }),
-              badge && /* @__PURE__ */ jsx("span", { className: "sm-segment-badge", children: badge })
-            ]
+            className: `sm-segment-opt${on ? " is-on" : ""}`
           },
-          option.value
+          /* @__PURE__ */ jsx(TabLabel, { label: option.label, shortLabel: option.shortLabel, className: "sm-segment-label" }),
+          /* @__PURE__ */ jsx(TabBadgeView, { badge: option.badge, max: badgeMax, className: "sm-segment-badge" })
         );
       })
     }

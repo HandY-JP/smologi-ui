@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "../Modal.js";
 import { POPOVER_CLASS, POPOVER_HIDDEN_STYLE, useAnchorPosition } from "./anchored-popover.js";
@@ -10,6 +10,7 @@ import { ViewTabsAddMenu } from "./ViewTabsAddMenu.js";
 import { useViewTabsDrag } from "./use-view-tabs-drag.js";
 const MENU_WIDTH = 220;
 const RENAME_ITEM = { key: "__rename", label: "\u540D\u524D\u3092\u5909\u3048\u308B", rename: true };
+const FOLLOW_NEW_MS = 1e4;
 function ViewTabs({
   ariaLabel,
   tabs,
@@ -38,7 +39,8 @@ function ViewTabs({
   addMenuNote,
   renderAddMenu,
   addLabel = "\u30D3\u30E5\u30FC\u3092\u9078\u3076\u30FB\u4FDD\u5B58\u3059\u308B",
-  menuWidth = 280
+  menuWidth = 280,
+  scrollToId
 }) {
   const [popup, setPopup] = useState(null);
   const [renamingId, setRenamingId] = useState(null);
@@ -46,7 +48,33 @@ function ViewTabs({
   const moreRef = useRef(null);
   const panelRef = useRef(null);
   const scrollRef = useRef(null);
-  const close = useCallback(() => setPopup(null), []);
+  const popupRef = useRef(null);
+  popupRef.current = popup;
+  const followUntilRef = useRef(0);
+  const close = useCallback(() => {
+    if (popupRef.current === "add") followUntilRef.current = Date.now() + FOLLOW_NEW_MS;
+    setPopup(null);
+  }, []);
+  const scrollToTab = useCallback((id) => {
+    const cells = scrollRef.current?.querySelectorAll("[data-view-tab-id]") ?? [];
+    const cell = Array.from(cells).find((el) => el.dataset.viewTabId === id);
+    cell?.querySelector(".sm-viewtab")?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, []);
+  const prevIdsRef = useRef(null);
+  const idsKey = tabs.map((t) => t.id).join("\0");
+  useEffect(() => {
+    const ids = tabs.map((t) => t.id);
+    const prev = prevIdsRef.current;
+    prevIdsRef.current = new Set(ids);
+    if (!prev || popupRef.current !== "add" && Date.now() > followUntilRef.current) return;
+    const added = ids.filter((id) => !prev.has(id));
+    if (added.length === 0) return;
+    followUntilRef.current = 0;
+    scrollToTab(added[added.length - 1]);
+  }, [idsKey, scrollToTab]);
+  useEffect(() => {
+    if (scrollToId) scrollToTab(scrollToId);
+  }, [scrollToId, scrollToTab]);
   const anchorRef = popup === "menu" ? moreRef : addRef;
   useDismiss(panelRef, close, { enabled: popup !== null, ignore: anchorRef });
   const pos = useAnchorPosition(anchorRef, popup !== null, popup === "menu" ? MENU_WIDTH : menuWidth);
@@ -74,7 +102,7 @@ function ViewTabs({
   const tabEls = tabs.map((t) => {
     const on = t.id === currentId;
     const editable = t.editable !== false;
-    return /* @__PURE__ */ jsxs("span", { className: "sm-viewtabs-cell", children: [
+    return /* @__PURE__ */ jsxs("span", { className: "sm-viewtabs-cell", "data-view-tab-id": t.id, children: [
       t.dividerBefore && /* @__PURE__ */ jsx("span", { className: "sm-viewtabs-div", "aria-hidden": true }),
       /* @__PURE__ */ jsx(
         ViewTabButton,

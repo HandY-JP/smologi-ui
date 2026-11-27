@@ -9,7 +9,7 @@
 //   variant='inline'     … ProcessSegment の segmentTrailing に入れる。区切り線＋工程タブと同じ大きさのタブ＋「＋」
 //
 // 選んでいるタブをもう一度押したときに外すかどうかは呼び出し側（onSelect は id を知らせるだけ）。
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from '../Modal';
 import { POPOVER_CLASS, POPOVER_HIDDEN_STYLE, useAnchorPosition } from './anchored-popover';
@@ -64,16 +64,24 @@ export interface ViewTabsProps extends ViewTabsRowProps {
   addLabel?: string;
   /** 「＋」のポップの幅。既定 280。 */
   menuWidth?: number;
+  /**
+   * このタブが横スクロールの外にあれば見える位置へ寄せる（v0.27.1。値が変わるたび）。
+   * 何もしなくても「＋」を開いている間と閉じてから 10 秒の間に増えたタブへは寄せる（renderAddMenu の保存も同じ）。
+   */
+  scrollToId?: string | null;
 }
 
 type Popup = 'add' | 'menu' | null;
 const MENU_WIDTH = 220;
 const RENAME_ITEM: ViewTabMenuItem = { key: '__rename', label: '名前を変える', rename: true };
+/** 「＋」を閉じてから、増えたタブへ寄せるのを待つ時間。 */
+const FOLLOW_NEW_MS = 10_000;
 
 export function ViewTabs({
   ariaLabel, tabs, currentId, dirty = false, onSelect, showViewMenu = true, recommended = [], onToggleRecommended, saved = [],
   onDeleteSaved, onSave, nameMaxLength = 8, trailing, dataTour, variant = 'row', divider = true, tabMenu, onRename, onReorder,
   defaultId, defaultName, saving, saveHeading, addMenuHeader, addMenuNote, renderAddMenu, addLabel = 'ビューを選ぶ・保存する', menuWidth = 280,
+  scrollToId,
 }: ViewTabsProps) {
   const [popup, setPopup] = useState<Popup>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -81,7 +89,33 @@ export function ViewTabs({
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const close = useCallback(() => setPopup(null), []);
+  // 「＋」を開いている間と閉じてからしばらくは、増えたタブへ寄せる（保存したビュー・オンにしたおすすめ）。
+  const popupRef = useRef<Popup>(null);
+  popupRef.current = popup;
+  const followUntilRef = useRef(0);
+  const close = useCallback(() => {
+    if (popupRef.current === 'add') followUntilRef.current = Date.now() + FOLLOW_NEW_MS;
+    setPopup(null);
+  }, []);
+  const scrollToTab = useCallback((id: string) => {
+    const cells = scrollRef.current?.querySelectorAll<HTMLElement>('[data-view-tab-id]') ?? [];
+    const cell = Array.from(cells).find((el) => el.dataset.viewTabId === id);
+    cell?.querySelector<HTMLElement>('.sm-viewtab')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+  }, []);
+  const prevIdsRef = useRef<Set<string> | null>(null);
+  const idsKey = tabs.map((t) => t.id).join('\u0000');
+  useEffect(() => {
+    const ids = tabs.map((t) => t.id);
+    const prev = prevIdsRef.current;
+    prevIdsRef.current = new Set(ids);
+    if (!prev || (popupRef.current !== 'add' && Date.now() > followUntilRef.current)) return;
+    const added = ids.filter((id) => !prev.has(id));
+    if (added.length === 0) return;
+    followUntilRef.current = 0;
+    scrollToTab(added[added.length - 1]!);
+    // tabs は毎回新しい配列になりやすいので、id の並びが変わったときだけ見る。
+  }, [idsKey, scrollToTab]);
+  useEffect(() => { if (scrollToId) scrollToTab(scrollToId); }, [scrollToId, scrollToTab]);
   const anchorRef = popup === 'menu' ? moreRef : addRef;
   useDismiss(panelRef, close, { enabled: popup !== null, ignore: anchorRef });
   const pos = useAnchorPosition(anchorRef, popup !== null, popup === 'menu' ? MENU_WIDTH : menuWidth);
@@ -113,7 +147,7 @@ export function ViewTabs({
     const on = t.id === currentId;
     const editable = t.editable !== false;
     return (
-      <span key={t.id} className="sm-viewtabs-cell">
+      <span key={t.id} className="sm-viewtabs-cell" data-view-tab-id={t.id}>
         {t.dividerBefore && <span className="sm-viewtabs-div" aria-hidden />}
         <ViewTabButton
           tab={t}

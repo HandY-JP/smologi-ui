@@ -2,6 +2,11 @@ export interface ProcessStage {
     key: string;
     label: string;
     /**
+     * 画面の幅が 640px 未満のときだけ label の代わりに見せる短い名前（v0.27.1。CSS だけで切り替える。
+     * 読み上げは label のまま）。無ければ今までどおり label だけ。
+     */
+    shortLabel?: string;
+    /**
      * 件数バッジ。赤（tone='danger'）の工程で 1 件以上のときだけ出す（利用者ルール 11/20・11/25:
      * 件数は赤いエラー件数のみ）。それ以外は渡しても表示しない。
      * 商品マスタの「保存ビュー」のように、そもそも件数の概念が無いセグメントで使う。
@@ -40,7 +45,7 @@ export interface FilterChipItem {
 export declare function FilterChipRow({ chips }: {
     chips: FilterChipItem[];
 }): import("react").JSX.Element | null;
-export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentStage, onSelectStage, historyHref, historyLabel, onHistoryClick, historyActive, variant, dataTour, trailing, segmentTrailing, dense, }: {
+export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentStage, onSelectStage, historyHref, historyLabel, onHistoryClick, historyActive, variant, dataTour, trailing, segmentTrailing, dense, separators, }: {
     ariaLabel: string;
     /** 畳み時（compact）だけ左に出す接頭ラベル（「入荷」「出荷」）。通常時はタブ自体が語るので出さない（旧 AdminTopBarFlow は撤去済み）。 */
     leadLabel?: string;
@@ -67,5 +72,9 @@ export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentSt
      * データを増やさず CSS だけで縮める）。center/normal では無視する。
      */
     dense?: boolean;
+    /**
+     * center / compact の工程の間の「›」（v0.27.1）。既定 true。順番の無い区分（管理者ポータルの区分など）は false。
+     */
+    separators?: boolean;
 }): import("react").JSX.Element | null;
 //# sourceMappingURL=ProcessSegment.d.ts.map

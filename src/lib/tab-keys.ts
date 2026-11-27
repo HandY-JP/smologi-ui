@@ -30,8 +30,8 @@ export function nextTabIndex(items: readonly { disabled?: boolean }[], from: num
   return -1;
 }
 
-/** 件数バッジの表示（999 を超えたら 999+）。null / undefined は出さない。 */
-export function tabBadgeText(badge: number | null | undefined): string | null {
+/** 件数バッジの表示（max を超えたら「max+」。既定 999）。null / undefined は出さない。 */
+export function tabBadgeText(badge: number | null | undefined, max = 999): string | null {
   if (badge == null) return null;
-  return badge > 999 ? '999+' : badge.toLocaleString('ja-JP');
+  return badge > max ? `${max.toLocaleString('ja-JP')}+` : badge.toLocaleString('ja-JP');
 }

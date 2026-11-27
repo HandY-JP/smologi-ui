@@ -1,16 +1,18 @@
 import { type ReactNode } from 'react';
-export interface SubTabItem<T extends string = string> {
+import { type TabBadge, type TabLabelFields, type TabPassthrough } from './tab-parts';
+export type SubTabItem<T extends string = string> = TabLabelFields & TabPassthrough & {
     value: T;
-    label: string;
     title?: string;
-    /** 件数バッジ。null / undefined で出さない。 */
-    badge?: number | null;
+    /** 件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。 */
+    badge?: TabBadge;
     /** 要対応の赤い点（件数は出さない）。 */
     attention?: boolean;
     disabled?: boolean;
+    /** 文字を薄くする（まだつないでいない・空など。押せる）。 */
+    dimmed?: boolean;
     /** リンクのタブにする（押すと移動）。 */
     href?: string;
-}
+};
 /** renderLink に渡す属性。そのまま <Link {...props}> に展開する。 */
 export interface SubTabLinkProps {
     href: string;
@@ -18,6 +20,10 @@ export interface SubTabLinkProps {
     children: ReactNode;
     'aria-current'?: 'page';
     title?: string;
+    id?: string;
+    'aria-label'?: string;
+    /** タブの data-*（SubTabItem.data）。 */
+    [data: `data-${string}`]: string | undefined;
 }
 export interface SubTabsProps<T extends string = string> {
     ariaLabel: string;
@@ -41,9 +47,17 @@ export interface SubTabsProps<T extends string = string> {
     selectedTone?: 'accent' | 'ink';
     /** 下線の長さ。full（既定）＝タブの幅いっぱい / inset＝左右を詰めた短い線。 */
     underline?: 'full' | 'inset';
+    /** 下線の高さ。edge（既定）＝下端 / raised＝下端から 4px 浮かせる（Seller の分析エリア・楽天のタブ。inset なら左右 12px）。 */
+    underlineOffset?: 'edge' | 'raised';
+    /** 選んでいないタブの太さ。medium（既定）/ semibold。 */
+    weight?: 'medium' | 'semibold';
+    /** 件数の上限（超えたら「999+」）。既定 999。 */
+    badgeMax?: number;
+    /** 選んでいるボタンのタブをもう一度押したとき（メニューを開く・絞り込みを外す）。リンクのタブでは呼ばない。 */
+    onReselect?: (value: T) => void;
     className?: string;
 }
 /** 各タブの DOM id（本文の aria-labelledby に使う）。 */
 export declare function subTabId(prefix: string, value: string): string;
-export declare function SubTabs<T extends string>({ ariaLabel, value, tabs, onChange, renderLink, size, scrollIntoViewOnChange, trailing, bordered, panelId, idPrefix, selectedTone, underline, className, }: SubTabsProps<T>): import("react").JSX.Element;
+export declare function SubTabs<T extends string>({ ariaLabel, value, tabs, onChange, renderLink, size, scrollIntoViewOnChange, trailing, bordered, panelId, idPrefix, selectedTone, underline, className, underlineOffset, weight, badgeMax, onReselect, }: SubTabsProps<T>): import("react").JSX.Element;
 //# sourceMappingURL=SubTabs.d.ts.map

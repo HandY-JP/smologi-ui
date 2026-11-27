@@ -17,6 +17,7 @@ export * from './components/ProcessSegment';
 export * from './lib/tab-keys';
 export * from './components/Segment';
 export * from './components/SubTabs';
+export type { TabBadge, TabLabelFields, TabPassthrough } from './components/tab-parts';
 export * from './components/view-tabs/index';
 export * from './components/FloatingGlassDock';
 export * from './components/TopbarSearchDock';

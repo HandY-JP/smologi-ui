@@ -509,9 +509,14 @@ import { configureTopbarDockSlots } from '@handy-jp/smologi-ui';
 configureTopbarDockSlots(['amazon-topbar-dock']);   // Seller の場合
 ```
 
-### タブの使い分け（v0.27.0）
+### タブの使い分け（v0.27.0・v0.27.1）
 
 タブは 4 種類だけ。手書きせずに、次のどれかを使う。
+
+**対象の線引き**: 丸いピルの切替（トラックの中のピル）とタブだけが対象。**四角い枠線つきの連結ボタン**
+（フォームの選択肢・改定のルール・期間のカード・Seller の dashboard-kit `PeriodSegment`・B2B の `B2bFilterSegment`・
+ポータルの区分ボタンの格子など）は Segment の対象外で、置き換えると丸くなる。手書きのまま残す。
+選択肢ごとに別の色で塗る切替（Seller のカート表示の「ビジネス」だけ青など）も対象外。
 
 | 部品 | どこに使うか | 見た目 | 読む CSS |
 |---|---|---|---|
@@ -589,6 +594,30 @@ props（`ViewTabsRow` と共通）: `ariaLabel` / `tabs: { id, label, title?, do
 `addMenuHeader?` / `addMenuNote?` / `renderAddMenu?({ close })`（「＋」の中身をまるごと差し替える。B2B の特集から選ぶメニュー）/
 `addLabel?` / `menuWidth?`（既定 280）。ポップはどれも `document.body` へ portal する。
 ポップの部品（`POPOVER_CLASS`＝`.sm-popover`・`useAnchorPosition`・`SwitchKnob`）も export している（外側クリックと Esc は `useDismiss`（Modal））。
+
+**v0.27.1 で足したもの**（どれも省略可。省略すると 0.27.0 と同じ表示）
+
+- ラベル（Segment の options・SubTabs の tabs・ProcessSegment の stages）:
+  `label` に ReactNode（アイコン・アバター・「新」の印）。ReactNode のときは読み上げの名前 `ariaLabel: string` が必須（型で要求）。
+  `shortLabel?: ReactNode`（ProcessSegment は string）＝画面の幅 640px 未満で label の代わりに見せる短い名前。CSS だけで切り替え、読み上げは label のまま。
+- バッジ: `badge?: number | null | { text: ReactNode; tone?: 'default' | 'danger' }`。数は今までどおり、`{ text: '…' }` で集計中、
+  `tone: 'danger'` で赤。部品に `badgeMax?: number`（既定 999。スマホの 99+ は `badgeMax={99}`）。
+- 1 つごとの属性: `id?` / `panelId?`（そのタブの aria-controls。SubTabs 全体の panelId より優先）/ `` data?: Record<`data-${string}`, string> ``
+  （ボタン・リンクにそのまま付く。リンクは renderLink の props に `id`・`data-*` が入る）。
+- `onReselect?: (value) => void`（Segment・SubTabs）: 選んでいるものをもう一度押したとき（絞り込みを外す・「その他▾」のメニューを開く）。
+  onChange は呼ばない。SubTabs のリンクのタブでは呼ばない。
+- Segment: 選択肢は縮めない（「す…」にしない。入り切らなければトラックが横スクロール・スクロールバーは出さない）。
+  `fullWidth` は等幅の列のまま。`dense?: boolean`＝余白と間を詰める（360px のスマホで件数つきの 4 択）。
+  `selectedTone?: 'accent' | 'ink'`（solid のとき。ink＝本文の色で塗り、文字は面の色）。
+- SubTabs: `dimmed?`（タブごと。薄い文字・押せる）/ `weight?: 'medium'(既定) | 'semibold'`（選んでいないタブの太さ）/
+  `underlineOffset?: 'edge'(既定) | 'raised'`（下線を下端から 4px 浮かせる。`underline="inset"` と合わせると左右 12px＝
+  Seller の分析エリア・楽天のタブの `inset-x-3 bottom-1`。B2B のショップページ編集は inset のまま＝`inset-x-2 bottom-0`）。
+- ProcessSegment: `separators?: boolean`（center / compact の「›」。既定 true。順番の無い区分は false）。
+- ViewTabs: 「＋」を開いている間と閉じてから 10 秒の間に増えたタブへ横スクロールで寄せる（renderAddMenu の close でも）。
+  `scrollToId?: string | null`＝値が変わるたびにそのタブへ寄せる。
+- 色: Segment のトラックはパレットの `--surface-muted`（ダークは `--surface-subtle`）→ `--sb-hover` → 灰の順で選び、
+  髪の毛 1 本の内側の線を重ねる（B2B のライトの `--sb-hover` #f7f5fc でトラックが見えなかった件）。`.sb-glass-chip` を足すとガラスの地と影に替わる。
+  SubTabs・Segment の選んだ文字は `--sb-accent-ink` → パレットの `--accent-ink` → `--sb-accent-bg` の順（ポータルは文字と下線が同じ青になる）。
 
 ### 一覧
 

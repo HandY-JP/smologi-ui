@@ -7,18 +7,23 @@
 //
 // 既定は role="tablist"/"tab"（aria-selected・矢印キーで移動して選ぶ・選んだもの以外は tabIndex=-1）。
 // 画面の切替ではなく「絞り込み」なら asGroup（role="group"＋aria-pressed。全部 Tab で辿れる）。
+// 四角い枠線つきの連結ボタン（フォームの選択・期間のカードなど）はこの部品の対象外（丸くなってしまう）。
+//
+// v0.27.1: label に ReactNode（ariaLabel 必須）・shortLabel（640px 未満で見せる短い名前）・
+// badge に文字の札（{ text, tone }）と badgeMax・1 つごとの id / panelId / data-*・onReselect・
+// dense（詰めた余白）・selectedTone='ink'（solid の塗りを本文の色に）。選択肢は縮めず、入り切らなければトラックが横スクロール。
 import { useRef, type KeyboardEvent } from 'react';
-import { nextTabIndex, tabBadgeText, tabKeyMove } from '../lib/tab-keys';
+import { nextTabIndex, tabKeyMove } from '../lib/tab-keys';
+import { TabBadgeView, TabLabel, tabAriaLabel, type TabBadge, type TabLabelFields, type TabPassthrough } from './tab-parts';
 
-export interface SegmentOption<T extends string = string> {
+export type SegmentOption<T extends string = string> = TabLabelFields & TabPassthrough & {
   value: T;
-  label: string;
   /** ツールチップ。disabled のときは「なぜ押せないか」を書く。 */
   title?: string;
   disabled?: boolean;
-  /** 小さく添える件数。null / undefined で出さない。 */
-  badge?: number | null;
-}
+  /** 小さく添える件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。 */
+  badge?: TabBadge;
+};
 
 export interface SegmentProps<T extends string = string> {
   ariaLabel: string;
@@ -35,6 +40,14 @@ export interface SegmentProps<T extends string = string> {
   asGroup?: boolean;
   /** 全部を押せなくする。 */
   disabled?: boolean;
+  /** 選んでいるものをもう一度押したとき（絞り込みを外す・メニューを開く）。 */
+  onReselect?: (value: T) => void;
+  /** 件数の上限（超えたら「999+」）。既定 999。 */
+  badgeMax?: number;
+  /** 余白と間を詰める（スマホ幅で件数つきの 4 択を収める）。 */
+  dense?: boolean;
+  /** solid の選んだものの塗り。accent（既定）/ ink（本文の色で塗り、文字は面の色）。 */
+  selectedTone?: 'accent' | 'ink';
   /** 外枠（トラック）に足すクラス（余白・幅）。 */
   className?: string;
   id?: string;
@@ -45,15 +58,19 @@ const TONE_CLASS = { soft: 'sm-segment-soft', solid: 'sm-segment-solid' } as con
 
 /** 外枠のクラス（テスト・クラスだけで組みたい画面用）。 */
 export function segmentClass({
-  size = 'md', tone = 'soft', fullWidth = false, className,
-}: Pick<SegmentProps, 'size' | 'tone' | 'fullWidth' | 'className'> = {}): string {
-  return ['sm-segment', SIZE_CLASS[size], TONE_CLASS[tone], fullWidth ? 'sm-segment-full' : '', className ?? '']
+  size = 'md', tone = 'soft', fullWidth = false, dense = false, selectedTone = 'accent', className,
+}: Pick<SegmentProps, 'size' | 'tone' | 'fullWidth' | 'dense' | 'selectedTone' | 'className'> = {}): string {
+  return [
+    'sm-segment', SIZE_CLASS[size], TONE_CLASS[tone], fullWidth ? 'sm-segment-full' : '', dense ? 'sm-segment-dense' : '',
+    tone === 'solid' && selectedTone === 'ink' ? 'sm-segment-ink' : '', className ?? '',
+  ]
     .filter(Boolean)
     .join(' ');
 }
 
 export function Segment<T extends string>({
   ariaLabel, value, options, onChange, size = 'md', fullWidth = false, tone = 'soft', asGroup = false, disabled = false, className, id,
+  onReselect, badgeMax = 999, dense = false, selectedTone = 'accent',
 }: SegmentProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const items = options.map((o) => ({ disabled: disabled || o.disabled }));
@@ -78,29 +95,32 @@ export function Segment<T extends string>({
       id={id}
       role={asGroup ? 'group' : 'tablist'}
       aria-label={ariaLabel}
-      className={segmentClass({ size, tone, fullWidth, className })}
+      className={segmentClass({ size, tone, fullWidth, dense, selectedTone, className })}
       style={fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((option, index) => {
         const on = option.value === value;
-        const badge = tabBadgeText(option.badge);
         return (
           <button
+            {...option.data}
             key={option.value}
             ref={(el) => { refs.current[index] = el; }}
+            id={option.id}
             type="button"
+            aria-label={tabAriaLabel(option.ariaLabel, option.badge, badgeMax)}
+            aria-controls={option.panelId}
             role={asGroup ? undefined : 'tab'}
             aria-selected={asGroup ? undefined : on}
             aria-pressed={asGroup ? on : undefined}
             tabIndex={asGroup ? undefined : index === entryIndex ? 0 : -1}
             disabled={disabled || option.disabled}
             title={option.title}
-            onClick={() => { if (!on) onChange(option.value); }}
+            onClick={() => { if (!on) onChange(option.value); else onReselect?.(option.value); }}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={`sm-segment-opt${on ? ' is-on' : ''}`}
           >
-            <span className="sm-segment-label">{option.label}</span>
-            {badge && <span className="sm-segment-badge">{badge}</span>}
+            <TabLabel label={option.label} shortLabel={option.shortLabel} className="sm-segment-label" />
+            <TabBadgeView badge={option.badge} max={badgeMax} className="sm-segment-badge" />
           </button>
         );
       })}

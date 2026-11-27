@@ -21,9 +21,9 @@ function nextTabIndex(items, from, move) {
   }
   return -1;
 }
-function tabBadgeText(badge) {
+function tabBadgeText(badge, max = 999) {
   if (badge == null) return null;
-  return badge > 999 ? "999+" : badge.toLocaleString("ja-JP");
+  return badge > max ? `${max.toLocaleString("ja-JP")}+` : badge.toLocaleString("ja-JP");
 }
 export {
   nextTabIndex,

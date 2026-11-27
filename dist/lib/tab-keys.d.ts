@@ -5,6 +5,6 @@ export declare function tabKeyMove(key: string): TabKeyMove | null;
 export declare function nextTabIndex(items: readonly {
     disabled?: boolean;
 }[], from: number, move: TabKeyMove): number;
-/** 件数バッジの表示（999 を超えたら 999+）。null / undefined は出さない。 */
-export declare function tabBadgeText(badge: number | null | undefined): string | null;
+/** 件数バッジの表示（max を超えたら「max+」。既定 999）。null / undefined は出さない。 */
+export declare function tabBadgeText(badge: number | null | undefined, max?: number): string | null;
 //# sourceMappingURL=tab-keys.d.ts.map

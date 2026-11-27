@@ -49,8 +49,13 @@ export interface ViewTabsProps extends ViewTabsRowProps {
     addLabel?: string;
     /** 「＋」のポップの幅。既定 280。 */
     menuWidth?: number;
+    /**
+     * このタブが横スクロールの外にあれば見える位置へ寄せる（v0.27.1。値が変わるたび）。
+     * 何もしなくても「＋」を開いている間と閉じてから 10 秒の間に増えたタブへは寄せる（renderAddMenu の保存も同じ）。
+     */
+    scrollToId?: string | null;
 }
-export declare function ViewTabs({ ariaLabel, tabs, currentId, dirty, onSelect, showViewMenu, recommended, onToggleRecommended, saved, onDeleteSaved, onSave, nameMaxLength, trailing, dataTour, variant, divider, tabMenu, onRename, onReorder, defaultId, defaultName, saving, saveHeading, addMenuHeader, addMenuNote, renderAddMenu, addLabel, menuWidth, }: ViewTabsProps): import("react").JSX.Element;
+export declare function ViewTabs({ ariaLabel, tabs, currentId, dirty, onSelect, showViewMenu, recommended, onToggleRecommended, saved, onDeleteSaved, onSave, nameMaxLength, trailing, dataTour, variant, divider, tabMenu, onRename, onReorder, defaultId, defaultName, saving, saveHeading, addMenuHeader, addMenuNote, renderAddMenu, addLabel, menuWidth, scrollToId, }: ViewTabsProps): import("react").JSX.Element;
 /** smologi の ViewTabsRow と同じ名前（variant='row' が既定）。 */
 export declare const ViewTabsRow: typeof ViewTabs;
 export type { ViewTabItem, ViewTabMenuItem, ViewTabsRecommended, ViewTabsSavedItem, ViewTabsSaveHandler };

@@ -10,6 +10,14 @@
  * :root ではなく部品の要素で決めるのは、画面の一部だけアクセントを差し替えるアプリ
  * （スモロジの仕入先ポータル＝teal、B2B の .b2b-seller-theme）でもその色を拾うため。
  * ダークの「後ろの値」は html.theme-dark / html.dark（B2B）で差し替える（アプリ側の上書きは要らない）。
+ *
+ * v0.27.1:
+ *   - 「パレットの値があればそれ、無ければ次」は --smt-p-*（= rgb(var(--x))）で決める。--x が無いと --smt-p-* は
+ *     計算時に無効になるので var(--smt-p-*, 次の候補) の次の候補へ落ちる（rgb(var(--x, 値)) だと --sb-* へ落とせない）。
+ *   - トラック（Segment の薄い地）: ライト＝パレットの surface-muted → --sb-hover → 灰。ダーク＝surface-subtle → --sb-hover → 灰
+ *     （ダークの選んだピルは surface-muted なので、トラックはそれより暗い subtle）。どの面・ページの地の上でも縁が
+ *     見えるように、髪の毛 1 本の内側の線（--smt-track-ring）を重ねる。.sb-glass-chip を足すとガラスの地・影に替わる。
+ *   - 選んだ文字（アクセントの文字）: --sb-accent-ink → パレットの accent-ink → --sb-accent-bg（下線と同じ色）→ 青。
  */
 .sm-segment, .sm-subtabs, .sm-popover, .sm-viewtabs-row, .sm-viewtabs-scroll, .sm-viewtabs-div, .sm-viewtabs-add {
   --smt-ink: rgb(var(--ink, 31 41 55));
@@ -18,10 +26,15 @@
   --smt-line-strong: rgb(var(--line-strong, 209 213 219));
   --smt-surface: rgb(var(--surface, 255 255 255));
   --smt-hover: rgb(var(--surface-subtle, 243 244 246));
-  --smt-track: var(--sb-hover, rgb(var(--surface-subtle, 243 244 246)));
+  --smt-faint: rgb(var(--ink-faint, 156 163 175));
+  --smt-p-muted: rgb(var(--surface-muted));
+  --smt-p-subtle: rgb(var(--surface-subtle));
+  --smt-p-accent-ink: rgb(var(--accent-ink));
+  --smt-track: var(--smt-p-muted, var(--sb-hover, rgb(229 231 235)));
+  --smt-track-ring: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
   --smt-accent: var(--sb-accent-bg, rgb(var(--accent, 37 99 235)));
   --smt-on-accent: var(--accent-on, rgb(var(--on-accent, 255 255 255)));
-  --smt-accent-ink: var(--sb-accent-ink, rgb(var(--accent-ink, 37 99 235)));
+  --smt-accent-ink: var(--sb-accent-ink, var(--smt-p-accent-ink, var(--sb-accent-bg, rgb(37 99 235))));
   --smt-danger: rgb(var(--danger-solid, 220 38 38));
   --smt-danger-ink: var(--sm-danger-ink, rgb(var(--danger-ink, 190 18 60)));
 }
@@ -32,8 +45,10 @@
   --smt-line-strong: rgb(var(--line-strong, 71 85 105));
   --smt-surface: rgb(var(--surface, 30 41 59));
   --smt-hover: rgb(var(--surface-subtle, 38 48 66));
-  --smt-track: var(--sb-hover, rgb(var(--surface-subtle, 38 48 66)));
-  --smt-accent-ink: var(--sb-accent-ink, rgb(var(--accent-ink, 147 197 253)));
+  --smt-faint: rgb(var(--ink-faint, 100 116 139));
+  --smt-track: var(--smt-p-subtle, var(--sb-hover, rgb(38 48 66)));
+  --smt-track-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --smt-accent-ink: var(--sb-accent-ink, var(--smt-p-accent-ink, var(--sb-accent-bg, rgb(147 197 253))));
   --smt-danger: rgb(var(--danger-solid, 239 68 68));
   --smt-danger-ink: var(--sm-danger-ink, rgb(var(--danger-ink, 252 165 165)));
 }
@@ -42,18 +57,28 @@
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+/* 短い名前（shortLabel）: 640px 未満だけ短い名前を見せる。長い名前は読み上げ用に残す（画面からは隠す）。
+   Segment / SubTabs / ProcessSegment（工程タブ）で共通。 */
+.sm-tab-short { display: none; }
+@media (max-width: 639.98px) {
+  .sm-tab-short { display: inline; }
+  .sm-tab-full {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
 
 /* ===== Segment（丸い切替） =====
    トラック（薄い地）の中に丸いピルを並べる。soft＝選んだものが白く浮く / solid＝アクセントで塗る。 */
 :where(.sm-segment) { display: inline-flex; }
 .sm-segment {
   align-items: center; gap: 2px; max-width: 100%; padding: 2px; border-radius: 9999px;
-  background: var(--smt-track); overflow-x: auto; scrollbar-width: none;
+  background: var(--smt-track); box-shadow: var(--smt-track-ring); overflow-x: auto; scrollbar-width: none;
 }
 .sm-segment::-webkit-scrollbar { display: none; }
 .sm-segment-full { display: grid; grid-auto-flow: column; width: 100%; }
 .sm-segment-opt {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; min-width: 0;
   height: 32px; padding: 0 14px; border: 0; border-radius: 9999px; background: transparent;
   color: var(--smt-muted); font: inherit; font-size: var(--sm-text-body, 14px); line-height: var(--sm-leading-body, 22px);
   font-weight: var(--sm-weight-medium, 500); white-space: nowrap; cursor: pointer;
@@ -68,6 +93,8 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 0.5px rgba(15, 23, 42, 0.06);
 }
 .sm-segment-solid .sm-segment-opt.is-on { background: var(--smt-accent); color: var(--smt-on-accent); font-weight: var(--sm-weight-strong, 600); }
+/* selectedTone='ink': 本文の色で塗り、文字は面の色（Seller の利益のグラフの見せ方）。 */
+.sm-segment-solid.sm-segment-ink .sm-segment-opt.is-on { background: var(--smt-ink); color: var(--smt-surface); }
 :is(html.theme-dark, html.dark) .sm-segment-soft .sm-segment-opt.is-on {
   /* ダークの面（surface）はトラック（--sb-hover）より暗いので、一段明るい surface-muted を浮かせる＋白い縁を 1 本。 */
   background: rgb(var(--surface-muted, 51 65 85));
@@ -75,6 +102,11 @@
 }
 .sm-segment-sm .sm-segment-opt { height: 28px; padding: 0 12px; font-size: var(--sm-text-note, 12px); line-height: var(--sm-leading-note, 18px); }
 .sm-segment-lg .sm-segment-opt { height: 44px; padding: 0 16px; font-size: var(--sm-text-item, 15px); line-height: var(--sm-leading-item, 22px); }
+/* dense: 余白と間を詰める（360px のスマホで件数つきの 4 択を fullWidth で収める）。 */
+.sm-segment-dense .sm-segment-opt { gap: 4px; padding: 0 8px; }
+.sm-segment-dense.sm-segment-sm .sm-segment-opt { padding: 0 6px; }
+.sm-segment-dense.sm-segment-lg .sm-segment-opt { padding: 0 10px; }
+.sm-segment-dense .sm-segment-badge { min-width: 16px; padding: 0 4px; }
 .sm-segment-badge {
   display: inline-flex; min-width: 18px; align-items: center; justify-content: center; padding: 0 5px;
   border-radius: 9999px; background: var(--smt-hover); color: var(--smt-muted);
@@ -83,6 +115,10 @@
 }
 .sm-segment-soft .sm-segment-opt:not(.is-on) .sm-segment-badge { background: var(--smt-surface); }
 .sm-segment-solid .sm-segment-opt.is-on .sm-segment-badge { background: rgba(255, 255, 255, 0.24); color: inherit; }
+.sm-segment-solid.sm-segment-ink .sm-segment-opt.is-on .sm-segment-badge { background: color-mix(in srgb, var(--smt-surface) 22%, transparent); }
+/* 文字の札の赤（{ text, tone: 'danger' }）。選んでいても赤のまま。 */
+.sm-segment.sm-segment .sm-segment-opt .sm-segment-badge.is-danger,
+.sm-subtabs .sm-subtabs-tab .sm-subtabs-badge.is-danger { background: var(--smt-danger); color: #fff; }
 
 /* ===== SubTabs（下線のタブ） =====
    行の下に細い罫線（bordered）。選んだタブはアクセントの文字＋2px の下線（罫線に重ねる）。 */
@@ -106,6 +142,12 @@
 }
 .sm-subtabs-bordered .sm-subtabs-tab::after { bottom: -1px; }
 .sm-subtabs-inset .sm-subtabs-tab::after { left: 8px; right: 8px; border-radius: 9999px; }
+/* raised: 下線を下端から 4px 浮かせる（Seller の分析エリア・楽天のタブの bottom-1）。inset なら左右 12px（inset-x-3）。 */
+.sm-subtabs-raised .sm-subtabs-tab::after,
+.sm-subtabs-bordered.sm-subtabs-raised .sm-subtabs-tab::after { bottom: 4px; border-radius: 9999px; }
+.sm-subtabs-inset.sm-subtabs-raised .sm-subtabs-tab::after { left: 12px; right: 12px; }
+.sm-subtabs-semibold .sm-subtabs-tab { font-weight: var(--sm-weight-strong, 600); }
+.sm-subtabs-tab.is-dimmed:not(.is-on) { color: var(--smt-faint); }
 .sm-subtabs-tab:hover:not(.is-on):not(.is-disabled) { color: var(--smt-ink); }
 .sm-subtabs-tab.is-on { color: var(--smt-accent-ink); font-weight: var(--sm-weight-strong, 600); }
 .sm-subtabs-ink .sm-subtabs-tab.is-on { color: var(--smt-ink); }
