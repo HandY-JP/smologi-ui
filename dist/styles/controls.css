@@ -13,6 +13,10 @@
  * --sm-control-* はアプリ別の tokens/<app>.css で上書きできる（Seller は暖色）。
  * display だけは :where() で詳細度 0 にしてある（hidden / md:inline-flex などのユーティリティが勝つように）。
  */
+/* タブの部品（Segment / SubTabs / ViewTabs。v0.27.0）。controls.css だけを読むアプリ（スモロジ）にも届くようここで読む。
+   単独でも '@handy-jp/smologi-ui/tabs.css' で読める。 */
+@import './tabs.css';
+
 /* 明るいテーマの既定値は各 var() の fallback に書いてある（:root で定義すると、あとから読まれたこのファイルが
    tokens/<app>.css の値を上書きしてしまうため）。 */
 html.theme-dark {

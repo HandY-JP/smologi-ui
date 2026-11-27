@@ -28,6 +28,11 @@ export * from './components/AppMainTopVar';
 // ---- トップバー（新デザインの中核） ----
 export * from './components/TopToolCapsule';
 export * from './components/ProcessSegment';
+// ---- タブ（v0.27.0。丸い切替・下線のタブ・ビュー段。使い分けは README「タブの使い分け」） ----
+export * from './lib/tab-keys';
+export * from './components/Segment';
+export * from './components/SubTabs';
+export * from './components/view-tabs/index';
 export * from './components/FloatingGlassDock';
 export * from './components/TopbarSearchDock';
 export * from './components/useTopbarCompaction';
