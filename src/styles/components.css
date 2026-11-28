@@ -1193,6 +1193,35 @@ html.theme-dark .sb-store-panel {
   --sb-popover-current-ink: rgb(var(--accent-ink, 150 180 255));
 }
 
+/* ===== 行の右クリックメニュー（useRowContextMenu）=====
+ * body へポータルするのでアプリ側のスコープ付きテーマが届かない。面・文字・罫線は
+ * アプリのプリセット（--sb-popover-*）→ palette（--surface / --ink …）の順で引き、
+ * どちらも無いアプリのダークでも暗い面になるよう、ここで既定値を持つ。
+ * 部品側（RowContextMenuRow.tsx の ROW_MENU_COLORS）は同じ順のフォールバックを inline でも持つので、
+ * このファイルを読まないアプリでもライトでは正しく出る。 */
+.sb-row-menu {
+  --sb-row-menu-bg: var(--sb-popover-bg, rgb(var(--surface, 255 255 255)));
+  --sb-row-menu-line: var(--sb-popover-line, rgb(var(--line, 229 231 235)));
+  --sb-row-menu-ink: var(--sb-popover-ink, rgb(var(--ink, 31 41 55)));
+  --sb-row-menu-muted: var(--sb-popover-muted, rgb(var(--ink-muted, 107 114 128)));
+  --sb-row-menu-faint: rgb(var(--ink-faint, 156 163 175));
+  --sb-row-menu-hover: var(--sb-popover-hover, rgb(var(--surface-subtle, 243 244 246)));
+  --sb-row-menu-danger: rgb(var(--danger-ink, 185 28 28));
+  --sb-row-menu-danger-bg: rgb(var(--danger-soft, 254 236 236));
+  --sb-row-menu-shadow: 0 22px 50px -14px rgba(15, 23, 42, 0.35), 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+}
+html.theme-dark .sb-row-menu {
+  --sb-row-menu-bg: var(--sb-popover-bg, rgb(var(--surface, 23 27 36)));
+  --sb-row-menu-line: var(--sb-popover-line, rgb(var(--line, 45 52 66)));
+  --sb-row-menu-ink: var(--sb-popover-ink, rgb(var(--ink, 229 232 240)));
+  --sb-row-menu-muted: var(--sb-popover-muted, rgb(var(--ink-muted, 160 170 185)));
+  --sb-row-menu-faint: rgb(var(--ink-faint, 110 118 134));
+  --sb-row-menu-hover: var(--sb-popover-hover, rgb(var(--surface-subtle, 31 37 49)));
+  --sb-row-menu-danger: rgb(var(--danger-ink, 252 165 165));
+  --sb-row-menu-danger-bg: rgb(var(--danger-soft, 64 24 28));
+  --sb-row-menu-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.8), 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+}
+
 /* ===== 列幅のドラッグ変更（ColumnResizeGrip / ColumnWidthResetPill、v0.20.0） =====
    つまみ: <th>（position:relative）の右端をまたぐ約 9px の当たり判定。線は ::after。
    見出し行にホバー中は細い 1px、つまみ（とキーボードフォーカス・ドラッグ中）は 2px のアクセント色。

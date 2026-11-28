@@ -54,6 +54,8 @@ export * from './lib/column-widths';
 export * from './components/useColumnWidths';
 export * from './components/ColumnResizeGrip';
 export * from './components/ColumnWidthResetPill';
+// 行の右クリックメニュー（useRowContextMenu・項目の型・アイコン。smologi-b2b から移設）
+export * from './components/row-context-menu/index';
 
 // ---- 設定画面（区画・フォーム行・検索） ----
 export * from './lib/settings-search-store';

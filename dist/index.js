@@ -36,6 +36,7 @@ export * from "./lib/column-widths.js";
 export * from "./components/useColumnWidths.js";
 export * from "./components/ColumnResizeGrip.js";
 export * from "./components/ColumnWidthResetPill.js";
+export * from "./components/row-context-menu/index.js";
 export * from "./lib/settings-search-store.js";
 export * from "./components/SettingsSection.js";
 export * from "./components/SettingsRow.js";
