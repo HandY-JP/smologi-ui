@@ -32,6 +32,7 @@ export * from './lib/column-widths';
 export * from './components/useColumnWidths';
 export * from './components/ColumnResizeGrip';
 export * from './components/ColumnWidthResetPill';
+export * from './components/row-context-menu/index';
 export * from './lib/settings-search-store';
 export * from './components/SettingsSection';
 export * from './components/SettingsRow';

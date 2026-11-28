@@ -306,6 +306,37 @@ import { ColumnHeaderCell, singleEnumValue, singleEnumFromValues } from '@handy-
   `columnFilterSummary` / `normalizeColumnNumberInput` / `singleEnumValue` ほか。
 - smologi 本体の同名部品と props 互換（smologi は import 先を差し替えるだけで載せ替えられる）。
 
+### 行の右クリックメニュー（`useRowContextMenu`、smologi-b2b から移設）
+
+一覧の行・カードを右クリック（または Menu キー / Shift+F10）すると、その行の操作をその場に出す。
+body へポータルするので `<tr>` の中でも切れない。**`ConfirmProvider` の中で使う**（`confirm` 付きの項目のため）。
+
+```tsx
+import { useRowContextMenu, RowMenuIcon } from '@handy-jp/smologi-ui';
+
+const rowMenu = useRowContextMenu<Order>(({ row }) => [
+  { kind: 'header', label: row.number },
+  { kind: 'action', label: '出荷を登録…', emphasis: true, icon: <RowMenuIcon name="truck" />, onSelect: () => ship(row) },
+  { kind: 'link', label: '納品書を開く', href: notePath(row), newTab: true, icon: <RowMenuIcon name="doc" /> },
+  { kind: 'separator' },
+  { kind: 'action', label: '受注番号をコピー', icon: <RowMenuIcon name="copy" />, onSelect: () => copy(row.number) },
+  row.canCancel && { kind: 'action', label: '受注をキャンセル…', danger: true, icon: <RowMenuIcon name="x" />, onSelect: () => cancel(row) },
+], { ariaLabel: '受注の操作' });
+
+<tr {...rowMenu.getRowProps(order)}>…</tr>
+{rowMenu.menu}
+```
+
+- 項目: `header`（行の名前）/ `separator` / `action`（`disabled` + `disabledReason` で薄くして理由を 1 行、`danger` で赤、`confirm` で実行前に確認）/
+  `link`（`newTab` で ↗、`download` で保存）。`action` / `link` は `icon`（16px。`RowMenuIcon` の名前は `ROW_MENU_ICON_NAMES`）と
+  `emphasis`（太字＝その行でいちばんよくやること）を持てる。`false` / `null` を混ぜて条件付きで書ける（区切りの重なりは自動で詰める）。
+- 並びの決めごと: 開く・進める → 書類 → コピー → 取り消し（赤）。多くても 10 項目まで。今できない項目は消さずに理由を添える。
+- 入力欄・ボタンの上と、文字を選んでいるときはブラウザのふつうのメニューのまま。リンク・画像の上もふつうのメニューだが、
+  カード全体がリンクの一覧では `allowOnLinks: true` で行のメニューを出す。行全体を覆う透明なボタンには `data-row-menu-surface` を付ける。
+- タッチ端末（`pointer: fine` でない）では何もしない。「…」ボタンなどほかの入口からは `openMenuAt(row, x, y)` で開く。
+- 色は `--sb-popover-*`（アプリのプリセット）→ palette（`--surface` / `--ink` / `--danger-ink` …）の順に引く。ダークの既定値は
+  `styles.css` の `.sb-row-menu` が持つ。純関数 `buildRowMenuItems` / `nextRowMenuIndex` / `edgeRowMenuIndex` / `computeRowMenuPlacement` はテスト済み。
+
 ### 列幅のドラッグ変更（v0.20.0）
 
 見出しの境目をマウスでドラッグして列幅を変える部品。幅は端末ごとに localStorage へ**黙って**保存する（保存通知は出さない）。
