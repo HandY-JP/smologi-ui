@@ -16,6 +16,11 @@ export interface ProcessStage {
   key: string;
   label: string;
   /**
+   * 画面の幅が 640px 未満のときだけ label の代わりに見せる短い名前（v0.27.1。CSS だけで切り替える。
+   * 読み上げは label のまま）。無ければ今までどおり label だけ。
+   */
+  shortLabel?: string;
+  /**
    * 件数バッジ。赤（tone='danger'）の工程で 1 件以上のときだけ出す（利用者ルール 11/20・11/25:
    * 件数は赤いエラー件数のみ）。それ以外は渡しても表示しない。
    * 商品マスタの「保存ビュー」のように、そもそも件数の概念が無いセグメントで使う。
@@ -140,6 +145,17 @@ export function FilterChipRow({ chips }: { chips: FilterChipItem[] }) {
   );
 }
 
+/** 工程の名前。shortLabel があれば長い名前と短い名前の 2 つを描き、tabs.css の .sm-tab-full / .sm-tab-short で切り替える。 */
+function StageLabel({ stage }: { stage: ProcessStage }) {
+  if (!stage.shortLabel) return <>{stage.label}</>;
+  return (
+    <>
+      <span className="sm-tab-full">{stage.label}</span>
+      <span className="sm-tab-short" aria-hidden="true">{stage.shortLabel}</span>
+    </>
+  );
+}
+
 export function ProcessSegment({
   ariaLabel,
   leadLabel,
@@ -155,6 +171,7 @@ export function ProcessSegment({
   trailing,
   segmentTrailing,
   dense = false,
+  separators = true,
 }: {
   ariaLabel: string;
   /** 畳み時（compact）だけ左に出す接頭ラベル（「入荷」「出荷」）。通常時はタブ自体が語るので出さない（旧 AdminTopBarFlow は撤去済み）。 */
@@ -182,6 +199,10 @@ export function ProcessSegment({
    * データを増やさず CSS だけで縮める）。center/normal では無視する。
    */
   dense?: boolean;
+  /**
+   * center / compact の工程の間の「›」（v0.27.1）。既定 true。順番の無い区分（管理者ポータルの区分など）は false。
+   */
+  separators?: boolean;
 }) {
   // stages 部分の中身（ラベル＋件数バッジ）は center（通常時・第1行中央）と compact（畳み時・
   // 浮遊ガラス）で完全に同じマークアップ（sb-glass-stage）を使う。違いは外枠に glass を
@@ -193,7 +214,7 @@ export function ProcessSegment({
       {leadLabel && <span className="sb-glass-lead">{leadLabel}</span>}
       {stages.map((s, i) => (
         <span key={s.key} className="flex items-center">
-          {i > 0 && <span className="sb-glass-chevron" aria-hidden>›</span>}
+          {i > 0 && separators && <span className="sb-glass-chevron" aria-hidden>›</span>}
           <button
             type="button"
             onClick={() => onSelectStage(s.key)}
@@ -202,7 +223,7 @@ export function ProcessSegment({
             title={s.title}
             className={`sb-glass-stage${currentStage === s.key ? ' on' : ''}${s.tone === 'danger' ? ' danger' : ''}${dense ? ' dense' : ''}${s.disabled ? ' is-disabled' : ''}`}
           >
-            {s.label}
+            <StageLabel stage={s} />
             {!dense && s.tone === 'danger' && s.count != null && s.count > 0 && <b>{s.count > 999 ? '999+' : s.count}</b>}
           </button>
         </span>
@@ -287,7 +308,7 @@ export function ProcessSegment({
               title={s.title}
               className={`sb-stage-tab${currentStage === s.key ? ' current' : ''}${s.tone === 'danger' ? ' danger' : ''}`}
             >
-              {s.label}
+              <StageLabel stage={s} />
               {s.tone === 'danger' && s.count != null && s.count > 0 && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
             </button>
           ))}

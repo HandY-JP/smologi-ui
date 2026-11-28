@@ -509,6 +509,116 @@ import { configureTopbarDockSlots } from '@handy-jp/smologi-ui';
 configureTopbarDockSlots(['amazon-topbar-dock']);   // Seller の場合
 ```
 
+### タブの使い分け（v0.27.0・v0.27.1）
+
+タブは 4 種類だけ。手書きせずに、次のどれかを使う。
+
+**対象の線引き**: 丸いピルの切替（トラックの中のピル）とタブだけが対象。**四角い枠線つきの連結ボタン**
+（フォームの選択肢・改定のルール・期間のカード・Seller の dashboard-kit `PeriodSegment`・B2B の `B2bFilterSegment`・
+ポータルの区分ボタンの格子など）は Segment の対象外で、置き換えると丸くなる。手書きのまま残す。
+選択肢ごとに別の色で塗る切替（Seller のカート表示の「ビジネス」だけ青など）も対象外。
+
+| 部品 | どこに使うか | 見た目 | 読む CSS |
+|---|---|---|---|
+| `ProcessSegment` | ページ上部の状態・区分タブ（出荷の依頼中／作業中、出品準備／出品中…） | 工程タブ（`.sb-stage-tab` / `.sb-glass-stage`） | `styles.css`（スモロジは globals.css が持つ） |
+| `ViewTabs` | ビュー＝絞り込みの組み合わせに名前を付けたタブ。右に「＋」、選んでいるタブに「⋯」 | row＝工程タブの下の小さめの行 / inline＝工程タブの右に同じ大きさで並ぶ | `styles.css`（タブの土台 `.sb-stage-tab`）＋ `tabs.css`（`styles.css`・`controls.css` に含む） |
+| `SubTabs` | ポップアップの中・ページの区画の中の下線タブ（設定の小分け、NE連携のタブ…） | 選んだタブ＝アクセントの文字＋2px の下線 | `tabs.css`（`styles.css`・`controls.css` に含む） |
+| `Segment` | 2〜5 択の丸い切替（期間 7日/30日/90日、商品別/会社別…） | 丸いピル。soft＝選んだものが白く浮く / solid＝アクセントで塗る | `tabs.css`（`styles.css`・`controls.css` に含む） |
+
+CSS は `@handy-jp/smologi-ui/styles.css` か `@handy-jp/smologi-ui/controls.css` のどちらかを読めば入る
+（スモロジ本体のように `controls.css` だけを読むアプリもそのままでよい）。単独で読むなら `@handy-jp/smologi-ui/tabs.css`。
+色は部品の外枠で、アプリにある変数（パレットの `--ink` / `--line` / `--surface`、`--sb-accent-bg`、B2B の `--sb-accent-ink`）を
+選んで使う。ダーク（`html.theme-dark` / B2B の `html.dark`）もアプリ側の上書き無しで切り替わる。
+どれも `next/*` を使わない（リンクは `renderLink` で next/link を渡す）。
+
+**Segment**（`role="tablist"`・矢印キーで移動。絞り込みなら `asGroup` で `role="group"`＋`aria-pressed`）
+
+```tsx
+import { Segment } from '@handy-jp/smologi-ui';
+<Segment ariaLabel="期間" value={range} onChange={setRange} size="sm"
+  options={[{ value: '7', label: '7日' }, { value: '30', label: '30日' }, { value: '90', label: '90日' }]} />
+// スマホのシート: 横幅いっぱい・指で押せる高さ 44・塗り
+<Segment ariaLabel="商品" value={tab} onChange={setTab} size="lg" fullWidth tone="solid" options={TABS} />
+```
+
+props: `ariaLabel` / `value` / `options: { value, label, title?, disabled?, badge?: number|null }[]` / `onChange` /
+`size?: 'sm'(28px・12px)|'md'(32px・14px、既定)|'lg'(44px・15px)` / `fullWidth?` / `tone?: 'soft'(既定)|'solid'` /
+`asGroup?` / `disabled?` / `className?` / `id?`。クラスだけ欲しいときは `segmentClass()`。
+
+**SubTabs**（ボタンのタブは `role="tablist"`。`href` のタブがあれば `<nav>`＋`aria-current="page"`）
+
+```tsx
+import Link from 'next/link';
+import { SubTabs } from '@handy-jp/smologi-ui';
+<SubTabs ariaLabel="NE連携" value={tab} onChange={setTab} panelId="ne-panel"
+  tabs={[{ value: 'sync', label: '受注同期' }, { value: 'logs', label: 'ログ', badge: 3 }, { value: 'settings', label: '設定', attention: true }]} />
+<SubTabs ariaLabel="分析" value={active} size="sm" bordered={false} underline="inset" scrollIntoViewOnChange
+  tabs={RAKUTEN_ANALYTICS_TABS} renderLink={(p) => <Link {...p} />} />
+```
+
+props: `ariaLabel` / `value` / `tabs: { value, label, title?, badge?, attention?, disabled?, href? }[]` / `onChange?` /
+`renderLink?: ({ href, className, children, 'aria-current', title }) => ReactNode`（無ければ `<a>`）/
+`size?: 'sm'(36px・13px)|'md'(40px・14px、既定)|'lg'(44px・15px)` / `scrollIntoViewOnChange?` / `trailing?` /
+`bordered?`（行の下の罫線。既定 true）/ `panelId?`・`idPrefix?`（各タブの id は `subTabId(prefix, value)`）/
+`selectedTone?: 'accent'(既定)|'ink'`（文字は本文の色・下線だけアクセント）/ `underline?: 'full'(既定)|'inset'` / `className?`。
+
+**ViewTabs**（見た目だけ。状態・保存先・API は各アプリのフックが持つ。スモロジの `ViewTabsRow` と同じ props で動く）
+
+```tsx
+import { ProcessSegment, ViewTabs, ViewTabsRow } from '@handy-jp/smologi-ui';
+// 工程タブの下の行（スモロジの出荷一覧。import を変えるだけで移れる）
+<ViewTabsRow ariaLabel="ビュー" tabs={tabs} currentId={id} dirty={dirty} onSelect={select}
+  recommended={rec} onToggleRecommended={toggle} saved={saved} onDeleteSaved={remove} onSave={save} trailing={chips} />
+// 工程タブの右（Seller の商品一覧）。区切り線＋タブ＋「＋」を兄弟で返すので segmentTrailing に入れる
+<ProcessSegment ariaLabel="商品一覧の表示" stages={stages} currentStage={stage} onSelectStage={selectStage}
+  segmentTrailing={(
+    <ViewTabs variant="inline" ariaLabel="保存ビュー" tabs={views.map((v) => ({ id: v.id, label: v.name }))}
+      currentId={active?.id ?? null} dirty={dirty} onSelect={open} defaultId={defaultId}
+      onRename={rename} onReorder={reorder} onSave={saveView} defaultName={`ビュー${views.length + 1}`}
+      tabMenu={[
+        ...(dirty ? [{ key: 'save', label: '上書き保存', emphasized: true, onSelect: update }, { key: 'undo', label: '変更を元に戻す', onSelect: discard }] : []),
+        { key: 'rename', label: '名前を変える', rename: true, separatorBefore: dirty },
+        { key: 'default', label: isDefault ? '最初に開く表示をやめる' : '最初に開く表示にする', onSelect: toggleDefault },
+        { key: 'delete', label: '削除', danger: true, separatorBefore: true, onSelect: remove },
+      ]} />
+  )} />
+```
+
+props（`ViewTabsRow` と共通）: `ariaLabel` / `tabs: { id, label, title?, dotClass?, count?, onPrefetch?, editable?, dividerBefore? }[]` /
+`currentId` / `dirty?` / `onSelect(id)`（選んでいるタブを押したら外すかは呼び出し側）/ `showViewMenu?` / `recommended?` /
+`onToggleRecommended?` / `saved?` / `onDeleteSaved?` / `onSave?(name)`（false を返すと「＋」を開いたまま）/ `nameMaxLength?`（既定 8）/
+`trailing?`（row の右端）/ `dataTour?`。
+追加: `variant?: 'row'|'inline'` / `divider?`（inline 先頭の区切り線）/ `tabMenu?: { key, label, onSelect?, rename?, danger?, disabled?, emphasized?, separatorBefore? }[]`
+（選んでいる editable なタブの「⋯」）/ `onRename?(id, name)`（渡すと「⋯」に「名前を変える」。tabMenu に `rename: true` の項目があればそこ）/
+`onReorder?(ids)`（editable なタブのドラッグ並べ替え）/ `defaultId?`（最初に開く表示の小さな星）/ `defaultName?` / `saving?` / `saveHeading?` /
+`addMenuHeader?` / `addMenuNote?` / `renderAddMenu?({ close })`（「＋」の中身をまるごと差し替える。B2B の特集から選ぶメニュー）/
+`addLabel?` / `menuWidth?`（既定 280）。ポップはどれも `document.body` へ portal する。
+ポップの部品（`POPOVER_CLASS`＝`.sm-popover`・`useAnchorPosition`・`SwitchKnob`）も export している（外側クリックと Esc は `useDismiss`（Modal））。
+
+**v0.27.1 で足したもの**（どれも省略可。省略すると 0.27.0 と同じ表示）
+
+- ラベル（Segment の options・SubTabs の tabs・ProcessSegment の stages）:
+  `label` に ReactNode（アイコン・アバター・「新」の印）。ReactNode のときは読み上げの名前 `ariaLabel: string` が必須（型で要求）。
+  `shortLabel?: ReactNode`（ProcessSegment は string）＝画面の幅 640px 未満で label の代わりに見せる短い名前。CSS だけで切り替え、読み上げは label のまま。
+- バッジ: `badge?: number | null | { text: ReactNode; tone?: 'default' | 'danger' }`。数は今までどおり、`{ text: '…' }` で集計中、
+  `tone: 'danger'` で赤。部品に `badgeMax?: number`（既定 999。スマホの 99+ は `badgeMax={99}`）。
+- 1 つごとの属性: `id?` / `panelId?`（そのタブの aria-controls。SubTabs 全体の panelId より優先）/ `` data?: Record<`data-${string}`, string> ``
+  （ボタン・リンクにそのまま付く。リンクは renderLink の props に `id`・`data-*` が入る）。
+- `onReselect?: (value) => void`（Segment・SubTabs）: 選んでいるものをもう一度押したとき（絞り込みを外す・「その他▾」のメニューを開く）。
+  onChange は呼ばない。SubTabs のリンクのタブでは呼ばない。
+- Segment: 選択肢は縮めない（「す…」にしない。入り切らなければトラックが横スクロール・スクロールバーは出さない）。
+  `fullWidth` は等幅の列のまま。`dense?: boolean`＝余白と間を詰める（360px のスマホで件数つきの 4 択）。
+  `selectedTone?: 'accent' | 'ink'`（solid のとき。ink＝本文の色で塗り、文字は面の色）。
+- SubTabs: `dimmed?`（タブごと。薄い文字・押せる）/ `weight?: 'medium'(既定) | 'semibold'`（選んでいないタブの太さ）/
+  `underlineOffset?: 'edge'(既定) | 'raised'`（下線を下端から 4px 浮かせる。`underline="inset"` と合わせると左右 12px＝
+  Seller の分析エリア・楽天のタブの `inset-x-3 bottom-1`。B2B のショップページ編集は inset のまま＝`inset-x-2 bottom-0`）。
+- ProcessSegment: `separators?: boolean`（center / compact の「›」。既定 true。順番の無い区分は false）。
+- ViewTabs: 「＋」を開いている間と閉じてから 10 秒の間に増えたタブへ横スクロールで寄せる（renderAddMenu の close でも）。
+  `scrollToId?: string | null`＝値が変わるたびにそのタブへ寄せる。
+- 色: Segment のトラックはパレットの `--surface-muted`（ダークは `--surface-subtle`）→ `--sb-hover` → 灰の順で選び、
+  髪の毛 1 本の内側の線を重ねる（B2B のライトの `--sb-hover` #f7f5fc でトラックが見えなかった件）。`.sb-glass-chip` を足すとガラスの地と影に替わる。
+  SubTabs・Segment の選んだ文字は `--sb-accent-ink` → パレットの `--accent-ink` → `--sb-accent-bg` の順（ポータルは文字と下線が同じ青になる）。
+
 ### 一覧
 
 ```tsx

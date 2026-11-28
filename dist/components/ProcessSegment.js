@@ -70,6 +70,13 @@ function FilterChipRow({ chips }) {
     )
   ] });
 }
+function StageLabel({ stage }) {
+  if (!stage.shortLabel) return /* @__PURE__ */ jsx(Fragment, { children: stage.label });
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { className: "sm-tab-full", children: stage.label }),
+    /* @__PURE__ */ jsx("span", { className: "sm-tab-short", "aria-hidden": "true", children: stage.shortLabel })
+  ] });
+}
 function ProcessSegment({
   ariaLabel,
   leadLabel,
@@ -84,12 +91,13 @@ function ProcessSegment({
   dataTour,
   trailing,
   segmentTrailing,
-  dense = false
+  dense = false,
+  separators = true
 }) {
   const stagePills = /* @__PURE__ */ jsxs(Fragment, { children: [
     leadLabel && /* @__PURE__ */ jsx("span", { className: "sb-glass-lead", children: leadLabel }),
     stages.map((s, i) => /* @__PURE__ */ jsxs("span", { className: "flex items-center", children: [
-      i > 0 && /* @__PURE__ */ jsx("span", { className: "sb-glass-chevron", "aria-hidden": true, children: "\u203A" }),
+      i > 0 && separators && /* @__PURE__ */ jsx("span", { className: "sb-glass-chevron", "aria-hidden": true, children: "\u203A" }),
       /* @__PURE__ */ jsxs(
         "button",
         {
@@ -100,7 +108,7 @@ function ProcessSegment({
           title: s.title,
           className: `sb-glass-stage${currentStage === s.key ? " on" : ""}${s.tone === "danger" ? " danger" : ""}${dense ? " dense" : ""}${s.disabled ? " is-disabled" : ""}`,
           children: [
-            s.label,
+            /* @__PURE__ */ jsx(StageLabel, { stage: s }),
             !dense && s.tone === "danger" && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("b", { children: s.count > 999 ? "999+" : s.count })
           ]
         }
@@ -145,7 +153,7 @@ function ProcessSegment({
               title: s.title,
               className: `sb-stage-tab${currentStage === s.key ? " current" : ""}${s.tone === "danger" ? " danger" : ""}`,
               children: [
-                s.label,
+                /* @__PURE__ */ jsx(StageLabel, { stage: s }),
                 s.tone === "danger" && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("span", { className: "sb-stage-badge", children: s.count > 999 ? "999+" : s.count })
               ]
             },
