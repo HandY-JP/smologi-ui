@@ -20,6 +20,7 @@
     "tokens",
     "tailwind-preset.cjs",
     "scripts/check-typography.mjs",
+    "scripts/make-favicon.mjs",
     "README.md"
   ],
   "exports": {
@@ -111,6 +112,7 @@
     "vitest": "^3.2.7"
   },
   "bin": {
-    "smologi-check-typography": "./scripts/check-typography.mjs"
+    "smologi-check-typography": "./scripts/check-typography.mjs",
+    "smologi-favicon": "./scripts/make-favicon.mjs"
   }
 }
