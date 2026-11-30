@@ -92,7 +92,8 @@ function ProcessSegment({
   trailing,
   segmentTrailing,
   dense = false,
-  separators = true
+  separators = true,
+  showCounts = false
 }) {
   const stagePills = /* @__PURE__ */ jsxs(Fragment, { children: [
     leadLabel && /* @__PURE__ */ jsx("span", { className: "sb-glass-lead", children: leadLabel }),
@@ -154,7 +155,7 @@ function ProcessSegment({
               className: `sb-stage-tab${currentStage === s.key ? " current" : ""}${s.tone === "danger" ? " danger" : ""}`,
               children: [
                 /* @__PURE__ */ jsx(StageLabel, { stage: s }),
-                s.tone === "danger" && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("span", { className: "sb-stage-badge", children: s.count > 999 ? "999+" : s.count })
+                (showCounts || s.tone === "danger") && s.count != null && s.count > 0 && /* @__PURE__ */ jsx("span", { className: "sb-stage-badge", children: s.count > 999 ? "999+" : s.count })
               ]
             },
             s.key

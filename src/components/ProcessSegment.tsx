@@ -172,6 +172,7 @@ export function ProcessSegment({
   segmentTrailing,
   dense = false,
   separators = true,
+  showCounts = false,
 }: {
   ariaLabel: string;
   /** 畳み時（compact）だけ左に出す接頭ラベル（「入荷」「出荷」）。通常時はタブ自体が語るので出さない（旧 AdminTopBarFlow は撤去済み）。 */
@@ -203,6 +204,11 @@ export function ProcessSegment({
    * center / compact の工程の間の「›」（v0.27.1）。既定 true。順番の無い区分（管理者ポータルの区分など）は false。
    */
   separators?: boolean;
+  /**
+   * 第2行のタブ（normal）で、赤以外の工程にも件数を出す（v0.28.1）。0 件は出さない。
+   * 件数を見て仕事を拾う一覧（B2B の受注など）用。既定 false（件数は赤だけの決まりのまま）。
+   */
+  showCounts?: boolean;
 }) {
   // stages 部分の中身（ラベル＋件数バッジ）は center（通常時・第1行中央）と compact（畳み時・
   // 浮遊ガラス）で完全に同じマークアップ（sb-glass-stage）を使う。違いは外枠に glass を
@@ -309,7 +315,7 @@ export function ProcessSegment({
               className={`sb-stage-tab${currentStage === s.key ? ' current' : ''}${s.tone === 'danger' ? ' danger' : ''}`}
             >
               <StageLabel stage={s} />
-              {s.tone === 'danger' && s.count != null && s.count > 0 && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
+              {(showCounts || s.tone === 'danger') && s.count != null && s.count > 0 && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
             </button>
           ))}
           {/* 狭い幅で工程（＝商品マスタの保存ビュー）が第2行へ回ったときも、末尾の「▾」
