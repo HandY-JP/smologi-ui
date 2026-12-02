@@ -542,28 +542,10 @@ html.theme-dark .sb-glass-stage:hover { background: rgba(255, 255, 255, 0.14); }
 html.theme-dark .sb-glass-history { color: #94a3b8; }
 html.theme-dark .sb-glass-history:hover { color: #f1f5f9; }
 
-/* 商品マスタ（管理）の保存ビューセグメント末尾の「▾」（保存・名前変更・削除）。
-   工程セグメントのピル（.sb-glass-stage）と同じ土台を使い、幅だけ詰める。 */
-.sb-views-caret { padding: 0 6px; color: #6b7280; }
-.sb-views-caret.is-open { background: rgba(255, 255, 255, 0.62); color: #2b2621; }
-html.theme-dark .sb-views-caret { color: #94a3b8; }
-html.theme-dark .sb-views-caret.is-open { background: rgba(255, 255, 255, 0.14); color: #e2e8f0; }
-.sb-views-caret-dot {
-  position: absolute; top: 3px; right: 2px; width: 6px; height: 6px; border-radius: 999px;
-  background: #f59e0b;
-}
-.sb-views-caret { position: relative; }
-
 /* 幅・高さとも通常時の検索ピル（TopbarSearchDock の h-11 ＋ clamp(440px,42vw,520px) / 実測
    pillWidthPx）に揃える（2026-09-22 ユーザー決定）。width は FloatingGlassDock が inline style で
    上書きする（実測値が無いとき・狭くて入り切らないときだけ、ここの 320px へ落ちる）。 */
 .sb-glass-search { width: 320px; height: 44px; padding: 0 5px 0 12px; gap: 2px; }
-.sb-glass-cust {
-  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer;
-  font-size: 13px; font-weight: 600; color: #374151; max-width: 108px;
-}
-.sb-glass-cust span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.theme-dark .sb-glass-cust { color: #e2e8f0; }
 .sb-glass-div { width: 1px; height: 18px; flex-shrink: 0; background: rgba(40, 28, 16, 0.15); margin: 0 8px; }
 html.theme-dark .sb-glass-div { background: rgba(255, 255, 255, 0.16); }
 .sb-glass-search input {
@@ -854,17 +836,6 @@ html.theme-dark .sb-section-jump b { background: rgba(255, 255, 255, 0.14); colo
 html.theme-dark .sb-section-jump.on { background: rgba(255, 255, 255, 0.14); color: #f1f5f9; }
 html.theme-dark .sb-section-jump.on .sb-section-jump-dot { background: #f1f5f9; }
 html.theme-dark .sb-section-jump.on b { background: rgba(255, 255, 255, 0.24); color: #f1f5f9; }
-
-/* 見出し右端の「次のグループ ▸」「次の日付 ▸」ジャンプ導線。 */
-.sb-section-next {
-  display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent;
-  border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 600; color: #9ca3af;
-  white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease;
-}
-.sb-section-next:hover { background: rgba(0, 0, 0, 0.06); color: #4b5563; }
-/* 「次のグループ ▸」も同じ理由で一段明るく（ガラス帯・見出し帯どちらの地でも読める階調）。 */
-html.theme-dark .sb-section-next { color: #94a3b8; }
-html.theme-dark .sb-section-next:hover { background: rgba(255, 255, 255, 0.1); color: #f1f5f9; }
 
 /* v0.4.0: SidebarAccountRow の歯車（設定モード中）・サイドバーの丸い選択表示。
    smologi 本体の globals.css と同じ規則（本体が同名を持っていても値が同じなので衝突しない）。

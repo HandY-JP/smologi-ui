@@ -17,9 +17,6 @@ export type ThumbnailSize = (typeof THUMBNAIL_SIZES)[number];
 /** DB の thumbnail_url に入れるサイズ。240 はここから規約で導出する（列は増やさない）。 */
 export const PRIMARY_THUMBNAIL_SIZE: ThumbnailSize = 96;
 
-/** Blob 上のサムネ置き場の接頭辞。孤児掃除（prune）はこの下だけを走査する。 */
-export const THUMBNAIL_PATH_PREFIX = 'thumbs/';
-
 /**
  * 96px の URL から別サイズの URL を導出する（DB には 96px しか持たない規約）。
  *
@@ -36,16 +33,4 @@ export function derivedThumbnailUrl(
   const suffix = `-${PRIMARY_THUMBNAIL_SIZE}.webp`;
   if (!url.endsWith(suffix)) return null;
   return `${url.slice(0, -suffix.length)}-${size}.webp`;
-}
-
-/**
- * Blob の公開URLからパス名（先頭の / を落としたもの）を取り出す。
- * URL として読めないものは null（list の結果と照合するだけなので握りつぶしてよい）。
- */
-export function blobPathnameOf(url: string): string | null {
-  try {
-    return new URL(url).pathname.replace(/^\/+/, '') || null;
-  } catch {
-    return null;
-  }
 }
