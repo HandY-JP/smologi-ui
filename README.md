@@ -514,10 +514,13 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 - `useTopBarFit`: 既定で `processInRow2` を**いつも true** にする（工程は第1行に置かない）。検索ピルは道具バーの残り幅いっぱい
   （上限 520px。まだ中央スロットへ工程を流し込んでいる画面ではその実測幅を差し引くので重ならない）。
   古い形に戻すのは `useTopBarFit(set, { stagesInBar: true })`。第 2 引数に真偽値を渡すとスモロジ本体の局所版と同じ `noProcess`。
-- `DEFAULT_TOP_BAR_FIT.processInRow2`: false → **true**（計測前もバーの下）。古い形の計測前は `BAR_STAGES_TOP_BAR_FIT`。
+  書き込みは画面を描く前（layout effect）なので、一瞬バーの中に出ることもない。
+- `DEFAULT_TOP_BAR_FIT`（`ChromeProvider` の初期値）は `processInRow2: false` のまま。自前の判定フックを持つアプリ
+  （スモロジ本体）は、パッケージのフックへ移すまで今までどおり。バーの下の計測前の値は `STAGES_BELOW_TOP_BAR_FIT`。
 - `FloatingGlassDock`（スクロールで畳んだ浮いたバー）: `topBarFit.processInRow2` が true なら、工程を右カプセルのピルではなく
   **浮いたバーの下にガラスの帯のタブの行で追従**させる（`.gf-tabs` / `.sm-stage-strip`）。右カプセルはチップと検索だけになり、
   検索ピルは通常時の実測幅をそのまま使う。明示するなら `stagesPlacement?: 'below' | 'bar'`。
+  工程が無く `processTrailing`（期間の選択など）だけの画面は、タブではないので右カプセルに残す。
 - `ProcessSegment` の `normal`:
   - タブの並び（`nav.sb-stage-tabs`）が入りきらない幅では**横に送れる**（折り返さない・切らない・スクロールバーなし）。
     選んだタブが隠れていれば見える所まで寄せる（`stageTabScrollLeft`）。
@@ -526,7 +529,7 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
   - 件数は今までどおり赤（`tone: 'danger'`）だけ。`showCounts` を渡した時だけ全部（管理の出荷一覧・B2B の受注）。
 - `center` / `compact` は見た目を変えずに残す（まだ置き場所を移していない画面のため）。新しく使わない。
 
-**追加**: `TopBarFitOptions`・`resolveTopBarFit`（純粋関数）・`BAR_STAGES_TOP_BAR_FIT`・`stageTabScrollLeft`・
+**追加**: `TopBarFitOptions`・`resolveTopBarFit`（純粋関数）・`STAGES_BELOW_TOP_BAR_FIT`・`stageTabScrollLeft`・
 `FloatingGlassDock` の `stagesPlacement`・CSS（`tabs.css`）の `.sb-stage-tabs` / `.sb-stage-history` / `.sb-stage-div` /
 `.gf-tabs` / `.sm-stage-strip`。`FilterChipRow` は `FilterChipRow.tsx` へ分けた（import 先は今までどおり）。
 
@@ -536,6 +539,10 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 - `variant="center"` を中央スロットへ流し込むだけの画面: `variant` を外し、第2行（バーの下）の差し込み口へ流し込む（1 か所）。
   流し込み先が無い画面は、タブの行を道具バーの下に直接置く。
 - 自前の `useTopBarFit` を持つアプリ（スモロジ本体）: パッケージの `useTopBarFit` に import を替える（引数はそのまま）。
+  そのとき、工程を持たず期間の選択だけを `center` の `segmentTrailing` に入れている画面は、`processInRow2` で出し分けずに
+  いつも `center` で描く（期間はタブではないのでバーに残す。normal へ回すと `stages=[]` で行ごと消える）。
+- `useTopBarFit` を使わないアプリ（B2B）: 畳んだバーを揃えるため、器（`B2bAppChrome`）で 1 回
+  `setTopBarFit((f) => ({ ...f, processInRow2: true }))` するか、`FloatingGlassDock` に `stagesPlacement="below"` を渡す。
 
 ### v0.29.0 の変更点（ポップアップの閉じ方・スマホの入力文字・スマホの検索ピル）
 

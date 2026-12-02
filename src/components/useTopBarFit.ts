@@ -10,8 +10,8 @@
 // お客様画面のトップバーも「道具バー（左）／工程セグメント＋検索ピル（右）」という
 // 同じ第1行の構造になったため、同じ吸収規則（検索ピルを 520→360px／それでも入らなければ
 // 工程を第2行へ）を 2 つのバーで共有する。
-import { useEffect, useRef, useState } from 'react';
-import { BAR_STAGES_TOP_BAR_FIT, DEFAULT_TOP_BAR_FIT, type TopBarFit } from './app-chrome';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DEFAULT_TOP_BAR_FIT, STAGES_BELOW_TOP_BAR_FIT, type TopBarFit } from './app-chrome';
 
 // 本番崩れ修正（2026-09-14・Opus 実物レビュー）: 第1行の「道具バー＋工程セグメント＋検索ピル」の
 // 必要幅が実際の描画幅を超えると、flex-shrink-0 同士（右側グループ・左側の道具バー）は縮まず
@@ -179,9 +179,10 @@ export function useTopBarFit(
   // ResizeObserver がまた測り直すので、古い値のまま固まることはない）。
   const hasDecidedOnceRef = useRef(false);
 
-  useEffect(() => {
+  // v0.30.0: 画面を描く前に書く（既定の「バーの下」へ切り替わる前に、Provider の初期値＝バーの中で一瞬描かれないように）。
+  useLayoutEffect(() => {
     if (!canDecide) {
-      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? BAR_STAGES_TOP_BAR_FIT : DEFAULT_TOP_BAR_FIT);
+      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? DEFAULT_TOP_BAR_FIT : STAGES_BELOW_TOP_BAR_FIT);
       return;
     }
     hasDecidedOnceRef.current = true;

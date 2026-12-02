@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { BAR_STAGES_TOP_BAR_FIT, DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DEFAULT_TOP_BAR_FIT, STAGES_BELOW_TOP_BAR_FIT } from "./app-chrome.js";
 const PILL_MIN_PX = 360;
 const PILL_MIN_PHONE_PX = 44;
 const PHONE_MEDIA_QUERY = "(max-width: 767px)";
@@ -87,9 +87,9 @@ function useTopBarFit(setTopBarFit, options = {}) {
     });
   }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth]);
   const hasDecidedOnceRef = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!canDecide) {
-      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? BAR_STAGES_TOP_BAR_FIT : DEFAULT_TOP_BAR_FIT);
+      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? DEFAULT_TOP_BAR_FIT : STAGES_BELOW_TOP_BAR_FIT);
       return;
     }
     hasDecidedOnceRef.current = true;

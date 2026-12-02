@@ -205,7 +205,8 @@ export function FloatingGlassDock({
   // v0.30.0: 工程がバーの下（below）なら、右カプセルは通常時の第1行と同じ「チップ＋検索」だけになるので、
   // 通常時の実測（スマホ幅では 360px 未満もありうる）をそのまま使う。
   const placement = stagesPlacement ?? (topBarFit.processInRow2 ? 'below' : 'bar');
-  const stagesBelow = showProcess && placement === 'below';
+  // 工程（stages）が無く processTrailing（期間の選択など）だけの画面は、タブではないので今までどおり右カプセルに置く。
+  const stagesBelow = showProcess && placement === 'below' && stages.length > 0;
   const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null
     ? topBarFit.pillWidthPx
     : (!topBarFit.processInRow2 && topBarFit.pillWidthPx != null)
@@ -351,7 +352,7 @@ export function FloatingGlassDock({
       </div>
 
       {/* v0.30.0: 工程はバーの下のタブの行。畳んでも浮いたバーの下に同じ形で追従する（件数は赤いエラーだけ）。 */}
-      {stagesBelow && stages.length > 0 && (
+      {stagesBelow && (
         <div className={`sb-glass-float gf-tabs${visible ? ' is-visible' : ''}`}>
           <div className="sb-glass sm-stage-strip">
             <ProcessSegment

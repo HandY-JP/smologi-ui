@@ -39,24 +39,27 @@ export const HELP_DRAWER_ID = 'smologi-help-drawer';
  * 工程セグメントの描画先（第1行中央スロット／第2行の左端）と検索ピルの確定幅を切り替える。
  * 計測前（初回描画・幅0）は pillWidthPx=null。
  *
- * v0.30.0（2026-12-02 ユーザー決定「状態の切替はバーの下のタブの行に揃える」）: processInRow2 の既定を true にした。
- * useTopBarFit も既定では常に true を返す（工程はいつも第2行＝バーの下のタブの行。バーの中に戻すのは
- * useTopBarFit(set, { stagesInBar: true }) のときだけ）。processInRow2 で出し分けている画面は版を上げるだけで移る。
+ * v0.30.0（2026-12-02 ユーザー決定「状態の切替はバーの下のタブの行に揃える」）: パッケージの useTopBarFit は
+ * 既定で常に processInRow2=true を書く（工程はいつも第2行＝バーの下のタブの行。画面を描く前＝layout effect で書くので
+ * 一瞬バーの中に出ることもない）。バーの中に戻すのは useTopBarFit(set, { stagesInBar: true }) のときだけ。
+ * processInRow2 で出し分けている画面は版を上げるだけで移る。
+ * DEFAULT_TOP_BAR_FIT（Provider の初期値）は false のまま: 自前の判定フックを持つアプリ（スモロジ本体）が
+ * 版を上げただけで置き場所が変わらないように（変えるのはそのアプリがパッケージのフックへ移した時）。
  */
 export type TopBarFit = {
   /** 検索ピルの確定幅（px）。null のときはページ側の既定 clamp をそのまま使う。 */
   pillWidthPx: number | null;
   /**
    * true のとき、通常時の工程セグメントは第1行ではなく第2行の左端（バーの下のタブの行）へ回す（ページ側が描画）。
-   * v0.30.0 から既定 true。
+   * v0.30.0 から、パッケージの useTopBarFit は既定でいつも true を書く。
    */
   processInRow2: boolean;
 };
 
-export const DEFAULT_TOP_BAR_FIT: TopBarFit = { pillWidthPx: null, processInRow2: true };
+export const DEFAULT_TOP_BAR_FIT: TopBarFit = { pillWidthPx: null, processInRow2: false };
 
-/** 工程をバーの中に置く古い形（useTopBarFit の stagesInBar）で、計測前に使う値。 */
-export const BAR_STAGES_TOP_BAR_FIT: TopBarFit = { pillWidthPx: null, processInRow2: false };
+/** 工程をバーの下に置く（v0.30.0 の既定）とき、計測前に使う値。 */
+export const STAGES_BELOW_TOP_BAR_FIT: TopBarFit = { pillWidthPx: null, processInRow2: true };
 
 type ChromeValue = {
   panel: ChromePanel;

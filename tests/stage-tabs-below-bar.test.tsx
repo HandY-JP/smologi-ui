@@ -7,7 +7,7 @@ import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { ProcessSegment, stageTabScrollLeft, type ProcessStage } from '../src/components/ProcessSegment';
 import { FloatingGlassDock } from '../src/components/FloatingGlassDock';
-import { BAR_STAGES_TOP_BAR_FIT, ChromeProvider, DEFAULT_TOP_BAR_FIT, useChrome, type TopBarFit } from '../src/components/app-chrome';
+import { STAGES_BELOW_TOP_BAR_FIT, ChromeProvider, DEFAULT_TOP_BAR_FIT, useChrome, type TopBarFit } from '../src/components/app-chrome';
 import { resolveTopBarFit, useTopBarFit, type TopBarFitOptions } from '../src/components/useTopBarFit';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -102,9 +102,9 @@ describe('選んだタブを見える所まで寄せる', () => {
 });
 
 describe('useTopBarFit の既定 = 工程はいつもバーの下', () => {
-  it('DEFAULT_TOP_BAR_FIT は processInRow2: true、古い形の計測前は false', () => {
-    expect(DEFAULT_TOP_BAR_FIT).toEqual({ pillWidthPx: null, processInRow2: true });
-    expect(BAR_STAGES_TOP_BAR_FIT).toEqual({ pillWidthPx: null, processInRow2: false });
+  it('Provider の初期値は false のまま（自前のフックのアプリは変わらない）、バーの下の計測前は true', () => {
+    expect(DEFAULT_TOP_BAR_FIT).toEqual({ pillWidthPx: null, processInRow2: false });
+    expect(STAGES_BELOW_TOP_BAR_FIT).toEqual({ pillWidthPx: null, processInRow2: true });
   });
 
   const base = { rowContentWidth: 1100, toolsLeftExtraOffset: 0, toolsWidth: 200, centerWidth: 0, lastKnownCenterWidth: 300, processInRow2: false, phone: false };
@@ -131,13 +131,13 @@ describe('useTopBarFit の既定 = 工程はいつもバーの下', () => {
   it('計測前に書き込む値: 既定はバーの下、stagesInBar は第1行、真偽値の第 2 引数（noProcess）は既定扱い', () => {
     const fits: TopBarFit[] = [];
     mount(<Probe onFit={(f) => fits.push(f)} />);
-    expect(fits.at(-1)).toEqual(DEFAULT_TOP_BAR_FIT);
+    expect(fits.at(-1)).toEqual(STAGES_BELOW_TOP_BAR_FIT);
     act(() => root.unmount()); root = createRoot(host);
     mount(<Probe options={{ stagesInBar: true }} onFit={(f) => fits.push(f)} />);
-    expect(fits.at(-1)).toEqual(BAR_STAGES_TOP_BAR_FIT);
+    expect(fits.at(-1)).toEqual(DEFAULT_TOP_BAR_FIT);
     act(() => root.unmount()); root = createRoot(host);
     mount(<Probe options onFit={(f) => fits.push(f)} />);
-    expect(fits.at(-1)).toEqual(DEFAULT_TOP_BAR_FIT);
+    expect(fits.at(-1)).toEqual(STAGES_BELOW_TOP_BAR_FIT);
   });
 });
 
@@ -146,28 +146,33 @@ describe('FloatingGlassDock: 畳んでもタブの行はバーの下に追従', 
     <FloatingGlassDock visible tools={[]} toolsAriaLabel="道具" processAriaLabel="受注の状態" stages={STAGES}
       currentStage="new" onSelectStage={() => {}} onHistoryClick={() => {}} historyLabel="履歴" {...extra} />
   );
-  it('既定（processInRow2=true）: 右カプセルにピルを出さず、バーの下の帯にタブの行', () => {
-    mount(<ChromeProvider>{dock()}</ChromeProvider>);
-    const strip = document.body.querySelector('.sb-glass-float.gf-tabs.is-visible .sm-stage-strip')!;
-    expect(strip).not.toBeNull();
-    expect([...strip.querySelectorAll('button.sb-stage-tab')].map((t) => t.textContent)).toEqual(['新規', '出荷待ち', '出荷済み', 'エラー3', '履歴']);
+  // パッケージの useTopBarFit（既定）を使うアプリと同じ状態: processInRow2=true。
+  function Below({ children }: { children: ReactNode }) {
+    const { setTopBarFit } = useChrome();
+    return <><button type="button" id="below" onClick={() => setTopBarFit(STAGES_BELOW_TOP_BAR_FIT)}>below</button>{children}</>;
+  }
+  const strip = () => document.body.querySelector('.sb-glass-float.gf-tabs.is-visible .sm-stage-strip');
+
+  it('processInRow2=true: 右カプセルにピルを出さず、バーの下の帯にタブの行（履歴も同じ並び）', () => {
+    mount(<ChromeProvider><Below>{dock()}</Below></ChromeProvider>);
+    click(host.querySelector('#below'));
+    expect([...strip()!.querySelectorAll('button.sb-stage-tab')].map((t) => t.textContent)).toEqual(['新規', '出荷待ち', '出荷済み', 'エラー3', '履歴']);
     expect(document.body.querySelector('.gf-right .sb-glass-stage')).toBeNull();
   });
-  it('stagesInBar の画面（processInRow2=false）・stagesPlacement="bar" は今までどおり右カプセルのピル', () => {
-    function InBar() {
-      const { setTopBarFit } = useChrome();
-      return <><button type="button" onClick={() => setTopBarFit(BAR_STAGES_TOP_BAR_FIT)}>bar</button>{dock()}</>;
-    }
-    mount(<ChromeProvider><InBar /></ChromeProvider>);
-    click(host.querySelector('button'));
+  it('processInRow2=false（自前のフックのアプリ・stagesInBar）は今までどおり右カプセルのピル。stagesPlacement="below" で明示もできる', () => {
+    mount(<ChromeProvider>{dock()}</ChromeProvider>);
     expect(document.body.querySelector('.gf-tabs')).toBeNull();
     expect(document.body.querySelectorAll('.gf-right .sb-glass-stage').length).toBe(5);
-    act(() => root.unmount()); root = createRoot(host);
-    mount(<ChromeProvider>{dock({ stagesPlacement: 'bar' })}</ChromeProvider>);
-    expect(document.body.querySelector('.gf-tabs')).toBeNull();
+    act(() => root.unmount()); root = createRoot(host); document.body.innerHTML = ''; document.body.appendChild(host);
+    mount(<ChromeProvider>{dock({ stagesPlacement: 'below' })}</ChromeProvider>);
+    expect(strip()).not.toBeNull();
   });
-  it('showProcess={false} なら帯も出さない', () => {
-    mount(<ChromeProvider>{dock({ showProcess: false })}</ChromeProvider>);
+  it('工程が無く processTrailing（期間の選択）だけなら、バーの下でも右カプセルに残す。showProcess={false} は何も出さない', () => {
+    mount(<ChromeProvider>{dock({ stagesPlacement: 'below', stages: [], processTrailing: <span id="period">今月</span> })}</ChromeProvider>);
+    expect(document.body.querySelector('.gf-tabs')).toBeNull();
+    expect(document.body.querySelector('.gf-right #period')).not.toBeNull();
+    act(() => root.unmount()); root = createRoot(host); document.body.innerHTML = ''; document.body.appendChild(host);
+    mount(<ChromeProvider>{dock({ stagesPlacement: 'below', showProcess: false })}</ChromeProvider>);
     expect(document.body.querySelector('.gf-tabs')).toBeNull();
   });
 });

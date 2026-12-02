@@ -99,7 +99,7 @@ function FloatingGlassDock({
   const chrome = useChromeOptional();
   const topBarFit = chrome?.topBarFit ?? DEFAULT_TOP_BAR_FIT;
   const placement = stagesPlacement ?? (topBarFit.processInRow2 ? "below" : "bar");
-  const stagesBelow = showProcess && placement === "below";
+  const stagesBelow = showProcess && placement === "below" && stages.length > 0;
   const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null ? topBarFit.pillWidthPx : !topBarFit.processInRow2 && topBarFit.pillWidthPx != null ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx) : GLASS_PILL_MIN_PX;
   const glassLeftRef = useRef(null);
   const glassRightRef = useRef(null);
@@ -192,7 +192,7 @@ function FloatingGlassDock({
         filterControl && /* @__PURE__ */ jsx(FilterChipsHostProvider, { host: null, children: /* @__PURE__ */ jsx(CollapsedFilterTriggerProvider, { collapsed: true, children: filterControl }) })
       ] })
     ] }),
-    stagesBelow && stages.length > 0 && /* @__PURE__ */ jsx("div", { className: `sb-glass-float gf-tabs${visible ? " is-visible" : ""}`, children: /* @__PURE__ */ jsx("div", { className: "sb-glass sm-stage-strip", children: /* @__PURE__ */ jsx(
+    stagesBelow && /* @__PURE__ */ jsx("div", { className: `sb-glass-float gf-tabs${visible ? " is-visible" : ""}`, children: /* @__PURE__ */ jsx("div", { className: "sb-glass sm-stage-strip", children: /* @__PURE__ */ jsx(
       ProcessSegment,
       {
         ariaLabel: processAriaLabel,
