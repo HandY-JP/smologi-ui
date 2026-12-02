@@ -42,7 +42,7 @@ export function ConfirmDialog({
   title,
   lines = [],
   confirmLabel = '実行する',
-  cancelLabel = 'キャンセル',
+  cancelLabel = 'あとで',
   tone = 'danger',
   busy = false,
   layer = 'base',
@@ -60,6 +60,7 @@ export function ConfirmDialog({
   /** 本文。1行1段落で出す */
   lines?: string[];
   confirmLabel?: string;
+  /** 取り消しボタンの文言。既定「あとで」（v0.29.0 から。それまでは「キャンセル」）。 */
   cancelLabel?: string;
   tone?: ConfirmTone;
   busy?: boolean;

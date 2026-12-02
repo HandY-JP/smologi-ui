@@ -739,6 +739,25 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 `Modal` はオーバーレイ `bg-black/40`・パネル `rounded-xl shadow-xl`・`max-h-[85vh]` で
 本文だけ内部スクロール。重ねるときは `layer` を上げる。
 
+**閉じ方（v0.29.0〜）**: ポップアップは **× を出さず「あとで」で閉じる**（2026-12-02 ユーザー決定）。
+
+- `showCloseButton` の既定は `false`（× なし）。× がどうしても要る例外だけ `showCloseButton` を渡す。
+- `title` があり `footer` を渡しておらず `showCloseButton` も指定していないモーダルは、フッターに「あとで」が自動で出る
+  （それまで × だけで閉じていた形）。`showCloseButton={false}` を明示していたモーダルは自前の閉じ方があるので何も足さない。
+  押すと背景クリック・Escape と同じ扱い（`dirty` なら「入力内容が失われます」の確認バーを挟む）。
+- `footer` を渡すモーダルには自動で足さない。フッターの「キャンセル」「閉じる」を「あとで」にする
+  （`<Button variant="secondary" onClick={onClose}>あとで</Button>`）。
+- 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは `showLaterButton={false}`。
+  文言を変えるときは `closeLabel`。`LargeModal` も同じ props を Modal へ渡す。
+- `ConfirmDialog` の `cancelLabel` の既定も「あとで」（`useConfirm` と同じ）。
+
+```tsx
+<Modal open={open} onClose={close} title="メモ">…</Modal>          {/* 下に「あとで」 */}
+<Modal open={open} onClose={close} title="原価を改定"
+       footer={<><Button onClick={close}>あとで</Button><Button variant="primary" type="submit">保存</Button></>}>…</Modal>
+<Modal open={open} onClose={close} title="並び順" showLaterButton={false}>…</Modal>  {/* 外タップで閉じる */}
+```
+
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、

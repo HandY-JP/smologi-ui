@@ -159,8 +159,23 @@ export interface ModalProps {
    * 縦の短いノートPCで本文を目一杯使いたいモーダルだけ dvh 指定に差し替える。
    */
   panelMaxHeightClassName?: string;
-  /** ヘッダーの × を出すか。既定は dismissable と同じ。 */
+  /**
+   * ヘッダーの × を出すか。既定 false（2026-12-02 ユーザー決定: ポップアップは × を出さず「あとで」で閉じる）。
+   * v0.28 までは「閉じられるなら出す」が既定だった。× がどうしても要る例外だけ true を渡す（title がある場合だけ出る）。
+   */
   showCloseButton?: boolean;
+  /** 閉じるボタンの文言。既定「あとで」（ConfirmProvider の取り消しと同じ言葉）。 */
+  closeLabel?: ReactNode;
+  /**
+   * フッターに閉じるボタン（closeLabel＝「あとで」）を出すか。
+   * 既定は「title があり・footer を渡しておらず・showCloseButton を指定しておらず・閉じられる（dismissable）」とき true
+   * ＝ v0.28 まで × だけで閉じていたモーダルに、× の代わりに「あとで」が出る
+   * （showCloseButton={false} を明示していたモーダルは自前の閉じ方を持っているので、見た目は変わらない）。
+   * footer を渡すモーダルには足さない（呼び出し側のフッターの「キャンセル」「閉じる」を「あとで」にする）。
+   * 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは false。
+   * 押したときは背景クリック・Escape と同じ扱い（dirty なら確認バーを挟む）。
+   */
+  showLaterButton?: boolean;
   role?: 'dialog' | 'alertdialog';
   /** 本文の余白などを差し替えたいとき。既定は px-5 py-4。 */
   bodyClassName?: string;
@@ -198,6 +213,8 @@ export function Modal({
   compactHeader = false,
   panelMaxHeightClassName = 'max-h-[85vh]',
   showCloseButton,
+  closeLabel,
+  showLaterButton,
   role = 'dialog',
   bodyClassName = 'px-5 py-4',
   overlayClassName = '',
@@ -225,6 +242,8 @@ export function Modal({
       compactHeader={compactHeader}
       panelMaxHeightClassName={panelMaxHeightClassName}
       showCloseButton={showCloseButton}
+      closeLabel={closeLabel}
+      showLaterButton={showLaterButton}
       role={role}
       bodyClassName={bodyClassName}
       overlayClassName={overlayClassName}
@@ -254,6 +273,8 @@ function ModalBody({
   compactHeader = false,
   panelMaxHeightClassName,
   showCloseButton,
+  closeLabel = 'あとで',
+  showLaterButton,
   role,
   bodyClassName,
   overlayClassName,
@@ -270,11 +291,15 @@ function ModalBody({
   // 背景クリックの既定は true（2026-09-23 ユーザー決定）。dismissable=false のときは
   // closeOnBackdrop に関わらず閉じない。
   const backdropClosable = closeOnBackdrop && closable;
-  const withCloseButton = showCloseButton ?? closable;
+  // × は既定で出さない（2026-12-02）。代わりに、v0.28 まで × だけで閉じていた形
+  // （title あり・footer なし・showCloseButton を指定していない）にはフッターへ「あとで」を出す。
+  // showCloseButton={false} を明示していた呼び出しは、もう自前の閉じ方を持っているので足さない。
+  const withCloseButton = showCloseButton ?? false;
+  const withLaterButton = showLaterButton ?? (showCloseButton === undefined && title != null && footer == null && closable);
 
   // 入力途中（dirty）のときは、背景クリック・Escape で即座に onClose を呼ばず、
-  // フッター上の確認バーを一度だけ挟む。× ボタン・footer 内の自前キャンセルは
-  // 呼び出し側の onClose をそのまま使うので対象外（誤操作系の2経路だけを守る）。
+  // フッター上の確認バーを一度だけ挟む。組み込みの「あとで」も同じ扱い。× ボタン・footer 内の
+  // 自前キャンセルは呼び出し側の onClose をそのまま使うので対象外。
   const [confirmDirtyClose, setConfirmDirtyClose] = useState(false);
   const requestClose = () => {
     if (dirty) { setConfirmDirtyClose(true); return; }
@@ -369,8 +394,18 @@ function ModalBody({
           </div>
         </div>
       )}
-      {footer != null && (
+      {(footer != null || withLaterButton) && (
         <div className={`shrink-0 border-t border-[rgb(var(--line))] px-5 py-3 ${footerClassName}`}>
+          {withLaterButton && (
+            <button
+              type="button"
+              onClick={requestClose}
+              data-modal-later=""
+              className="rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))]"
+            >
+              {closeLabel}
+            </button>
+          )}
           {footer}
         </div>
       )}

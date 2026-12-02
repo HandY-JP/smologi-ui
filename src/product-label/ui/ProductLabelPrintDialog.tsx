@@ -379,7 +379,7 @@ export function ProductLabelPrintDialog({
 
             <div className="flex shrink-0 gap-2">
               <button type="button" onClick={onClose} className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle">
-                キャンセル
+                あとで
               </button>
               <button
                 type="button"

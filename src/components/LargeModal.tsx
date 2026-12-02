@@ -22,6 +22,8 @@ export function LargeModal({
   closeOnBackdrop = false,
   dirty = false,
   showCloseButton,
+  closeLabel,
+  showLaterButton,
   compactHeader,
   footer,
   bodyClassName = 'p-0',
@@ -50,8 +52,12 @@ export function LargeModal({
   closeOnBackdrop?: boolean;
   /** 入力途中かどうか。true の間は背景クリック・Escape の前に確認バーを挟む。 */
   dirty?: boolean;
-  /** 右上の × を出すか。省略時は Modal の既定（閉じられるときは出す）のまま。 */
+  /** 右上の × を出すか。省略時は Modal の既定（v0.29.0 から出さない）のまま。 */
   showCloseButton?: boolean;
+  /** 閉じるボタンの文言。省略時は Modal の既定「あとで」。 */
+  closeLabel?: ReactNode;
+  /** フッターに「あとで」を出すか。省略時は Modal の既定（footer が無く × も無いときだけ出す）。 */
+  showLaterButton?: boolean;
   /** ヘッダーを薄くする（Modal の compactHeader）。既定 false。 */
   compactHeader?: boolean;
   footer?: ReactNode;
@@ -71,6 +77,8 @@ export function LargeModal({
       closeOnBackdrop={closeOnBackdrop}
       dirty={dirty}
       showCloseButton={showCloseButton}
+      closeLabel={closeLabel}
+      showLaterButton={showLaterButton}
       compactHeader={compactHeader}
       size="4xl"
       panelClassName={`${size === 'wide' ? '!max-w-[min(1280px,94vw)]' : '!max-w-[min(1100px,92vw)]'} h-[min(820px,90vh)] !rounded-2xl`}
