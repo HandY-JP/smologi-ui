@@ -781,6 +781,10 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 トークンだけで塗る（`--accent-subtle` / `--sb-accent-bg` / gray ほか）。生の色・絵文字なし。
 
 - `Button` / `buttonClass` / `FIELD_CLASS`（v0.24.0）— 共通のボタンと入力欄。ボタンは `variant: 'primary'|'secondary'|'danger'|'ghost'`、`size: 'md'(40)|'sm'(32)`、`pill?`（道具バー・ガラスの帯の中だけ）。角は 8px。主（primary）は画面でいちばん大事な 1 つだけ。クラスで書くときは `sm-btn sm-btn-primary` / `sm-field`（`styles/controls.css`、`styles.css` に含む）。副ボタンと入力欄の色は `--sm-control-*`（`tokens/<app>.css` で上書き可、Seller は暖色）。
+  - **入力の文字（v0.29.0〜）**: スマホ幅（767px 以下）とタッチ端末（`pointer: coarse`）では `.sm-field` の文字を 16px にする（iOS が入力欄に触れたとき拡大しないように）。PC は 14px のまま、高さも変わらない。
+    Tailwind の `text-[14px]` などで書いた入力欄は、同じ要素に目印 `sm-touch-text` を付けると同じ条件で 16px になる
+    （`SETTINGS_INPUT_CLASS` / `SETTINGS_INPUT_H9_CLASS` / `SETTINGS_TEXTAREA_CLASS`、絞り込みパネルの入力、検索ピル・`SearchableSelect`・`ReplyComposer` の入力には付けてある）。
+    効くのは `controls.css`（または `styles.css`）を読んでいるアプリだけ。
 - `TonePill` — `tone: 'accent'|'ok'|'warn'|'info'|'mute'`、`icon?`、`children`、`title?`。状態の小ピル。
 - `MessageThread` — `messages: {id, direction:'in'|'out', body, sender?, at?}[]`、`empty?`。吹き出しと日付区切り。スクロールは親。
 - `ReplyComposer` — `value` / `onChange(next)` / `onSend`、`id?`、`tools?`（上）、`footer?`（送信の左）、`label?`、`busy?`、`disabled?`、`placeholder?`、`rows?`。

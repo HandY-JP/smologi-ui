@@ -179,7 +179,7 @@ export function SearchFilterBar({
             onKeyDown={onInputKeyDown}
             onBlur={collapsible ? onInputBlur : undefined}
             placeholder={placeholder}
-            className="h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] outline-none placeholder:text-[rgb(var(--ink-faint))]"
+            className="sm-touch-text h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] outline-none placeholder:text-[rgb(var(--ink-faint))]"
           />
         )}
         {filterControl}

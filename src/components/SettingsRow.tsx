@@ -58,7 +58,7 @@ export function SettingsValue({ children }: { children: ReactNode }) {
 
 /** 複数行の入力欄（高さだけ入力欄クラスと違う）。 */
 export const SETTINGS_TEXTAREA_CLASS =
-  'block w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 py-2 text-[14px] leading-6 text-[rgb(var(--ink))] '
+  'sm-touch-text block w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 py-2 text-[14px] leading-6 text-[rgb(var(--ink))] '
   + 'placeholder:text-[rgb(var(--ink-faint))] focus:border-[var(--sb-accent-bg)] focus:outline-none '
   + 'focus:ring-1 focus:ring-[var(--sb-accent-bg)] disabled:bg-[rgb(var(--surface-subtle))] disabled:text-[rgb(var(--ink-faint))]';
 
@@ -85,7 +85,7 @@ export const SETTINGS_DANGER_BUTTON_CLASS =
 
 /** 設定共通の入力欄クラス（高さ 36px 固定版。スモロジ本体の設定画面と同じ。既定の SETTINGS_INPUT_CLASS は変えない）。 */
 export const SETTINGS_INPUT_H9_CLASS =
-  'block h-9 w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 text-[14px] leading-[22px] text-[rgb(var(--ink))] '
+  'sm-touch-text block h-9 w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 text-[14px] leading-[22px] text-[rgb(var(--ink))] '
   + 'placeholder:text-[rgb(var(--ink-faint))] focus:border-[var(--sb-accent-bg)] focus:outline-none '
   + 'focus:ring-1 focus:ring-[var(--sb-accent-bg)] disabled:bg-[rgb(var(--surface-subtle))] disabled:text-[rgb(var(--ink-faint))]';
 
@@ -99,7 +99,7 @@ export const SETTINGS_GHOST_BUTTON_H9_CLASS =
 export type SettingsLayout = 'default' | 'wide';
 /** 設定共通の入力欄クラス（幅は呼び出し側で決める）。 */
 export const SETTINGS_INPUT_CLASS =
-  'w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 py-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] '
+  'sm-touch-text w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3 py-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] '
   + 'placeholder:text-[rgb(var(--ink-faint))] focus:border-[var(--sb-accent-bg)] focus:outline-none '
   + 'focus:ring-1 focus:ring-[var(--sb-accent-bg)] disabled:bg-[rgb(var(--surface-subtle))] disabled:text-[rgb(var(--ink-faint))]';
 
