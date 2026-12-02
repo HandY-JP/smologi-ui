@@ -15,6 +15,13 @@ import { DEFAULT_TOP_BAR_FIT, type TopBarFit } from './app-chrome';
 // から必要幅を計算し、(1) 検索ピルを 520px→360px まで縮める、(2) それでも入らなければ工程を
 // 第2行へ回す、の2段階で吸収する。
 const PILL_MIN_PX = 360;
+// スマホ幅（767px 以下）では 360px の下限を外し、行に残った幅いっぱいまで縮める（v0.29.0）。
+// 375px の画面で 360px のピルが行からはみ出して切れていたため。下限は虫めがね 1 つぶん（h-11 と同じ 44px）。
+// PC（768px 以上）は従来どおり 360px が下限。
+const PILL_MIN_PHONE_PX = 44;
+const PHONE_MEDIA_QUERY = '(max-width: 767px)';
+const isPhoneWidth = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_MEDIA_QUERY).matches;
 const PILL_MAX_PX = 520;
 const ROW_GAP_PX = 12; // Tailwind gap-3（右側グループ内の工程/ピル間）
 // 道具バー（LEADING スロット）の右端から右側グループまでの間隔。道具バーの mr-3（12px、
@@ -155,7 +162,8 @@ export function useTopBarFit(setTopBarFit: React.Dispatch<React.SetStateAction<T
     const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
     const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
     const pillBudget = processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
-    const pillWidthPx = Math.round(Math.max(PILL_MIN_PX, Math.min(PILL_MAX_PX, pillBudget)));
+    const pillMinPx = isPhoneWidth() ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
+    const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
     setTopBarFit({ pillWidthPx, processInRow2 });
   }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, setTopBarFit]);
 

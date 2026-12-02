@@ -533,6 +533,10 @@ import { FloatingGlassDock, TopToolCapsule, ProcessSegment } from '@handy-jp/smo
 スクロール量から「畳む／戻す」を決めるのは `useTopbarCompaction`。
 どちらも `ChromeProvider`（`app-chrome`）の state と組で使う。
 
+**スマホ幅（v0.29.0〜）**: 767px 以下では `useTopBarFit` が検索ピルの下限 360px を外し、行に残った幅いっぱいまで縮める
+（下限 44px＝虫めがね 1 つぶん）。`SearchFilterBar` の検索ピルの最小幅 20rem も `md` 以上だけ。PC は変わらない。
+アプリが `TopbarSearchDock` に渡す `widthClass`（`w-[clamp(360px,…)] shrink-0` など）は、アプリ側でスマホだけ外すこと。
+
 検索ピルは `TopbarSearchDock`。差し込み先のスロット ID はアプリごとに違うので、起動時に登録する:
 
 ```ts
