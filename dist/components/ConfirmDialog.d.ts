@@ -15,6 +15,7 @@ export declare function ConfirmDialog({ open, title, lines, confirmLabel, cancel
     /** 本文。1行1段落で出す */
     lines?: string[];
     confirmLabel?: string;
+    /** 取り消しボタンの文言。既定「あとで」（v0.29.0 から。それまでは「キャンセル」）。 */
     cancelLabel?: string;
     tone?: ConfirmTone;
     busy?: boolean;

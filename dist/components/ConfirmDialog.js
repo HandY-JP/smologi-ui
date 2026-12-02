@@ -19,7 +19,7 @@ function ConfirmDialog({
   title,
   lines = [],
   confirmLabel = "\u5B9F\u884C\u3059\u308B",
-  cancelLabel = "\u30AD\u30E3\u30F3\u30BB\u30EB",
+  cancelLabel = "\u3042\u3068\u3067",
   tone = "danger",
   busy = false,
   layer = "base",

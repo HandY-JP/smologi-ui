@@ -25,7 +25,7 @@ function ReplyComposer({
         placeholder,
         disabled: busy,
         onChange: (e) => onChange(e.target.value),
-        className: "min-h-[84px] w-full resize-y rounded-md border-0 bg-transparent p-0 text-[13px] leading-[20px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 disabled:opacity-60"
+        className: "sm-touch-text min-h-[84px] w-full resize-y rounded-md border-0 bg-transparent p-0 text-[13px] leading-[20px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-0 disabled:opacity-60"
       }
     ),
     /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3", children: [

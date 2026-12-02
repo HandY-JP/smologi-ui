@@ -91,6 +91,8 @@ function Modal({
   compactHeader = false,
   panelMaxHeightClassName = "max-h-[85vh]",
   showCloseButton,
+  closeLabel,
+  showLaterButton,
   role = "dialog",
   bodyClassName = "px-5 py-4",
   overlayClassName = "",
@@ -119,6 +121,8 @@ function Modal({
       compactHeader,
       panelMaxHeightClassName,
       showCloseButton,
+      closeLabel,
+      showLaterButton,
       role,
       bodyClassName,
       overlayClassName,
@@ -146,6 +150,8 @@ function ModalBody({
   compactHeader = false,
   panelMaxHeightClassName,
   showCloseButton,
+  closeLabel = "\u3042\u3068\u3067",
+  showLaterButton,
   role,
   bodyClassName,
   overlayClassName,
@@ -160,7 +166,8 @@ function ModalBody({
   const panelRef = useRef(null);
   const closable = dismissable !== false;
   const backdropClosable = closeOnBackdrop && closable;
-  const withCloseButton = showCloseButton ?? closable;
+  const withCloseButton = showCloseButton ?? false;
+  const withLaterButton = showLaterButton ?? (showCloseButton === void 0 && title != null && footer == null && closable);
   const [confirmDirtyClose, setConfirmDirtyClose] = useState(false);
   const requestClose = () => {
     if (dirty) {
@@ -250,7 +257,19 @@ function ModalBody({
         )
       ] })
     ] }),
-    footer != null && /* @__PURE__ */ jsx("div", { className: `shrink-0 border-t border-[rgb(var(--line))] px-5 py-3 ${footerClassName}`, children: footer })
+    (footer != null || withLaterButton) && /* @__PURE__ */ jsxs("div", { className: `shrink-0 border-t border-[rgb(var(--line))] px-5 py-3 ${footerClassName}`, children: [
+      withLaterButton && /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          onClick: requestClose,
+          "data-modal-later": "",
+          className: "rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))]",
+          children: closeLabel
+        }
+      ),
+      footer
+    ] })
   ] });
   const body = /* @__PURE__ */ jsx(
     "div",

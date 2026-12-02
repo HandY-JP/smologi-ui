@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
 const PILL_MIN_PX = 360;
+const PILL_MIN_PHONE_PX = 44;
+const PHONE_MEDIA_QUERY = "(max-width: 767px)";
+const isPhoneWidth = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(PHONE_MEDIA_QUERY).matches;
 const PILL_MAX_PX = 520;
 const ROW_GAP_PX = 12;
 const TOOLS_TO_RIGHT_GAP_PX = 24;
@@ -90,7 +93,8 @@ function useTopBarFit(setTopBarFit) {
     const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
     const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
     const pillBudget = processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
-    const pillWidthPx = Math.round(Math.max(PILL_MIN_PX, Math.min(PILL_MAX_PX, pillBudget)));
+    const pillMinPx = isPhoneWidth() ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
+    const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
     setTopBarFit({ pillWidthPx, processInRow2 });
   }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, setTopBarFit]);
   return { rowRef, toolsSlotRef, centerSlotRef };

@@ -278,7 +278,7 @@ ${t.attachmentUrl}`
           notice && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink", children: notice }),
           summary === null && /* @__PURE__ */ jsx("p", { className: "shrink-0 text-[14px] leading-[22px] text-ink-muted", children: "\u679A\u6570\u3092\u6570\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002" }),
           /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 gap-2", children: [
-            /* @__PURE__ */ jsx("button", { type: "button", onClick: onClose, className: "inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle", children: "\u30AD\u30E3\u30F3\u30BB\u30EB" }),
+            /* @__PURE__ */ jsx("button", { type: "button", onClick: onClose, className: "inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle", children: "\u3042\u3068\u3067" }),
             /* @__PURE__ */ jsx(
               "button",
               {

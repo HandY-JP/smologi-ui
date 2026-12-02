@@ -503,6 +503,20 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.29.0 の変更点（ポップアップの閉じ方・スマホの入力文字・スマホの検索ピル）
+
+**既定が変わるもの（アプリ側で見た目が変わる）**
+
+- **Modal / LargeModal**: × を既定で出さない（`showCloseButton` の既定 `false`）。`title` があり `footer` も `showCloseButton` も
+  渡していないモーダルは、フッターに「あとで」が出る。`showCloseButton={false}` を明示していたもの・`footer` を渡していたものは
+  × が消えるだけで「あとで」は足さない（フッターの「キャンセル」「閉じる」はアプリ側で「あとで」に）。→「モーダル」節。
+- **ConfirmDialog**: `cancelLabel` の既定が「キャンセル」→「あとで」。
+- **商品ラベル印刷**（`product-label/ui`）: 「キャンセル」→「あとで」。
+- **入力欄**: スマホ幅（767px 以下）・タッチ端末では `.sm-field` と目印 `sm-touch-text` の付いた入力の文字が 16px。PC は 14px のまま。
+- **検索ピル**: スマホ幅では `useTopBarFit` の 360px 下限と `SearchFilterBar` の 20rem 下限を外す。
+
+**追加**: `Modal` / `LargeModal` の `showLaterButton`・`closeLabel`、CSS の目印 `sm-touch-text`。
+
 ## 部品
 
 ### トップバー

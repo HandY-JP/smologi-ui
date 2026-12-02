@@ -570,6 +570,10 @@ html.theme-dark .sb-glass-div { background: rgba(255, 255, 255, 0.16); }
   flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px;
   color: #111827; padding: 0 4px;
 }
+/* スマホ幅・タッチ端末では 16px（iOS の拡大を防ぐ。controls.css の .sm-field と同じ条件）。PC は 13px のまま。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .sb-glass-search input { font-size: 16px; }
+}
 /* 面はガラスのカプセル側が持つ。background は上で transparent にしてあるが、ダークの
    フォーム一括指定（`html.theme-dark input[type="text"]`＝詳細度 0,2,2）の方が強く、
    丸いカプセルの中に四角い濃紺の箱（#0f172a）が乗っていた。ここで同詳細度・後勝ちで
