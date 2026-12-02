@@ -9,9 +9,9 @@
 // 検索ピル 44px ＋ 検索ピルの幅（AdminTopBar の実測 topBarFit.pillWidthPx）を通常時から
 // そのまま持ち込む（高さは globals.css 側、幅はこのファイルの inline style）。
 // 狭くて左右のカプセルが重なる幅でだけ、検索ピルを 320px へ縮める（collapsedTier）。
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { computeChipOverflow, type OverflowChip } from '../lib/topbar-compaction';
+import { useChipOverflow } from './useChipOverflow';
 import { useChromeOptional, DEFAULT_TOP_BAR_FIT } from './app-chrome';
 import { CollapsedFilterTriggerProvider, FilterChipsHostProvider } from './FilterPopover';
 import { TopToolCapsule, type TopToolItem, type TopToolSettingsLink } from './TopToolCapsule';
@@ -53,35 +53,8 @@ function FilterChipPill({ c, chipRef }: { c: FloatingFilterChip; chipRef?: (node
  * 全候補を常時描画して測り、表示側は計測結果で配列そのものを絞り込む。
  */
 function MiniFilterChips({ chips }: { chips: FloatingFilterChip[] }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const moreMeasureRef = useRef<HTMLSpanElement | null>(null);
-  const chipMeasureRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const [shownIds, setShownIds] = useState<string[] | null>(null);
-  const [hiddenCount, setHiddenCount] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const available = el.clientWidth;
-      const items: OverflowChip[] = chips.map((c) => ({
-        id: c.id,
-        widthPx: (chipMeasureRefs.current.get(c.id)?.getBoundingClientRect().width ?? 0) + 3,
-      }));
-      const moreWidth = (moreMeasureRef.current?.getBoundingClientRect().width ?? 40) + 3;
-      const result = computeChipOverflow(items, available, moreWidth);
-      setShownIds(result.collapsedToCount ? [] : result.shownIds);
-      setHiddenCount(result.hiddenCount);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [chips]);
-
+  const { containerRef, moreMeasureRef, chipMeasureRef, visibleChips, hiddenCount } = useChipOverflow(chips, 3, 40);
   if (chips.length === 0) return null;
-  const shownSet = new Set(shownIds ?? chips.map((c) => c.id));
-  const visibleChips = chips.filter((c) => shownSet.has(c.id));
 
   return (
     <div ref={containerRef} className="sb-glass sb-glass-chips" aria-label="絞り込み条件">
@@ -90,7 +63,7 @@ function MiniFilterChips({ chips }: { chips: FloatingFilterChip[] }) {
           戻らないようにする目印（globals.css。2026-09-22 の本番崩れの原因だった）。 */}
       <div aria-hidden className="sb-measure-layer pointer-events-none invisible fixed left-0 top-0 z-[-1] flex gap-1">
         {chips.map((c) => (
-          <FilterChipPill key={c.id} c={c} chipRef={(node) => { if (node) chipMeasureRefs.current.set(c.id, node); else chipMeasureRefs.current.delete(c.id); }} />
+          <FilterChipPill key={c.id} c={c} chipRef={chipMeasureRef(c.id)} />
         ))}
         <span ref={moreMeasureRef} className="sb-group-chip sb-group-chip-more">＋99</span>
       </div>

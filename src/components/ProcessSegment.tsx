@@ -9,8 +9,7 @@
 //   - グループチップ・絞り込みチップ・履歴リンクは第2行（variant="normal"）。stages を渡さなければ
 //     （空配列）工程タブ無しでグループ/絞り込み/履歴だけの行になる（入荷・出荷はこちらの使い方）。
 //     中身（groups/trailing）が無いときは履歴リンクだけの32px、あれば44px に自身で切り替える。
-import { useLayoutEffect, useRef, useState } from 'react';
-import { computeChipOverflow, type OverflowChip } from '../lib/topbar-compaction';
+import { useChipOverflow } from './useChipOverflow';
 
 export interface ProcessStage {
   key: string;
@@ -74,42 +73,15 @@ function FilterChipPill({ c, chipRef }: { c: FilterChipItem; chipRef?: (node: HT
  * 「＋n」に畳む。
  */
 export function FilterChipRow({ chips }: { chips: FilterChipItem[] }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const moreMeasureRef = useRef<HTMLSpanElement | null>(null);
-  const chipMeasureRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const [shownIds, setShownIds] = useState<string[] | null>(null);
-  const [hiddenCount, setHiddenCount] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const available = el.clientWidth;
-      const items: OverflowChip[] = chips.map((c) => ({
-        id: c.id,
-        widthPx: (chipMeasureRefs.current.get(c.id)?.getBoundingClientRect().width ?? 0) + 6,
-      }));
-      const moreWidth = (moreMeasureRef.current?.getBoundingClientRect().width ?? 60) + 6;
-      const result = computeChipOverflow(items, available, moreWidth);
-      setShownIds(result.collapsedToCount ? [] : result.shownIds);
-      setHiddenCount(result.hiddenCount);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [chips]);
-
+  const { containerRef, moreMeasureRef, chipMeasureRef, visibleChips, hiddenCount } = useChipOverflow(chips, 6, 60);
   if (chips.length === 0) return null;
-  const shownSet = new Set(shownIds ?? chips.map((c) => c.id));
-  const visibleChips = chips.filter((c) => shownSet.has(c.id));
 
   return (
     <div className="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden" aria-label="絞り込み条件">
       {/* 計測専用（画面外・visibility:hidden）。常に全候補ぶんの実寸を持つ。 */}
       <div aria-hidden className="sb-measure-layer pointer-events-none invisible fixed left-0 top-0 z-[-1] flex gap-1.5">
         {chips.map((c) => (
-          <FilterChipPill key={c.id} c={c} chipRef={(node) => { if (node) chipMeasureRefs.current.set(c.id, node); else chipMeasureRefs.current.delete(c.id); }} />
+          <FilterChipPill key={c.id} c={c} chipRef={chipMeasureRef(c.id)} />
         ))}
         <span ref={moreMeasureRef} className="sb-group-chip sb-group-chip-more">＋99</span>
       </div>

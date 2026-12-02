@@ -1,8 +1,8 @@
 "use client";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { computeChipOverflow } from "../lib/topbar-compaction.js";
+import { useChipOverflow } from "./useChipOverflow.js";
 import { useChromeOptional, DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
 import { CollapsedFilterTriggerProvider, FilterChipsHostProvider } from "./FilterPopover.js";
 import { TopToolCapsule } from "./TopToolCapsule.js";
@@ -20,39 +20,11 @@ function FilterChipPill({ c, chipRef }) {
   ] });
 }
 function MiniFilterChips({ chips }) {
-  const containerRef = useRef(null);
-  const moreMeasureRef = useRef(null);
-  const chipMeasureRefs = useRef(/* @__PURE__ */ new Map());
-  const [shownIds, setShownIds] = useState(null);
-  const [hiddenCount, setHiddenCount] = useState(0);
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const available = el.clientWidth;
-      const items = chips.map((c) => ({
-        id: c.id,
-        widthPx: (chipMeasureRefs.current.get(c.id)?.getBoundingClientRect().width ?? 0) + 3
-      }));
-      const moreWidth = (moreMeasureRef.current?.getBoundingClientRect().width ?? 40) + 3;
-      const result = computeChipOverflow(items, available, moreWidth);
-      setShownIds(result.collapsedToCount ? [] : result.shownIds);
-      setHiddenCount(result.hiddenCount);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [chips]);
+  const { containerRef, moreMeasureRef, chipMeasureRef, visibleChips, hiddenCount } = useChipOverflow(chips, 3, 40);
   if (chips.length === 0) return null;
-  const shownSet = new Set(shownIds ?? chips.map((c) => c.id));
-  const visibleChips = chips.filter((c) => shownSet.has(c.id));
   return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: "sb-glass sb-glass-chips", "aria-label": "\u7D5E\u308A\u8FBC\u307F\u6761\u4EF6", children: [
     /* @__PURE__ */ jsxs("div", { "aria-hidden": true, className: "sb-measure-layer pointer-events-none invisible fixed left-0 top-0 z-[-1] flex gap-1", children: [
-      chips.map((c) => /* @__PURE__ */ jsx(FilterChipPill, { c, chipRef: (node) => {
-        if (node) chipMeasureRefs.current.set(c.id, node);
-        else chipMeasureRefs.current.delete(c.id);
-      } }, c.id)),
+      chips.map((c) => /* @__PURE__ */ jsx(FilterChipPill, { c, chipRef: chipMeasureRef(c.id) }, c.id)),
       /* @__PURE__ */ jsx("span", { ref: moreMeasureRef, className: "sb-group-chip sb-group-chip-more", children: "\uFF0B99" })
     ] }),
     visibleChips.map((c) => /* @__PURE__ */ jsx(FilterChipPill, { c }, c.id)),
