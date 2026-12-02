@@ -21,7 +21,10 @@ export type SegmentOption<T extends string = string> = TabLabelFields & TabPasst
   /** ツールチップ。disabled のときは「なぜ押せないか」を書く。 */
   title?: string;
   disabled?: boolean;
-  /** 小さく添える件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。 */
+  /**
+   * 小さく添える件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。
+   * 赤い件数は { count: 3, tone: 'danger' }（渡した時だけ赤。数だけなら今までどおり灰色）。
+   */
   badge?: TabBadge;
 };
 
@@ -32,7 +35,7 @@ export interface SegmentProps<T extends string = string> {
   onChange: (value: T) => void;
   /** sm＝高さ 28・12px / md＝32・14px（既定）/ lg＝44・15px（スマホで指で押す切替）。 */
   size?: 'sm' | 'md' | 'lg';
-  /** 横幅いっぱいに等幅で並べる（スマホのシートの切替）。 */
+  /** 横幅いっぱいに等幅で並べる（スマホのシートの切替）。入りきらない時は切らずに横に送れる。 */
   fullWidth?: boolean;
   /** soft（既定）＝選んだものが白く浮く / solid＝選んだものをアクセント色で塗る。 */
   tone?: 'soft' | 'solid';
@@ -96,7 +99,8 @@ export function Segment<T extends string>({
       role={asGroup ? 'group' : 'tablist'}
       aria-label={ariaLabel}
       className={segmentClass({ size, tone, fullWidth, dense, selectedTone, className })}
-      style={fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` } : undefined}
+      // 監査（12/2）: 等幅でも文字は切らない（各列は中身の幅以上）。入りきらない時はトラックごと横に送れる。
+      style={fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(max-content, 1fr))` } : undefined}
     >
       {options.map((option, index) => {
         const on = option.value === value;

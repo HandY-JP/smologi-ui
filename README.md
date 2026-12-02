@@ -517,9 +517,14 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
   書き込みは画面を描く前（layout effect）なので、一瞬バーの中に出ることもない。
 - `DEFAULT_TOP_BAR_FIT`（`ChromeProvider` の初期値）は `processInRow2: false` のまま。自前の判定フックを持つアプリ
   （スモロジ本体）は、パッケージのフックへ移すまで今までどおり。バーの下の計測前の値は `STAGES_BELOW_TOP_BAR_FIT`。
-- `FloatingGlassDock`（スクロールで畳んだ浮いたバー）: `topBarFit.processInRow2` が true なら、工程を右カプセルのピルではなく
+- `FloatingGlassDock`（スクロールで畳んだ浮いたバー）: `stagesPlacement="below"` を渡した時だけ、工程を右カプセルのピルではなく
   **浮いたバーの下にガラスの帯のタブの行で追従**させる（`.gf-tabs` / `.sm-stage-strip`）。右カプセルはチップと検索だけになり、
-  検索ピルは通常時の実測幅をそのまま使う。明示するなら `stagesPlacement?: 'below' | 'bar'`。
+  検索ピルは通常時の実測幅をそのまま使う。**省略時は `bar`（今までどおり右カプセルのピル）**。
+  帯は画面の上から 64〜104px に出て、各アプリが畳んだ時の列見出しを貼り付けている 64px と重なるため、アプリが貼り付き位置を
+  直してから `below` を選ぶ（下の「アプリ側で要る書きかえ」）。帯が出ている間は、帯の下端を CSS 変数 `--sb-dock-bottom`
+  （`html` の style。帯が無い時は `tabs.css` の既定 `56px`＝検索ピルの下端）で配る。`stickyTopBelowDock(gap = 8)` は
+  `calc(var(--sb-dock-bottom, 56px) + 8px)` を返す（帯が無ければ今までと同じ 64px）。
+  帯の外枠（横幅いっぱい）は押下を受けず、帯の中身だけが受ける（帯の右の空いた所の下にあるボタンを押せる）。
   工程が無く `processTrailing`（期間の選択など）だけの画面は、タブではないので右カプセルに残す。
 - `ProcessSegment` の `normal`:
   - タブの並び（`nav.sb-stage-tabs`）が入りきらない幅では**横に送れる**（折り返さない・切らない・スクロールバーなし）。
@@ -527,11 +532,19 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
   - `disabled` の工程を押せなくする（今までは normal だけ無視していた）。
   - 履歴（`historyHref` / `onHistoryClick`）はタブと同じ土台（`.sb-stage-history`・区切り線 `.sb-stage-div`）。
   - 件数は今までどおり赤（`tone: 'danger'`）だけ。`showCounts` を渡した時だけ全部（管理の出荷一覧・B2B の受注）。
+  - タッチ端末（`pointer: coarse`）ではタブの高さを 40px に（PC は 30px のまま）。
+- `Segment`: `fullWidth` の等幅でも**文字を切らない**（各列は中身の幅以上。入りきらない時はトラックごと横に送れる）。
+  今まで 375px で 5 択に件数が付くと「要…」のように切れていた。
+- `SearchFilterBar`: 検索ピルの最小幅 20rem（`md` 以上）を入れ物の幅までに（`md:min-w-[min(20rem,100%)]`）。PC 幅でも狭い
+  ポップアップの中ではみ出さない。
+- 絞り込みチップ（`FilterChipRow`）の解除を、文字の「×」から共通の閉じる印（`CloseMark`。`FilterPopover` のチップと同じ線の ×）に。
 - `center` / `compact` は見た目を変えずに残す（まだ置き場所を移していない画面のため）。新しく使わない。
 
 **追加**: `TopBarFitOptions`・`resolveTopBarFit`（純粋関数）・`STAGES_BELOW_TOP_BAR_FIT`・`stageTabScrollLeft`・
-`FloatingGlassDock` の `stagesPlacement`・CSS（`tabs.css`）の `.sb-stage-tabs` / `.sb-stage-history` / `.sb-stage-div` /
-`.gf-tabs` / `.sm-stage-strip`。`FilterChipRow` は `FilterChipRow.tsx` へ分けた（import 先は今までどおり）。
+`FloatingGlassDock` の `stagesPlacement`・`DOCK_BOTTOM_VAR`（`'--sb-dock-bottom'`）・`DOCK_BOTTOM_DEFAULT_PX`（56）・
+`stickyTopBelowDock()`・`CloseMark`・タブの件数 `badge: { count, tone: 'danger' }`（`Segment` / `SubTabs`。渡した時だけ赤。
+数だけなら今までどおり灰色）・CSS（`tabs.css`）の `.sb-stage-tabs` / `.sb-stage-history` / `.sb-stage-div` /
+`.gf-tabs` / `.sm-stage-strip` / `:root { --sb-dock-bottom: 56px }`。`FilterChipRow` は `FilterChipRow.tsx` へ分けた（import 先は今までどおり）。
 
 **アプリ側で要る書きかえ**
 
@@ -541,8 +554,16 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 - 自前の `useTopBarFit` を持つアプリ（スモロジ本体）: パッケージの `useTopBarFit` に import を替える（引数はそのまま）。
   そのとき、工程を持たず期間の選択だけを `center` の `segmentTrailing` に入れている画面は、`processInRow2` で出し分けずに
   いつも `center` で描く（期間はタブではないのでバーに残す。normal へ回すと `stages=[]` で行ごと消える）。
-- `useTopBarFit` を使わないアプリ（B2B）: 畳んだバーを揃えるため、器（`B2bAppChrome`）で 1 回
-  `setTopBarFit((f) => ({ ...f, processInRow2: true }))` するか、`FloatingGlassDock` に `stagesPlacement="below"` を渡す。
+- `useTopBarFit` を使わないアプリ（B2B）: 通常時を揃えるため、器（`B2bAppChrome`）で 1 回
+  `setTopBarFit((f) => ({ ...f, processInRow2: true }))` する。
+- **畳んだ時の帯（`stagesPlacement="below"`）は、次の 2 つを済ませたアプリだけが渡す**（渡さなければ今までどおり右カプセルのピル）:
+  1. 畳んだ時の列見出し・日付の帯の貼り付き位置を「帯の下端 + 8px」に替える。CSS なら `top: calc(var(--sb-dock-bottom, 56px) + 8px)`
+     （`stickyTopBelowDock()` が同じ文字列を返す）。JS で測っているなら `.gf-tabs.is-visible .sm-stage-strip` があればその下端、
+     無ければ今までどおり `.sb-glass-search` の下端に + 8px（または `getComputedStyle(document.documentElement).getPropertyValue('--sb-dock-bottom')`）。
+     - Seller: `src/components/amazon/table/FlatTableShell.tsx` の定数 `FLOATING_DOCK_CLEARANCE_PX = 64`。
+     - スモロジ本体: `src/components/layout/useStickyHeaderTopPx.ts`（検索ピルの下端 + 8 を測っている）。
+  2. 畳んだ時にタブの行が二重に出ないか確かめる（通常時の第2行が sticky で残るページ＝Seller の注文・出品など）。
+     下まで送って畳み、画面にタブの行が 1 本だけ（帯だけ）で、帯の下に列見出しが 8px 空けて見えることを 1280px と 375px で見る。
 
 ### v0.29.0 の変更点（ポップアップの閉じ方・スマホの入力文字・スマホの検索ピル）
 
@@ -593,7 +614,8 @@ import { FloatingGlassDock, TopToolCapsule, ProcessSegment } from '@handy-jp/smo
 ```
 
 `FloatingGlassDock` は畳み時（スクロール後）の浮いたバー（左=道具／右=絞り込みチップ＋検索）。工程は v0.30.0 から
-浮いたバーの下のタブの行（ガラスの帯）で追従する（`stagesPlacement="bar"` で右カプセルの中の古い形）。
+浮いたバーの下のタブの行（ガラスの帯）で追従できる（`stagesPlacement="below"`。省略時は右カプセルの中の今までの形。
+帯を出すなら列見出しの貼り付き位置を `stickyTopBelowDock()` に替える）。
 通常時の道具バーだけが要るなら `TopToolCapsule`、工程タブだけなら `ProcessSegment` を直接使う。
 どちらに入るか（バー本体かオーバーフローメニューか）は `lib/top-tool-placement` が幅から決める。
 

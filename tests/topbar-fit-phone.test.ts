@@ -17,7 +17,7 @@ describe('スマホ幅の検索ピル', () => {
 
   it('SearchFilterBar: 最小幅 20rem は md 以上だけ', () => {
     const src = read('SearchFilterBar.tsx');
-    expect(src).toContain('min-w-0 md:min-w-[20rem]');
+    expect(src).toContain('min-w-0 md:min-w-[min(20rem,100%)]');
     expect(src).not.toMatch(/[\s`]min-w-\[20rem\]/);
   });
 });

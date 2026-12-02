@@ -3,6 +3,7 @@
 // （中身は変えていない。ProcessSegment からも今までどおり import できる）。
 import { useLayoutEffect, useRef, useState } from 'react';
 import { computeChipOverflow, type OverflowChip } from '../lib/topbar-compaction';
+import { CloseMark } from './CloseMark';
 
 export interface FilterChipItem {
   id: string;
@@ -21,7 +22,9 @@ function FilterChipPill({ c, chipRef }: { c: FilterChipItem; chipRef?: (node: HT
       {c.field && <span className="text-[rgb(var(--ink-muted))]">{c.field}: </span>}
       <span className="text-[rgb(var(--ink))]">{c.label}</span>
       {c.onRemove && (
-        <button type="button" onClick={c.onRemove} aria-label={`${full}の条件を解除`} className="ml-0.5 opacity-70 hover:opacity-100">×</button>
+        <button type="button" onClick={c.onRemove} aria-label={`${full}の条件を解除`} className="ml-0.5 inline-flex items-center rounded-full p-0.5 opacity-70 hover:opacity-100">
+          <CloseMark />
+        </button>
       )}
     </span>
   );

@@ -2,6 +2,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useLayoutEffect, useRef, useState } from "react";
 import { computeChipOverflow } from "../lib/topbar-compaction.js";
+import { CloseMark } from "./CloseMark.js";
 function FilterChipPill({ c, chipRef }) {
   const full = c.field ? `${c.field}: ${c.label}` : c.label;
   return /* @__PURE__ */ jsxs("span", { ref: chipRef, className: "sb-group-chip", title: full, children: [
@@ -10,7 +11,7 @@ function FilterChipPill({ c, chipRef }) {
       ": "
     ] }),
     /* @__PURE__ */ jsx("span", { className: "text-[rgb(var(--ink))]", children: c.label }),
-    c.onRemove && /* @__PURE__ */ jsx("button", { type: "button", onClick: c.onRemove, "aria-label": `${full}\u306E\u6761\u4EF6\u3092\u89E3\u9664`, className: "ml-0.5 opacity-70 hover:opacity-100", children: "\xD7" })
+    c.onRemove && /* @__PURE__ */ jsx("button", { type: "button", onClick: c.onRemove, "aria-label": `${full}\u306E\u6761\u4EF6\u3092\u89E3\u9664`, className: "ml-0.5 inline-flex items-center rounded-full p-0.5 opacity-70 hover:opacity-100", children: /* @__PURE__ */ jsx(CloseMark, {}) })
   ] });
 }
 function FilterChipRow({ chips }) {

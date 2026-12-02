@@ -13,11 +13,16 @@ function TabBadgeView({ badge, max, className }) {
     const text = tabBadgeText(badge, max);
     return text ? /* @__PURE__ */ jsx("span", { className, children: text }) : null;
   }
-  return /* @__PURE__ */ jsx("span", { className: `${className}${badge.tone === "danger" ? " is-danger" : ""}`, children: badge.text });
+  const tone = badge.tone === "danger" ? " is-danger" : "";
+  if ("count" in badge) {
+    const text = badge.count > 0 ? tabBadgeText(badge.count, max) : null;
+    return text ? /* @__PURE__ */ jsx("span", { className: `${className}${tone}`, children: text }) : null;
+  }
+  return /* @__PURE__ */ jsx("span", { className: `${className}${tone}`, children: badge.text });
 }
 function tabAriaLabel(ariaLabel, badge, max) {
   if (!ariaLabel) return void 0;
-  const extra = typeof badge === "number" ? tabBadgeText(badge, max) : badge && typeof badge.text === "string" ? badge.text : null;
+  const extra = typeof badge === "number" ? tabBadgeText(badge, max) : badge && "count" in badge ? badge.count > 0 ? tabBadgeText(badge.count, max) : null : badge && typeof badge.text === "string" ? badge.text : null;
   return extra ? `${ariaLabel} ${extra}` : ariaLabel;
 }
 export {

@@ -16,6 +16,9 @@ import { useChromeOptional, DEFAULT_TOP_BAR_FIT } from './app-chrome';
 import { CollapsedFilterTriggerProvider, FilterChipsHostProvider } from './FilterPopover';
 import { TopToolCapsule, type TopToolItem, type TopToolSettingsLink } from './TopToolCapsule';
 import { ProcessSegment, type ProcessStage } from './ProcessSegment';
+import { useDockBottomVar } from './dock-bottom';
+
+export { DOCK_BOTTOM_VAR, DOCK_BOTTOM_DEFAULT_PX, stickyTopBelowDock } from './dock-bottom';
 
 /** 検索カプセル幅の下限（px）。通常時の実測（topBarFit.pillWidthPx）が使えないときの
  *  フォールバック兼・下限として使う。2026-09-22 以降、畳んだからといってここまで縮めることはない。 */
@@ -182,7 +185,9 @@ export function FloatingGlassDock({
   /**
    * 畳んだときの工程タブの置き場所（v0.30.0）。below＝浮いたバーの下にタブの行を追従させる
    * （.sb-stage-tab の行をガラスの帯に入れる）/ bar＝今までどおり右カプセルの中の丸いピル。
-   * 省略すると通常時と同じ所: topBarFit.processInRow2 が true（v0.30.0 の useTopBarFit の既定）なら below。
+   * 省略すると bar（今までの見え方）。帯は列見出しの貼り付き位置（画面の上から 64px）と重なるので、
+   * アプリが貼り付き位置を「帯の下端（CSS 変数 --sb-dock-bottom）+ 8px」に替えてから below を渡す
+   * （stickyTopBelowDock()。README「アプリ側で要る書きかえ」）。
    */
   stagesPlacement?: 'below' | 'bar';
 }): ReactNode {
@@ -204,7 +209,8 @@ export function FloatingGlassDock({
   const topBarFit = chrome?.topBarFit ?? DEFAULT_TOP_BAR_FIT;
   // v0.30.0: 工程がバーの下（below）なら、右カプセルは通常時の第1行と同じ「チップ＋検索」だけになるので、
   // 通常時の実測（スマホ幅では 360px 未満もありうる）をそのまま使う。
-  const placement = stagesPlacement ?? (topBarFit.processInRow2 ? 'below' : 'bar');
+  // 監査（12/2）: 省略時に processInRow2 から below を選ぶと、版を上げただけで帯が列見出しに重なるので、既定は bar。
+  const placement = stagesPlacement ?? 'bar';
   // 工程（stages）が無く processTrailing（期間の選択など）だけの画面は、タブではないので今までどおり右カプセルに置く。
   const stagesBelow = showProcess && placement === 'below' && stages.length > 0;
   const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null
@@ -269,6 +275,10 @@ export function FloatingGlassDock({
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
     // collapsedTier 自体を依存に含め、tier 変化で gf-right の幅が変わった後にもう一度判定する。
   }, [visible, collapsedTier, stages, filterChips, leadLabel, desiredPillPx, historyLabel, historyActive]);
+
+  // 帯の下端を CSS 変数 --sb-dock-bottom で配る（帯が出ている間だけ。無い時は tabs.css の既定 56px＝検索ピルの下端）。
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useDockBottomVar(tabsRef, hasBeenVisible && visible && stagesBelow);
 
   if (typeof document === 'undefined' || !hasBeenVisible) return null;
 
@@ -353,7 +363,7 @@ export function FloatingGlassDock({
 
       {/* v0.30.0: 工程はバーの下のタブの行。畳んでも浮いたバーの下に同じ形で追従する（件数は赤いエラーだけ）。 */}
       {stagesBelow && (
-        <div className={`sb-glass-float gf-tabs${visible ? ' is-visible' : ''}`}>
+        <div ref={tabsRef} className={`sb-glass-float gf-tabs${visible ? ' is-visible' : ''}`}>
           <div className="sb-glass sm-stage-strip">
             <ProcessSegment
               ariaLabel={processAriaLabel}

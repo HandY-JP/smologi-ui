@@ -42,6 +42,7 @@ export * from './lib/settings-search-store';
 export * from './components/SettingsSection';
 export * from './components/SettingsRow';
 export * from './components/FilterPopover';
+export * from './components/CloseMark';
 export * from './components/SearchFilterBar';
 export * from './components/SearchableSelect';
 export * from './lib/csv-import/header-match';

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { ProcessSegment, stageTabScrollLeft, type ProcessStage } from '../src/components/ProcessSegment';
-import { FloatingGlassDock } from '../src/components/FloatingGlassDock';
+import { DOCK_BOTTOM_DEFAULT_PX, DOCK_BOTTOM_VAR, FloatingGlassDock, stickyTopBelowDock } from '../src/components/FloatingGlassDock';
 import { STAGES_BELOW_TOP_BAR_FIT, ChromeProvider, DEFAULT_TOP_BAR_FIT, useChrome, type TopBarFit } from '../src/components/app-chrome';
 import { resolveTopBarFit, useTopBarFit, type TopBarFitOptions } from '../src/components/useTopBarFit';
 
@@ -153,19 +153,49 @@ describe('FloatingGlassDock: 畳んでもタブの行はバーの下に追従', 
   }
   const strip = () => document.body.querySelector('.sb-glass-float.gf-tabs.is-visible .sm-stage-strip');
 
-  it('processInRow2=true: 右カプセルにピルを出さず、バーの下の帯にタブの行（履歴も同じ並び）', () => {
-    mount(<ChromeProvider><Below>{dock()}</Below></ChromeProvider>);
-    click(host.querySelector('#below'));
+  it('stagesPlacement="below": 右カプセルにピルを出さず、バーの下の帯にタブの行（履歴も同じ並び）', () => {
+    mount(<ChromeProvider>{dock({ stagesPlacement: 'below' })}</ChromeProvider>);
     expect([...strip()!.querySelectorAll('button.sb-stage-tab')].map((t) => t.textContent)).toEqual(['新規', '出荷待ち', '出荷済み', 'エラー3', '履歴']);
     expect(document.body.querySelector('.gf-right .sb-glass-stage')).toBeNull();
   });
-  it('processInRow2=false（自前のフックのアプリ・stagesInBar）は今までどおり右カプセルのピル。stagesPlacement="below" で明示もできる', () => {
-    mount(<ChromeProvider>{dock()}</ChromeProvider>);
+  it('省略時は processInRow2 が true でも今までどおり右カプセルのピル（版を上げただけで帯が列見出しに重ならない）', () => {
+    mount(<ChromeProvider><Below>{dock()}</Below></ChromeProvider>);
+    click(host.querySelector('#below'));
     expect(document.body.querySelector('.gf-tabs')).toBeNull();
     expect(document.body.querySelectorAll('.gf-right .sb-glass-stage').length).toBe(5);
     act(() => root.unmount()); root = createRoot(host); document.body.innerHTML = ''; document.body.appendChild(host);
-    mount(<ChromeProvider>{dock({ stagesPlacement: 'below' })}</ChromeProvider>);
-    expect(strip()).not.toBeNull();
+    mount(<ChromeProvider>{dock()}</ChromeProvider>);
+    expect(document.body.querySelector('.gf-tabs')).toBeNull();
+    expect(document.body.querySelectorAll('.gf-right .sb-glass-stage').length).toBe(5);
+  });
+  it('帯が出ている間だけ --sb-dock-bottom に帯の下端を書き、畳みを戻す・外すと消す（既定 56px の CSS に戻る）', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) { return this.classList.contains('gf-tabs') ? 52 : 0; });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.classList.contains('gf-tabs') ? 40 : 0; });
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockImplementation(function (this: HTMLElement) { return this.parentElement; });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { top: this.classList.contains('sb-glass-layer') ? 12 : 0 } as DOMRect;
+    });
+    const rootVar = () => document.documentElement.style.getPropertyValue(DOCK_BOTTOM_VAR);
+    function Host() {
+      const [visible, setVisible] = useState(true);
+      return <><button type="button" id="toggle" onClick={() => setVisible((v) => !v)}>t</button>{dock({ stagesPlacement: 'below', visible })}</>;
+    }
+    mount(<ChromeProvider><Host /></ChromeProvider>);
+    expect(rootVar()).toBe('104px');
+    click(host.querySelector('#toggle'));
+    expect(rootVar()).toBe('');
+    click(host.querySelector('#toggle'));
+    expect(rootVar()).toBe('104px');
+    act(() => root.unmount()); root = createRoot(host);
+    expect(rootVar()).toBe('');
+    // 帯の無い形（bar）では書かない。
+    mount(<ChromeProvider>{dock()}</ChromeProvider>);
+    expect(rootVar()).toBe('');
+  });
+  it('stickyTopBelowDock: 帯の下端 + 8px（帯が無い時は今までと同じ 64px）', () => {
+    expect(stickyTopBelowDock()).toBe('calc(var(--sb-dock-bottom, 56px) + 8px)');
+    expect(stickyTopBelowDock(12)).toBe('calc(var(--sb-dock-bottom, 56px) + 12px)');
+    expect(DOCK_BOTTOM_DEFAULT_PX + 8).toBe(64);
   });
   it('工程が無く processTrailing（期間の選択）だけなら、バーの下でも右カプセルに残す。showProcess={false} は何も出さない', () => {
     mount(<ChromeProvider>{dock({ stagesPlacement: 'below', stages: [], processTrailing: <span id="period">今月</span> })}</ChromeProvider>);

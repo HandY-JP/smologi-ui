@@ -64,9 +64,9 @@ describe('Segment', () => {
     expect(html).not.toContain('role="tab"');
     expect(html).not.toContain('tabindex');
   });
-  it('fullWidth は等幅の列・size と tone のクラス', () => {
+  it('fullWidth は等幅の列（中身の幅より狭くしない）・size と tone のクラス', () => {
     const html = renderToStaticMarkup(<Segment fullWidth size="lg" tone="solid" ariaLabel="x" value="a" options={OPTS} onChange={() => {}} className="mx-4" />);
-    expect(html).toContain('grid-template-columns:repeat(3, minmax(0, 1fr))');
+    expect(html).toContain('grid-template-columns:repeat(3, minmax(max-content, 1fr))');
     expect(segmentClass({ size: 'lg', tone: 'solid', fullWidth: true, className: 'mx-4' })).toBe('sm-segment sm-segment-lg sm-segment-solid sm-segment-full mx-4');
   });
   it('→ で押せないものを飛ばして選ぶ', () => {
