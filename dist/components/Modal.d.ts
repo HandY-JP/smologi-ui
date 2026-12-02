@@ -76,6 +76,8 @@ export interface ModalProps {
      * footer を渡すモーダルには足さない（呼び出し側のフッターの「キャンセル」「閉じる」を「あとで」にする）。
      * 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは false。
      * 押したときは背景クリック・Escape と同じ扱い（dirty なら確認バーを挟む）。
+     * 「あとで」は dismissable が false の間は押せない（段は残す＝高さが跳ねない）。開いたときから
+     * dismissable が false のモーダルには自動では出さない（true を明示すれば出るが、押せないまま）。
      */
     showLaterButton?: boolean;
     role?: 'dialog' | 'alertdialog';

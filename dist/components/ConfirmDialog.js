@@ -19,7 +19,7 @@ function ConfirmDialog({
   title,
   lines = [],
   confirmLabel = "\u5B9F\u884C\u3059\u308B",
-  cancelLabel = "\u3042\u3068\u3067",
+  cancelLabel,
   tone = "danger",
   busy = false,
   layer = "base",
@@ -40,6 +40,7 @@ function ConfirmDialog({
     };
   }, [open]);
   const focusConfirm = !children && (hideCancel || tone !== "danger");
+  const cancelText = cancelLabel ?? (tone === "danger" ? "\u3084\u3081\u308B" : "\u3042\u3068\u3067");
   return /* @__PURE__ */ jsx(
     Modal,
     {
@@ -63,7 +64,7 @@ function ConfirmDialog({
             onClick: onClose,
             disabled: busy,
             className: "rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))] disabled:opacity-50",
-            children: cancelLabel
+            children: cancelText
           }
         ),
         /* @__PURE__ */ jsxs(

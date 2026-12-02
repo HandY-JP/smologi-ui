@@ -167,7 +167,10 @@ function ModalBody({
   const closable = dismissable !== false;
   const backdropClosable = closeOnBackdrop && closable;
   const withCloseButton = showCloseButton ?? false;
-  const withLaterButton = showLaterButton ?? (showCloseButton === void 0 && title != null && footer == null && closable);
+  const [everClosable, setEverClosable] = useState(closable);
+  if (closable && !everClosable) setEverClosable(true);
+  const withLaterButton = showLaterButton ?? (showCloseButton === void 0 && title != null && footer == null && everClosable);
+  const laterDisabled = !closable;
   const [confirmDirtyClose, setConfirmDirtyClose] = useState(false);
   const requestClose = () => {
     if (dirty) {
@@ -263,8 +266,9 @@ function ModalBody({
         {
           type: "button",
           onClick: requestClose,
+          disabled: laterDisabled,
           "data-modal-later": "",
-          className: "rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))]",
+          className: "rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))] disabled:cursor-not-allowed disabled:opacity-50",
           children: closeLabel
         }
       ),
