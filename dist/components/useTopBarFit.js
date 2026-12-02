@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
+import { BAR_STAGES_TOP_BAR_FIT, DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
 const PILL_MIN_PX = 360;
 const PILL_MIN_PHONE_PX = 44;
 const PHONE_MEDIA_QUERY = "(max-width: 767px)";
@@ -9,7 +9,10 @@ const PILL_MAX_PX = 520;
 const ROW_GAP_PX = 12;
 const TOOLS_TO_RIGHT_GAP_PX = 24;
 const ROW1_HYSTERESIS_PX = 40;
-function useTopBarFit(setTopBarFit) {
+function useTopBarFit(setTopBarFit, options = {}) {
+  const opts = typeof options === "boolean" ? { noProcess: options } : options;
+  const stagesInBar = opts.stagesInBar === true;
+  const noProcess = opts.noProcess === true;
   const rowRef = useRef(null);
   const toolsSlotRef = useRef(null);
   const centerSlotRef = useRef(null);
@@ -70,10 +73,10 @@ function useTopBarFit(setTopBarFit) {
       setHasMeasuredCenter(true);
     }
   }, [centerWidth]);
-  const canDecide = rowContentWidth > 0 && toolsWidth > 0 && (hasMeasuredCenter || processInRow2);
+  const canDecide = rowContentWidth > 0 && toolsWidth > 0 && (!stagesInBar || noProcess || hasMeasuredCenter || processInRow2);
   useEffect(() => {
-    if (!canDecide) return;
-    const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
+    if (!canDecide || !stagesInBar) return;
+    const processWidth = noProcess ? 0 : centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
     const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
     const fitsWithMinPill = availableForRight >= processWidth + ROW_GAP_PX + PILL_MIN_PX;
     const fitsWithMaxPillPlusMargin = availableForRight >= processWidth + ROW_GAP_PX + PILL_MAX_PX + ROW1_HYSTERESIS_PX;
@@ -86,20 +89,38 @@ function useTopBarFit(setTopBarFit) {
   const hasDecidedOnceRef = useRef(false);
   useEffect(() => {
     if (!canDecide) {
-      if (!hasDecidedOnceRef.current) setTopBarFit(DEFAULT_TOP_BAR_FIT);
+      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? BAR_STAGES_TOP_BAR_FIT : DEFAULT_TOP_BAR_FIT);
       return;
     }
     hasDecidedOnceRef.current = true;
-    const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
-    const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
-    const pillBudget = processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
-    const pillMinPx = isPhoneWidth() ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
-    const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
-    setTopBarFit({ pillWidthPx, processInRow2 });
-  }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, setTopBarFit]);
+    setTopBarFit(resolveTopBarFit({
+      rowContentWidth,
+      toolsLeftExtraOffset,
+      toolsWidth,
+      centerWidth: noProcess ? 0 : centerWidth,
+      lastKnownCenterWidth: noProcess ? 0 : lastKnownCenterWidthRef.current,
+      stagesInBar,
+      processInRow2,
+      phone: isPhoneWidth()
+    }));
+  }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, stagesInBar, noProcess, setTopBarFit]);
   return { rowRef, toolsSlotRef, centerSlotRef };
 }
+function resolveTopBarFit(m) {
+  const availableForRight = m.rowContentWidth - m.toolsLeftExtraOffset - m.toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
+  let pillBudget;
+  if (!m.stagesInBar) {
+    pillBudget = m.centerWidth > 0 ? availableForRight - m.centerWidth - ROW_GAP_PX : availableForRight;
+  } else {
+    const processWidth = m.centerWidth > 0 ? m.centerWidth : m.lastKnownCenterWidth;
+    pillBudget = m.processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
+  }
+  const pillMinPx = m.phone ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
+  const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
+  return { pillWidthPx, processInRow2: m.stagesInBar ? m.processInRow2 : true };
+}
 export {
+  resolveTopBarFit,
   useTopBarFit
 };
 //# sourceMappingURL=useTopBarFit.js.map

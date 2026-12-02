@@ -27,15 +27,24 @@ export declare const HELP_DRAWER_ID = "smologi-help-drawer";
  * AdminTopBar 自身が第1行の実際の描画幅（ResizeObserver 実測）から必要幅を計算し、
  * 入りきらないときはこの値を書き換える。ページ側（入荷・出荷）はこれを読んで
  * 工程セグメントの描画先（第1行中央スロット／第2行の左端）と検索ピルの確定幅を切り替える。
- * 計測前（初回描画・幅0）は pillWidthPx=null・processInRow2=false（従来どおり第1行）が既定。
+ * 計測前（初回描画・幅0）は pillWidthPx=null。
+ *
+ * v0.30.0（2026-12-02 ユーザー決定「状態の切替はバーの下のタブの行に揃える」）: processInRow2 の既定を true にした。
+ * useTopBarFit も既定では常に true を返す（工程はいつも第2行＝バーの下のタブの行。バーの中に戻すのは
+ * useTopBarFit(set, { stagesInBar: true }) のときだけ）。processInRow2 で出し分けている画面は版を上げるだけで移る。
  */
 export type TopBarFit = {
     /** 検索ピルの確定幅（px）。null のときはページ側の既定 clamp をそのまま使う。 */
     pillWidthPx: number | null;
-    /** true のとき、通常時の工程セグメントは第1行ではなく第2行の左端へ回す（ページ側が描画）。 */
+    /**
+     * true のとき、通常時の工程セグメントは第1行ではなく第2行の左端（バーの下のタブの行）へ回す（ページ側が描画）。
+     * v0.30.0 から既定 true。
+     */
     processInRow2: boolean;
 };
 export declare const DEFAULT_TOP_BAR_FIT: TopBarFit;
+/** 工程をバーの中に置く古い形（useTopBarFit の stagesInBar）で、計測前に使う値。 */
+export declare const BAR_STAGES_TOP_BAR_FIT: TopBarFit;
 type ChromeValue = {
     panel: ChromePanel;
     setPanel: React.Dispatch<React.SetStateAction<ChromePanel>>;

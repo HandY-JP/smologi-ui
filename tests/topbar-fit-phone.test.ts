@@ -11,7 +11,8 @@ describe('スマホ幅の検索ピル', () => {
     expect(src).toContain('const PILL_MIN_PX = 360;');
     expect(src).toContain('const PILL_MIN_PHONE_PX = 44;');
     expect(src).toContain("'(max-width: 767px)'");
-    expect(src).toContain('const pillMinPx = isPhoneWidth() ? PILL_MIN_PHONE_PX : PILL_MIN_PX;');
+    expect(src).toContain('const pillMinPx = m.phone ? PILL_MIN_PHONE_PX : PILL_MIN_PX;');
+    expect(src).toContain('phone: isPhoneWidth()');
   });
 
   it('SearchFilterBar: 最小幅 20rem は md 以上だけ', () => {

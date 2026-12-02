@@ -15,7 +15,7 @@ toolsListPanel,
 toolsSettingsLinks, toolsAriaLabel, processAriaLabel, leadLabel, stages, currentStage, onSelectStage, historyLabel, onHistoryClick, historyActive, leading, searchValue, onSearchChange, onSearchSubmit, searchPlaceholder, searchAriaLabel, searchInputRef, 
 /** 実際の FilterPopover/ShipmentFilterMenu を渡す（collapsed 表示で件数バッジ付きの
  *  じょうごトリガーになる）。呼び出し側の renderXxxFilter(true) をそのまま渡せばよい。 */
-filterControl, viewControl, filterChips, processTrailing, showProcess, showSearch, }: {
+filterControl, viewControl, filterChips, processTrailing, showProcess, showSearch, stagesPlacement, }: {
     visible: boolean;
     tools: TopToolItem[];
     toolsListPanel?: boolean;
@@ -58,5 +58,11 @@ filterControl, viewControl, filterChips, processTrailing, showProcess, showSearc
      * ＝畳み時の右側は工程セグメントだけになる（仕様書の「右＝空 or 検索」）。
      */
     showSearch?: boolean;
+    /**
+     * 畳んだときの工程タブの置き場所（v0.30.0）。below＝浮いたバーの下にタブの行を追従させる
+     * （.sb-stage-tab の行をガラスの帯に入れる）/ bar＝今までどおり右カプセルの中の丸いピル。
+     * 省略すると通常時と同じ所: topBarFit.processInRow2 が true（v0.30.0 の useTopBarFit の既定）なら below。
+     */
+    stagesPlacement?: 'below' | 'bar';
 }): ReactNode;
 //# sourceMappingURL=FloatingGlassDock.d.ts.map

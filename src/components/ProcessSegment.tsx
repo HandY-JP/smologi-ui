@@ -1,16 +1,20 @@
 'use client';
-// トップバー再設計（2026-09-14 最終決定）:
-//   - 工程タブ本体（入荷=予定/滞留、出荷=依頼中/作業中/確定）は「上段右側グループの中、検索ピルの
-//     左に12px空けて（連結しない）」。variant="center" が通常時（AdminTopBar 第1行右側グループの
-//     専用スロット。呼称は歴史的経緯で "center" のままだが、実際の配置は右寄せグループ内）、
-//     variant="compact" が畳み時（FloatingGlassDock の右カプセル内）で、どちらも同じピル
-//     （sb-glass-stage）を使う「見た目の連続性」＝ compact は center の見た目に glass
-//     （半透明+blur）を足しただけ、という関係にしてある。
-//   - グループチップ・絞り込みチップ・履歴リンクは第2行（variant="normal"）。stages を渡さなければ
-//     （空配列）工程タブ無しでグループ/絞り込み/履歴だけの行になる（入荷・出荷はこちらの使い方）。
-//     中身（groups/trailing）が無いときは履歴リンクだけの32px、あれば44px に自身で切り替える。
-import { useLayoutEffect, useRef, useState } from 'react';
-import { computeChipOverflow, type OverflowChip } from '../lib/topbar-compaction';
+// 状態・区分のタブ（ページ全体の切替）。
+//
+// v0.30.0（2026-12-02 ユーザー決定「状態の切替はバーの下のタブの行に揃える」）:
+//   - 置き場所は**バーの下のタブの行**（variant="normal"）が標準。11 月下旬の注文・出荷一覧と同じ
+//     .sb-stage-tab（15px・選んだものは薄いアプリ色・件数は赤いエラーだけ）。
+//   - タブが入りきらない幅（スマホ 375px など）は行の中で横に送れる（.sb-stage-tabs。折り返さない・切らない）。
+//     選んだタブは見える所まで自動で寄せる。
+//   - 履歴（historyHref / onHistoryClick）も同じ行の末尾に、縦の区切り線のあとのタブとして置く。
+//   - variant="center"（上のバーの中の丸いピル）/ "compact"（畳んだ浮いたバーの中のピル）は、
+//     まだ置き場所を移していない画面のために見た目を変えずに残す。新しく使わない。
+//     useTopBarFit が既定で processInRow2=true を返すので、processInRow2 で出し分けている画面は
+//     版を上げるだけで normal（バーの下）に移る。FloatingGlassDock も同じ決まりでタブを浮いたバーの下に出す。
+//
+// 以前の決まり（2026-09-14〜11 月）: 工程は上段右側グループの中（center）、畳み時は右カプセル（compact）。
+// 絞り込みチップ（FilterChipRow）は trailing で同じ第2行に置く（中身が無いときは行ごと描かない）。
+import { useLayoutEffect, useRef } from 'react';
 
 export interface ProcessStage {
   key: string;
@@ -41,109 +45,7 @@ export interface ProcessStage {
   disabled?: boolean;
 }
 
-export interface FilterChipItem {
-  id: string;
-  /** 項目名（「入荷予定日」「検索語」など）。値だけでは何の条件か分からないので前に出す。 */
-  field?: string;
-  label: string;
-  onRemove?: () => void;
-}
-
-// 「項目名: 値 ×」で出す（2026-09-22 ユーザー決定。値だけだと「2026-09-15〜指定なし」のように
-// 何の条件なのか読み取れなかった）。項目名は控えめ（gray-500）、値をはっきり（gray-800）。
-function FilterChipPill({ c, chipRef }: { c: FilterChipItem; chipRef?: (node: HTMLSpanElement | null) => void }) {
-  const full = c.field ? `${c.field}: ${c.label}` : c.label;
-  return (
-    <span ref={chipRef} className="sb-group-chip" title={full}>
-      {c.field && <span className="text-[rgb(var(--ink-muted))]">{c.field}: </span>}
-      <span className="text-[rgb(var(--ink))]">{c.label}</span>
-      {c.onRemove && (
-        <button type="button" onClick={c.onRemove} aria-label={`${full}の条件を解除`} className="ml-0.5 opacity-70 hover:opacity-100">×</button>
-      )}
-    </span>
-  );
-}
-
-/**
- * 第2行の絞り込みチップ列。入り切る分だけ表示し、あふれたら「＋n」に畳む（折り返さない）。
- *
- * Opus レビュー指摘: 折り返し（flex-wrap）のままだと、親（ProcessSegment の normal 行）が
- * overflow-hidden・固定高さ（h-8/h-11）なので、2行目にあふれたチップが見切れて消えてしまう。
- * nowrap にして、入り切らない分は「計測専用の非表示コンテナで実寸を測り、
- * 表示側は配列を絞り込む」方式（hidden 属性は使わない＝一度隠れても幅を見失わない）で
- * 「＋n」に畳む。
- */
-export function FilterChipRow({ chips }: { chips: FilterChipItem[] }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const moreMeasureRef = useRef<HTMLSpanElement | null>(null);
-  const chipMeasureRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const [shownIds, setShownIds] = useState<string[] | null>(null);
-  const [hiddenCount, setHiddenCount] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const available = el.clientWidth;
-      const items: OverflowChip[] = chips.map((c) => ({
-        id: c.id,
-        widthPx: (chipMeasureRefs.current.get(c.id)?.getBoundingClientRect().width ?? 0) + 6,
-      }));
-      const moreWidth = (moreMeasureRef.current?.getBoundingClientRect().width ?? 60) + 6;
-      const result = computeChipOverflow(items, available, moreWidth);
-      setShownIds(result.collapsedToCount ? [] : result.shownIds);
-      setHiddenCount(result.hiddenCount);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [chips]);
-
-  if (chips.length === 0) return null;
-  const shownSet = new Set(shownIds ?? chips.map((c) => c.id));
-  const visibleChips = chips.filter((c) => shownSet.has(c.id));
-
-  return (
-    <div className="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden" aria-label="絞り込み条件">
-      {/* 計測専用（画面外・visibility:hidden）。常に全候補ぶんの実寸を持つ。 */}
-      <div aria-hidden className="sb-measure-layer pointer-events-none invisible fixed left-0 top-0 z-[-1] flex gap-1.5">
-        {chips.map((c) => (
-          <FilterChipPill key={c.id} c={c} chipRef={(node) => { if (node) chipMeasureRefs.current.set(c.id, node); else chipMeasureRefs.current.delete(c.id); }} />
-        ))}
-        <span ref={moreMeasureRef} className="sb-group-chip sb-group-chip-more">＋99</span>
-      </div>
-      {/* 行頭に「じょうご＋絞り込み」を1回だけ（2026-09-22 ユーザー決定）。何の行なのかを示す。 */}
-      <span className="flex shrink-0 items-center gap-1" aria-hidden>
-        <svg className="h-3.5 w-3.5 text-[rgb(var(--ink-muted))]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.5h16.5l-6.6 7.7v4.55l-3.3 1.65v-6.2L3.75 4.5z" />
-        </svg>
-        <span className="text-[12px] leading-[18px] text-[rgb(var(--ink-muted))]">絞り込み</span>
-      </span>
-      {/* 表示側: nowrap（折り返さない）。計測結果で絞り込んだ配列だけを描画する。
-          溢れ計算の基準（利用できる幅）は、行頭ラベルと「すべて解除」を除いた**この箱**の幅。 */}
-      <div ref={containerRef} className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-hidden">
-        {visibleChips.map((c) => <FilterChipPill key={c.id} c={c} />)}
-        {hiddenCount > 0 && (
-          <span className="sb-group-chip sb-group-chip-more" title={`他${hiddenCount}件の絞り込み条件`}>
-            {visibleChips.length === 0 ? `絞り込み ${hiddenCount}` : `＋${hiddenCount}`}
-          </span>
-        )}
-      </div>
-      {/* 2件以上のときだけ「すべて解除」。各チップの解除を順に呼ぶので、画面ごとの
-          clear 関数を新たに渡さなくても全画面で同じように効く（setState はまとめて反映される）。 */}
-      {chips.length >= 2 && (
-        <button
-          type="button"
-          onClick={() => { for (const c of chips) c.onRemove?.(); }}
-          className="shrink-0 text-[12px] leading-[18px] text-[rgb(var(--ink-muted))] underline-offset-2 hover:text-[rgb(var(--ink))] hover:underline"
-        >
-          すべて解除
-        </button>
-      )}
-    </div>
-  );
-}
+export { FilterChipRow, type FilterChipItem } from './FilterChipRow';
 
 /** 工程の名前。shortLabel があれば長い名前と短い名前の 2 つを描き、tabs.css の .sm-tab-full / .sm-tab-short で切り替える。 */
 function StageLabel({ stage }: { stage: ProcessStage }) {
@@ -185,6 +87,10 @@ export function ProcessSegment({
   onHistoryClick?: () => void;
   /** 履歴（タブ）を表示中か。true のとき履歴リンクに aria-current と選択トーンを付ける。 */
   historyActive?: boolean;
+  /**
+   * normal（既定）= バーの下のタブの行。center / compact = バーの中の丸いピル（v0.30.0 から新しく使わない。
+   * 置き場所を移していない画面のために見た目はそのまま残す）。
+   */
   variant?: 'normal' | 'compact' | 'center';
   dataTour?: string;
   /** 絞り込みチップなど、工程の後ろ・履歴リンクの前に置く追加要素（通常時のみ想定）。 */
@@ -237,32 +143,37 @@ export function ProcessSegment({
     </>
   );
 
-  // 2026-09-22 ユーザー決定: 「履歴」は第2行の右端ではなく、工程セグメントのカプセル内・
-  // 最後の工程の後ろに縦の区切り線を挟んで置く（アイコンは付けずテキストのみ）。
-  // 見た目は工程ピルと同じ土台（.sb-glass-stage）だが、塗りつぶし無し・薄いグレー文字
-  // （.sb-glass-history）にして工程と区別する。履歴タブを表示中は工程の選択状態（.on）と同じ。
-  const historyClass = `sb-glass-stage sb-glass-history${historyActive ? ' on' : ''}${dense ? ' dense' : ''}`;
-  const historyEntry = (historyHref || onHistoryClick) ? (
-    <>
-      <span className="sb-glass-div" aria-hidden />
-      {historyHref ? (
-        <a href={historyHref} onClick={onHistoryClick} aria-current={historyActive ? 'page' : undefined} className={historyClass}>
-          {historyLabel}
-        </a>
-      ) : (
-        <button type="button" onClick={onHistoryClick} aria-current={historyActive ? 'page' : undefined} className={historyClass}>
-          {historyLabel}
-        </button>
-      )}
-    </>
-  ) : null;
+  // 2026-09-22 ユーザー決定: 「履歴」は工程の後ろに縦の区切り線を挟んで置く（アイコンは付けずテキストのみ）。
+  // バーの中（center/compact）は工程ピルと同じ土台（.sb-glass-stage）で薄いグレー文字（.sb-glass-history）、
+  // バーの下のタブの行（normal）はタブと同じ土台（.sb-stage-tab）で薄い文字（.sb-stage-history。v0.30.0）。
+  // 履歴を表示中は工程の選択状態（.on / .current）と同じ。
+  const historyEntry = (look: 'pill' | 'tab') => {
+    if (!historyHref && !onHistoryClick) return null;
+    const cls = look === 'pill'
+      ? `sb-glass-stage sb-glass-history${historyActive ? ' on' : ''}${dense ? ' dense' : ''}`
+      : `sb-stage-tab sb-stage-history${historyActive ? ' current' : ''}`;
+    return (
+      <>
+        <span className={look === 'pill' ? 'sb-glass-div' : 'sb-stage-div'} aria-hidden />
+        {historyHref ? (
+          <a href={historyHref} onClick={onHistoryClick} aria-current={historyActive ? 'page' : undefined} className={cls}>
+            {historyLabel}
+          </a>
+        ) : (
+          <button type="button" onClick={onHistoryClick} aria-current={historyActive ? 'page' : undefined} className={cls}>
+            {historyLabel}
+          </button>
+        )}
+      </>
+    );
+  };
 
   if (variant === 'compact') {
     return (
       <div className={`sb-glass sb-glass-center${dense ? ' dense' : ''}`} role="group" aria-label={ariaLabel} data-tour={dataTour}>
         {stagePills}
         {segmentTrailing}
-        {historyEntry}
+        {historyEntry('pill')}
       </div>
     );
   }
@@ -279,22 +190,14 @@ export function ProcessSegment({
       <div className="sb-tool-capsule sb-glass-center" role="group" aria-label={ariaLabel} data-tour={dataTour}>
         {stagePills}
         {segmentTrailing}
-        {historyEntry}
+        {historyEntry('pill')}
       </div>
     );
   }
 
-  // normal: 第2行（グループチップ・絞り込みチップ・履歴リンク）。stages を渡さない使い方が既定
-  // （入荷・出荷は工程タブを center 側へ渡すため、ここでは空配列＝工程タブ無しで使う）。
-  // グループチップは呼び出し側が trailing 経由で渡す（出荷は既存 shippingSegment をそのまま流用、
-  // 入荷は使わない）。ProcessSegment 自身の groups/onSelectGroup props は使われていなかったため
-  // 撤去した（Opus レビュー指摘: 未使用の GroupChipRow/OverflowGroupMenu を削除）。
-  //
-  // 2026-09-22 ユーザー決定: 「履歴だけの 32px 行」は廃止。チップ等（trailing）も工程も無い
-  // ときは行そのものを描画しない（＝ #admin-topbar-page-row が :empty になり高さ0）。
-  // 履歴リンクは工程セグメントのカプセル側（center/compact）へ移したので、この行に単独で
-  // 出すことはもう無い。狭い幅で工程がこの行へ回ったとき（processInRow2）だけ、工程と一緒に
-  // 履歴も連れてくる。
+  // normal: バーの下のタブの行（v0.30.0 から状態・区分の切替の標準の置き場所）。
+  // 絞り込みチップ・グループチップは trailing で同じ行の右に置く（タブが先、チップは残りの幅）。
+  // チップ等（trailing）も工程も無いときは行そのものを描画しない（＝第2行の差し込み口が :empty になり高さ0）。
   const hasRowContent = !!trailing;
   const hasStagesHere = stages.length > 0;
   if (!hasRowContent && !hasStagesHere) return null;
@@ -304,30 +207,59 @@ export function ProcessSegment({
       data-tour={dataTour}
     >
       {hasStagesHere && (
-        <nav aria-label={ariaLabel} className="flex flex-shrink-0 items-center gap-1">
+        <StageTabsNav ariaLabel={ariaLabel} currentKey={historyActive ? '__history__' : currentStage}>
           {stages.map((s) => (
             <button
               key={s.key}
               type="button"
               onClick={() => onSelectStage(s.key)}
               aria-current={currentStage === s.key ? 'step' : undefined}
+              disabled={s.disabled}
               title={s.title}
-              className={`sb-stage-tab${currentStage === s.key ? ' current' : ''}${s.tone === 'danger' ? ' danger' : ''}`}
+              className={`sb-stage-tab${currentStage === s.key ? ' current' : ''}${s.tone === 'danger' ? ' danger' : ''}${s.disabled ? ' is-disabled' : ''}`}
             >
               <StageLabel stage={s} />
               {(showCounts || s.tone === 'danger') && s.count != null && s.count > 0 && <span className="sb-stage-badge">{s.count > 999 ? '999+' : s.count}</span>}
             </button>
           ))}
-          {/* 狭い幅で工程（＝商品マスタの保存ビュー）が第2行へ回ったときも、末尾の「▾」
-              （保存・名前変更・削除）を失わないよう一緒に連れてくる。 */}
+          {/* 商品マスタの保存ビューの「▾」・ViewTabs の inline など、タブの並びの続き。 */}
           {segmentTrailing}
-          {/* 工程がこの行へ回っているときだけ、履歴も同じ並びの末尾に置く
-              （工程が第1行のカプセルにいるときは、履歴もそちらのカプセル末尾にいる）。 */}
-          {historyEntry}
-        </nav>
+          {historyEntry('tab')}
+        </StageTabsNav>
       )}
 
       {trailing}
     </div>
   );
+}
+
+/**
+ * タブの並び（横に送れる・折り返さない）。選んだタブ（.current）が見えていなければ、見える所まで寄せる
+ * （スマホ 375px で後ろのタブを選んで開き直したとき、選んだタブが右に隠れたままにならないように）。
+ * currentKey は「選んだものが変わった」ことを知るためだけに使う。
+ */
+function StageTabsNav({ ariaLabel, currentKey, children }: { ariaLabel: string; currentKey: string; children: React.ReactNode }) {
+  const navRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const cur = nav?.querySelector<HTMLElement>('.sb-stage-tab.current');
+    if (!nav || !cur) return;
+    nav.scrollLeft = stageTabScrollLeft({
+      scrollLeft: nav.scrollLeft, viewWidth: nav.clientWidth, tabLeft: cur.offsetLeft, tabWidth: cur.offsetWidth,
+    });
+  }, [currentKey]);
+  return (
+    <nav ref={navRef} aria-label={ariaLabel} className="sb-stage-tabs">
+      {children}
+    </nav>
+  );
+}
+
+/** 選んだタブが見えるようにする横の送り量。見えていれば今のまま。端に 12px の余白を残す。 */
+export function stageTabScrollLeft(m: { scrollLeft: number; viewWidth: number; tabLeft: number; tabWidth: number }): number {
+  const PAD = 12;
+  if (m.viewWidth <= 0) return m.scrollLeft;
+  if (m.tabLeft - PAD < m.scrollLeft) return Math.max(0, m.tabLeft - PAD);
+  if (m.tabLeft + m.tabWidth + PAD > m.scrollLeft + m.viewWidth) return m.tabLeft + m.tabWidth + PAD - m.viewWidth;
+  return m.scrollLeft;
 }

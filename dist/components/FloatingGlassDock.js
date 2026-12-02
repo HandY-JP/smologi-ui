@@ -89,7 +89,8 @@ function FloatingGlassDock({
   filterChips = [],
   processTrailing,
   showProcess = true,
-  showSearch = true
+  showSearch = true,
+  stagesPlacement
 }) {
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
   useEffect(() => {
@@ -97,7 +98,9 @@ function FloatingGlassDock({
   }, [visible]);
   const chrome = useChromeOptional();
   const topBarFit = chrome?.topBarFit ?? DEFAULT_TOP_BAR_FIT;
-  const desiredPillPx = !topBarFit.processInRow2 && topBarFit.pillWidthPx != null ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx) : GLASS_PILL_MIN_PX;
+  const placement = stagesPlacement ?? (topBarFit.processInRow2 ? "below" : "bar");
+  const stagesBelow = showProcess && placement === "below";
+  const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null ? topBarFit.pillWidthPx : !topBarFit.processInRow2 && topBarFit.pillWidthPx != null ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx) : GLASS_PILL_MIN_PX;
   const glassLeftRef = useRef(null);
   const glassRightRef = useRef(null);
   const [collapsedTier, setCollapsedTier] = useState(0);
@@ -148,7 +151,7 @@ function FloatingGlassDock({
       }
     ) }),
     /* @__PURE__ */ jsxs("div", { ref: glassRightRef, className: `sb-glass-float gf-right${visible ? " is-visible" : ""}`, children: [
-      showProcess && /* @__PURE__ */ jsx(
+      showProcess && !stagesBelow && /* @__PURE__ */ jsx(
         ProcessSegment,
         {
           ariaLabel: processAriaLabel,
@@ -188,7 +191,20 @@ function FloatingGlassDock({
         viewControl,
         filterControl && /* @__PURE__ */ jsx(FilterChipsHostProvider, { host: null, children: /* @__PURE__ */ jsx(CollapsedFilterTriggerProvider, { collapsed: true, children: filterControl }) })
       ] })
-    ] })
+    ] }),
+    stagesBelow && stages.length > 0 && /* @__PURE__ */ jsx("div", { className: `sb-glass-float gf-tabs${visible ? " is-visible" : ""}`, children: /* @__PURE__ */ jsx("div", { className: "sb-glass sm-stage-strip", children: /* @__PURE__ */ jsx(
+      ProcessSegment,
+      {
+        ariaLabel: processAriaLabel,
+        stages,
+        currentStage,
+        onSelectStage,
+        historyLabel,
+        onHistoryClick,
+        historyActive,
+        segmentTrailing: processTrailing
+      }
+    ) }) })
   ] });
   return createPortal(dock, document.body);
 }

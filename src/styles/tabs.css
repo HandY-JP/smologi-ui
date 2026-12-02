@@ -166,6 +166,30 @@
 .sm-subtabs-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; background: var(--smt-danger); }
 .sm-subtabs-trailing { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
 
+/* ===== バーの下のタブの行（ProcessSegment の normal・v0.30.0） =====
+   状態・区分の切替の標準の置き場所。タブの土台（.sb-stage-tab・15px・選んだものは薄いアプリ色）は
+   components.css（スモロジは globals.css）。ここは「並び」と v0.30.0 で足した分だけ（全アプリが読む tabs.css に置く）。
+   - 入りきらない幅は横に送れる（折り返さない・切らない・スクロールバーは出さない）。
+   - 押せないタブ（disabled）は薄く。履歴は区切り線のあとの薄い文字のタブ。 */
+.sb-stage-tabs {
+  position: relative; display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 4px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.sb-stage-tabs::-webkit-scrollbar { display: none; }
+.sb-stage-tabs > * { flex-shrink: 0; }
+.sb-stage-tab:disabled, .sb-stage-tab.is-disabled { cursor: not-allowed; opacity: 0.45; }
+.sb-stage-tab:disabled:hover { background: transparent; }
+.sb-stage-tab:focus-visible { outline: 2px solid var(--sb-accent-bg, #2563eb); outline-offset: -2px; }
+.sb-stage-history { text-decoration: none; }
+.sb-stage-history:not(.current) { color: rgb(var(--ink-muted, 107 114 128)); }
+:is(html.theme-dark, html.dark) .sb-stage-history:not(.current) { color: rgb(var(--ink-muted, 148 163 184)); }
+.sb-stage-div { width: 1px; height: 18px; flex-shrink: 0; margin: 0 6px; background: rgb(var(--line-strong, 209 213 219)); }
+:is(html.theme-dark, html.dark) .sb-stage-div { background: rgb(var(--line-strong, 71 85 105)); }
+/* 畳んだ浮いたバー（FloatingGlassDock）では、タブの行はバーの下に追従する（ガラスの帯に入れて浮かせる）。 */
+.sb-glass-float.gf-tabs { top: 52px; left: 24px; right: 24px; min-height: 0; }
+.sb-glass.sm-stage-strip { display: flex; height: auto; max-width: 100%; min-width: 0; padding: 4px 6px; border-radius: 12px; }
+.sb-glass.sm-stage-strip > * { flex: 0 1 auto; }
+
 /* ===== ViewTabs（ビュー段） =====
    タブの土台は工程タブ（.sb-stage-tab・components.css / スモロジは globals.css）。row は小さめ（28px・13px）。 */
 .sm-viewtabs-row { display: flex; min-width: 0; min-height: 38px; align-items: center; gap: 12px; margin-top: -8px; padding-bottom: 18px; }
