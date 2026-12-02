@@ -12,7 +12,7 @@ import { HandyPortalLoader } from '../../components/HandyPortalLoader';
 import { LabelFace, useLabelFaces, type LabelFaces } from './LabelFaceImage';
 import { InlineActionSpinner } from './parts';
 import { ProductLabelDefaultModal, type LabelModalProps } from './default-modal';
-import type { FaceSettings, FaceSource } from './face-render';
+import type { FaceSource } from './face-render';
 import type { FaceOptions } from './ProductLabelFace';
 import { useDismiss as defaultUseDismiss } from '../../components/Modal';
 import {
