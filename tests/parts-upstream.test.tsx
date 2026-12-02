@@ -107,8 +107,35 @@ describe('Modal', () => {
     expect(buttonByText('あとで')).toBeFalsy();
     mount(h(Modal, { open: true, onClose: () => {}, ariaLabel: 'T' }, '本文'));
     expect(buttonByText('あとで')).toBeFalsy();
-    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', dismissable: false }, '本文'));
+    // 開いたときから閉じられないモーダル（別のモーダルとして開き直す）
+    mount(h(Modal, { key: 'fresh', open: true, onClose: () => {}, title: 'T', dismissable: false }, '本文'));
     expect(buttonByText('あとで')).toBeFalsy();
+  });
+
+  it('開いた後に dismissable が false になっても「あとで」の段は残し、押せなくする（高さが跳ねない）', () => {
+    const onClose = vi.fn();
+    const render = (dismissable: boolean) => mount(h(Modal, { open: true, onClose, title: 'T', dismissable }, '本文'));
+    render(true);
+    expect(buttonByText('あとで')!.disabled).toBe(false);
+    render(false);
+    const later = buttonByText('あとで')!;
+    expect(later).toBeTruthy();
+    expect(later.disabled).toBe(true);
+    act(() => later.click());
+    expect(onClose).not.toHaveBeenCalled();
+    render(true);
+    expect(buttonByText('あとで')!.disabled).toBe(false);
+    act(() => buttonByText('あとで')!.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('showLaterButton=true を明示しても、dismissable=false の間は押せない', () => {
+    const onClose = vi.fn();
+    mount(h(Modal, { open: true, onClose, title: 'T', dismissable: false, showLaterButton: true }, '本文'));
+    const later = buttonByText('あとで')!;
+    expect(later.disabled).toBe(true);
+    act(() => later.click());
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('dirty のとき「あとで」は即閉じず確認バーを挟む', () => {
@@ -159,8 +186,19 @@ describe('ConfirmDialog', () => {
     mount(h(ConfirmDialog, { ...base, onClose, closeOnBackdrop: false }));
     mouseDown(overlay());
     expect(onClose).not.toHaveBeenCalled();
-    act(() => buttonByText('あとで')!.click());
+    act(() => buttonByText('やめる')!.click());
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+  it('取り消しの既定: danger は「やめる」、primary は「あとで」。cancelLabel を渡せばそれが勝つ', () => {
+    mount(h(ConfirmDialog, { ...base, onClose: () => {} }));
+    expect(buttonByText('やめる')).toBeTruthy();
+    expect(buttonByText('あとで')).toBeFalsy();
+    mount(h(ConfirmDialog, { ...base, onClose: () => {}, tone: 'primary' }));
+    expect(buttonByText('あとで')).toBeTruthy();
+    expect(buttonByText('やめる')).toBeFalsy();
+    mount(h(ConfirmDialog, { ...base, onClose: () => {}, cancelLabel: 'キャンセル' }));
+    expect(buttonByText('キャンセル')).toBeTruthy();
+    expect(buttonByText('やめる')).toBeFalsy();
   });
 });
 

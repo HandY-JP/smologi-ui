@@ -510,12 +510,24 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 - **Modal / LargeModal**: × を既定で出さない（`showCloseButton` の既定 `false`）。`title` があり `footer` も `showCloseButton` も
   渡していないモーダルは、フッターに「あとで」が出る。`showCloseButton={false}` を明示していたもの・`footer` を渡していたものは
   × が消えるだけで「あとで」は足さない（フッターの「キャンセル」「閉じる」はアプリ側で「あとで」に）。→「モーダル」節。
-- **ConfirmDialog**: `cancelLabel` の既定が「キャンセル」→「あとで」。
+- **ConfirmDialog**: `cancelLabel` の既定が「キャンセル」→ `tone` が `danger`（既定）なら「やめる」、それ以外は「あとで」。
+  `cancelLabel` を渡せばそれが勝つ（`useConfirm` は従来どおり「あとで」）。
 - **商品ラベル印刷**（`product-label/ui`）: 「キャンセル」→「あとで」。
 - **入力欄**: スマホ幅（767px 以下）・タッチ端末では `.sm-field` と目印 `sm-touch-text` の付いた入力の文字が 16px。PC は 14px のまま。
 - **検索ピル**: スマホ幅では `useTopBarFit` の 360px 下限と `SearchFilterBar` の 20rem 下限を外す。
 
-**追加**: `Modal` / `LargeModal` の `showLaterButton`・`closeLabel`、CSS の目印 `sm-touch-text`。
+**追加**: `Modal` / `LargeModal` の `showLaterButton`・`closeLabel`、CSS の目印 `sm-touch-text`（定義は `styles/controls.css` にだけある）。
+
+**v0.29.0 に上げる前の点検項目**（アプリ側。自動では見分けられないので目で見る）
+
+- `title` あり・`footer` なしで、本文に自前の閉じるボタン（「閉じる」「キャンセル」など）があるモーダル
+  → 自動の「あとで」と二重になる。`showLaterButton={false}` を渡す（または本文のボタンを外す）。
+- `footer` を渡していて、その中に閉じるボタンが無いモーダル → × が消えると外タップ・Escape でしか閉じない
+  （`closeOnBackdrop={false}` も付いているとタッチ端末では閉じられない）。`showLaterButton` を渡す。
+- `ConfirmDialog` で `cancelLabel` を渡していない所 → 取り消しの文言が「キャンセル」から「やめる」（danger）／「あとで」に変わる。
+  元の言葉のままにしたい所は `cancelLabel="キャンセル"` を明示する。テストで「キャンセル」を探している所も同じ。
+- `dismissable={!busy}` のように処理中だけ閉じられなくするモーダル → 自動の「あとで」は段を残したまま押せなくなる
+  （高さは変わらない）。開いたときから `dismissable={false}` のモーダルには自動では出ない。
 
 ## 部品
 
@@ -763,11 +775,14 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 - `title` があり `footer` を渡しておらず `showCloseButton` も指定していないモーダルは、フッターに「あとで」が自動で出る
   （それまで × だけで閉じていた形）。`showCloseButton={false}` を明示していたモーダルは自前の閉じ方があるので何も足さない。
   押すと背景クリック・Escape と同じ扱い（`dirty` なら「入力内容が失われます」の確認バーを挟む）。
+  開いた後で `dismissable` が `false` になった間（処理中など）は、段を残したままボタンを押せなくする。
+  開いたときから `dismissable={false}` のモーダルには自動では出さない（`showLaterButton` を明示すれば出るが、`dismissable` が `false` の間は押せない）。
 - `footer` を渡すモーダルには自動で足さない。フッターの「キャンセル」「閉じる」を「あとで」にする
   （`<Button variant="secondary" onClick={onClose}>あとで</Button>`）。
 - 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは `showLaterButton={false}`。
   文言を変えるときは `closeLabel`。`LargeModal` も同じ props を Modal へ渡す。
-- `ConfirmDialog` の `cancelLabel` の既定も「あとで」（`useConfirm` と同じ）。
+- `ConfirmDialog` の `cancelLabel` の既定は `tone` が `danger`（既定）なら「やめる」、それ以外は「あとで」。`useConfirm` は「あとで」。
+- 上げる前の点検項目は「v0.29.0 の変更点」の節。
 
 ```tsx
 <Modal open={open} onClose={close} title="メモ">…</Modal>          {/* 下に「あとで」 */}
@@ -802,7 +817,8 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
   - **入力の文字（v0.29.0〜）**: スマホ幅（767px 以下）とタッチ端末（`pointer: coarse`）では `.sm-field` の文字を 16px にする（iOS が入力欄に触れたとき拡大しないように）。PC は 14px のまま、高さも変わらない。
     Tailwind の `text-[14px]` などで書いた入力欄は、同じ要素に目印 `sm-touch-text` を付けると同じ条件で 16px になる
     （`SETTINGS_INPUT_CLASS` / `SETTINGS_INPUT_H9_CLASS` / `SETTINGS_TEXTAREA_CLASS`、絞り込みパネルの入力、検索ピル・`SearchableSelect`・`ReplyComposer` の入力には付けてある）。
-    効くのは `controls.css`（または `styles.css`）を読んでいるアプリだけ。
+    効くのは `controls.css`（または `styles.css`）を読んでいるアプリだけ（`.sm-touch-text` の定義は `controls.css` にだけある）。
+    `pointer: coarse` は幅を見ないので、iPad など大きなタッチ端末でも 16px になる（それでよいと決めた）。
 - `TonePill` — `tone: 'accent'|'ok'|'warn'|'info'|'mute'`、`icon?`、`children`、`title?`。状態の小ピル。
 - `MessageThread` — `messages: {id, direction:'in'|'out', body, sender?, at?}[]`、`empty?`。吹き出しと日付区切り。スクロールは親。
 - `ReplyComposer` — `value` / `onChange(next)` / `onSend`、`id?`、`tools?`（上）、`footer?`（送信の左）、`label?`、`busy?`、`disabled?`、`placeholder?`、`rows?`。
