@@ -208,7 +208,7 @@ function SearchableSelect({
                   },
                   placeholder: open ? searchPlaceholder : placeholder,
                   disabled,
-                  className: inline ? `min-w-0 flex-1 truncate bg-transparent py-0 px-1 pr-5 text-[14px] leading-[22px] font-medium outline-none ${disabled ? "cursor-not-allowed" : open ? "cursor-text" : "cursor-pointer"} ${selectedLabel && !open ? disabled ? "text-[rgb(var(--ink-muted))]" : "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink))] placeholder:text-[rgb(var(--ink-faint))]"}` : `min-w-0 flex-1 bg-transparent px-2.5 py-2 pr-8 outline-none ${selectedLabel && !open ? disabled ? "text-[rgb(var(--ink-muted))]" : "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink))] placeholder:text-[rgb(var(--ink-faint))]"}`
+                  className: inline ? `sm-touch-text min-w-0 flex-1 truncate bg-transparent py-0 px-1 pr-5 text-[14px] leading-[22px] font-medium outline-none ${disabled ? "cursor-not-allowed" : open ? "cursor-text" : "cursor-pointer"} ${selectedLabel && !open ? disabled ? "text-[rgb(var(--ink-muted))]" : "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink))] placeholder:text-[rgb(var(--ink-faint))]"}` : `sm-touch-text min-w-0 flex-1 bg-transparent px-2.5 py-2 pr-8 outline-none ${selectedLabel && !open ? disabled ? "text-[rgb(var(--ink-muted))]" : "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink))] placeholder:text-[rgb(var(--ink-faint))]"}`
                 }
               ),
               /* @__PURE__ */ jsx(

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { type ModalLayer } from './Modal';
-export declare function LargeModal({ open, onClose, title, subtitle, headerRight, size, layer, dismissable, closeOnBackdrop, dirty, showCloseButton, compactHeader, footer, bodyClassName, children, }: {
+export declare function LargeModal({ open, onClose, title, subtitle, headerRight, size, layer, dismissable, closeOnBackdrop, dirty, showCloseButton, closeLabel, showLaterButton, compactHeader, footer, bodyClassName, children, }: {
     open: boolean;
     onClose: () => void;
     title?: ReactNode;
@@ -24,8 +24,12 @@ export declare function LargeModal({ open, onClose, title, subtitle, headerRight
     closeOnBackdrop?: boolean;
     /** 入力途中かどうか。true の間は背景クリック・Escape の前に確認バーを挟む。 */
     dirty?: boolean;
-    /** 右上の × を出すか。省略時は Modal の既定（閉じられるときは出す）のまま。 */
+    /** 右上の × を出すか。省略時は Modal の既定（v0.29.0 から出さない）のまま。 */
     showCloseButton?: boolean;
+    /** 閉じるボタンの文言。省略時は Modal の既定「あとで」。 */
+    closeLabel?: ReactNode;
+    /** フッターに「あとで」を出すか。省略時は Modal の既定（footer が無く × も無いときだけ出す）。 */
+    showLaterButton?: boolean;
     /** ヘッダーを薄くする（Modal の compactHeader）。既定 false。 */
     compactHeader?: boolean;
     footer?: ReactNode;

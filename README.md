@@ -503,6 +503,32 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.29.0 の変更点（ポップアップの閉じ方・スマホの入力文字・スマホの検索ピル）
+
+**既定が変わるもの（アプリ側で見た目が変わる）**
+
+- **Modal / LargeModal**: × を既定で出さない（`showCloseButton` の既定 `false`）。`title` があり `footer` も `showCloseButton` も
+  渡していないモーダルは、フッターに「あとで」が出る。`showCloseButton={false}` を明示していたもの・`footer` を渡していたものは
+  × が消えるだけで「あとで」は足さない（フッターの「キャンセル」「閉じる」はアプリ側で「あとで」に）。→「モーダル」節。
+- **ConfirmDialog**: `cancelLabel` の既定が「キャンセル」→ `tone` が `danger`（既定）なら「やめる」、それ以外は「あとで」。
+  `cancelLabel` を渡せばそれが勝つ（`useConfirm` は従来どおり「あとで」）。
+- **商品ラベル印刷**（`product-label/ui`）: 「キャンセル」→「あとで」。
+- **入力欄**: スマホ幅（767px 以下）・タッチ端末では `.sm-field` と目印 `sm-touch-text` の付いた入力の文字が 16px。PC は 14px のまま。
+- **検索ピル**: スマホ幅では `useTopBarFit` の 360px 下限と `SearchFilterBar` の 20rem 下限を外す。
+
+**追加**: `Modal` / `LargeModal` の `showLaterButton`・`closeLabel`、CSS の目印 `sm-touch-text`（定義は `styles/controls.css` にだけある）。
+
+**v0.29.0 に上げる前の点検項目**（アプリ側。自動では見分けられないので目で見る）
+
+- `title` あり・`footer` なしで、本文に自前の閉じるボタン（「閉じる」「キャンセル」など）があるモーダル
+  → 自動の「あとで」と二重になる。`showLaterButton={false}` を渡す（または本文のボタンを外す）。
+- `footer` を渡していて、その中に閉じるボタンが無いモーダル → × が消えると外タップ・Escape でしか閉じない
+  （`closeOnBackdrop={false}` も付いているとタッチ端末では閉じられない）。`showLaterButton` を渡す。
+- `ConfirmDialog` で `cancelLabel` を渡していない所 → 取り消しの文言が「キャンセル」から「やめる」（danger）／「あとで」に変わる。
+  元の言葉のままにしたい所は `cancelLabel="キャンセル"` を明示する。テストで「キャンセル」を探している所も同じ。
+- `dismissable={!busy}` のように処理中だけ閉じられなくするモーダル → 自動の「あとで」は段を残したまま押せなくなる
+  （高さは変わらない）。開いたときから `dismissable={false}` のモーダルには自動では出ない。
+
 ## 部品
 
 ### トップバー
@@ -532,6 +558,10 @@ import { FloatingGlassDock, TopToolCapsule, ProcessSegment } from '@handy-jp/smo
 トップバーの実寸（検索ピルの幅など）を測って畳み判定に渡すのは `useTopBarFit`、
 スクロール量から「畳む／戻す」を決めるのは `useTopbarCompaction`。
 どちらも `ChromeProvider`（`app-chrome`）の state と組で使う。
+
+**スマホ幅（v0.29.0〜）**: 767px 以下では `useTopBarFit` が検索ピルの下限 360px を外し、行に残った幅いっぱいまで縮める
+（下限 44px＝虫めがね 1 つぶん）。`SearchFilterBar` の検索ピルの最小幅 20rem も `md` 以上だけ。PC は変わらない。
+アプリが `TopbarSearchDock` に渡す `widthClass`（`w-[clamp(360px,…)] shrink-0` など）は、アプリ側でスマホだけ外すこと。
 
 検索ピルは `TopbarSearchDock`。差し込み先のスロット ID はアプリごとに違うので、起動時に登録する:
 
@@ -739,6 +769,28 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 `Modal` はオーバーレイ `bg-black/40`・パネル `rounded-xl shadow-xl`・`max-h-[85vh]` で
 本文だけ内部スクロール。重ねるときは `layer` を上げる。
 
+**閉じ方（v0.29.0〜）**: ポップアップは **× を出さず「あとで」で閉じる**（2026-12-02 ユーザー決定）。
+
+- `showCloseButton` の既定は `false`（× なし）。× がどうしても要る例外だけ `showCloseButton` を渡す。
+- `title` があり `footer` を渡しておらず `showCloseButton` も指定していないモーダルは、フッターに「あとで」が自動で出る
+  （それまで × だけで閉じていた形）。`showCloseButton={false}` を明示していたモーダルは自前の閉じ方があるので何も足さない。
+  押すと背景クリック・Escape と同じ扱い（`dirty` なら「入力内容が失われます」の確認バーを挟む）。
+  開いた後で `dismissable` が `false` になった間（処理中など）は、段を残したままボタンを押せなくする。
+  開いたときから `dismissable={false}` のモーダルには自動では出さない（`showLaterButton` を明示すれば出るが、`dismissable` が `false` の間は押せない）。
+- `footer` を渡すモーダルには自動で足さない。フッターの「キャンセル」「閉じる」を「あとで」にする
+  （`<Button variant="secondary" onClick={onClose}>あとで</Button>`）。
+- 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは `showLaterButton={false}`。
+  文言を変えるときは `closeLabel`。`LargeModal` も同じ props を Modal へ渡す。
+- `ConfirmDialog` の `cancelLabel` の既定は `tone` が `danger`（既定）なら「やめる」、それ以外は「あとで」。`useConfirm` は「あとで」。
+- 上げる前の点検項目は「v0.29.0 の変更点」の節。
+
+```tsx
+<Modal open={open} onClose={close} title="メモ">…</Modal>          {/* 下に「あとで」 */}
+<Modal open={open} onClose={close} title="原価を改定"
+       footer={<><Button onClick={close}>あとで</Button><Button variant="primary" type="submit">保存</Button></>}>…</Modal>
+<Modal open={open} onClose={close} title="並び順" showLaterButton={false}>…</Modal>  {/* 外タップで閉じる */}
+```
+
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
@@ -762,6 +814,11 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 トークンだけで塗る（`--accent-subtle` / `--sb-accent-bg` / gray ほか）。生の色・絵文字なし。
 
 - `Button` / `buttonClass` / `FIELD_CLASS`（v0.24.0）— 共通のボタンと入力欄。ボタンは `variant: 'primary'|'secondary'|'danger'|'ghost'`、`size: 'md'(40)|'sm'(32)`、`pill?`（道具バー・ガラスの帯の中だけ）。角は 8px。主（primary）は画面でいちばん大事な 1 つだけ。クラスで書くときは `sm-btn sm-btn-primary` / `sm-field`（`styles/controls.css`、`styles.css` に含む）。副ボタンと入力欄の色は `--sm-control-*`（`tokens/<app>.css` で上書き可、Seller は暖色）。
+  - **入力の文字（v0.29.0〜）**: スマホ幅（767px 以下）とタッチ端末（`pointer: coarse`）では `.sm-field` の文字を 16px にする（iOS が入力欄に触れたとき拡大しないように）。PC は 14px のまま、高さも変わらない。
+    Tailwind の `text-[14px]` などで書いた入力欄は、同じ要素に目印 `sm-touch-text` を付けると同じ条件で 16px になる
+    （`SETTINGS_INPUT_CLASS` / `SETTINGS_INPUT_H9_CLASS` / `SETTINGS_TEXTAREA_CLASS`、絞り込みパネルの入力、検索ピル・`SearchableSelect`・`ReplyComposer` の入力には付けてある）。
+    効くのは `controls.css`（または `styles.css`）を読んでいるアプリだけ（`.sm-touch-text` の定義は `controls.css` にだけある）。
+    `pointer: coarse` は幅を見ないので、iPad など大きなタッチ端末でも 16px になる（それでよいと決めた）。
 - `TonePill` — `tone: 'accent'|'ok'|'warn'|'info'|'mute'`、`icon?`、`children`、`title?`。状態の小ピル。
 - `MessageThread` — `messages: {id, direction:'in'|'out', body, sender?, at?}[]`、`empty?`。吹き出しと日付区切り。スクロールは親。
 - `ReplyComposer` — `value` / `onChange(next)` / `onSend`、`id?`、`tools?`（上）、`footer?`（送信の左）、`label?`、`busy?`、`disabled?`、`placeholder?`、`rows?`。

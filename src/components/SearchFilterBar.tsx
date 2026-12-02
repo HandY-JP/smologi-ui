@@ -123,7 +123,7 @@ export function SearchFilterBar({
             ? 'shrink-0 gap-0.5'
             // themed-search-pill: ダークで input の一括指定（背景 #0f172a）がピルの丸い面に
             // 四角く乗るのを防ぐフック（globals.css）。面はこのピル側だけが持つ。
-            : `themed-search-pill min-w-[20rem] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${
+            : `themed-search-pill min-w-0 md:min-w-[20rem] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${
                 dirty
                   ? 'border-[rgb(var(--warning-ink)/0.4)] focus-within:border-[rgb(var(--warning-solid))] focus-within:ring-[rgb(var(--warning-solid)/0.15)]'
                   // ring は var() に透過修飾子（/15）が効かない（Tailwind v3 がユーティリティごと
@@ -179,7 +179,7 @@ export function SearchFilterBar({
             onKeyDown={onInputKeyDown}
             onBlur={collapsible ? onInputBlur : undefined}
             placeholder={placeholder}
-            className="h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] outline-none placeholder:text-[rgb(var(--ink-faint))]"
+            className="sm-touch-text h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] outline-none placeholder:text-[rgb(var(--ink-faint))]"
           />
         )}
         {filterControl}

@@ -61,8 +61,25 @@ export interface ModalProps {
      * 縦の短いノートPCで本文を目一杯使いたいモーダルだけ dvh 指定に差し替える。
      */
     panelMaxHeightClassName?: string;
-    /** ヘッダーの × を出すか。既定は dismissable と同じ。 */
+    /**
+     * ヘッダーの × を出すか。既定 false（2026-12-02 ユーザー決定: ポップアップは × を出さず「あとで」で閉じる）。
+     * v0.28 までは「閉じられるなら出す」が既定だった。× がどうしても要る例外だけ true を渡す（title がある場合だけ出る）。
+     */
     showCloseButton?: boolean;
+    /** 閉じるボタンの文言。既定「あとで」（ConfirmProvider の取り消しと同じ言葉）。 */
+    closeLabel?: ReactNode;
+    /**
+     * フッターに閉じるボタン（closeLabel＝「あとで」）を出すか。
+     * 既定は「title があり・footer を渡しておらず・showCloseButton を指定しておらず・閉じられる（dismissable）」とき true
+     * ＝ v0.28 まで × だけで閉じていたモーダルに、× の代わりに「あとで」が出る
+     * （showCloseButton={false} を明示していたモーダルは自前の閉じ方を持っているので、見た目は変わらない）。
+     * footer を渡すモーダルには足さない（呼び出し側のフッターの「キャンセル」「閉じる」を「あとで」にする）。
+     * 外タップで閉じる小さな選択ポップアップなど、ボタンが要らないときは false。
+     * 押したときは背景クリック・Escape と同じ扱い（dirty なら確認バーを挟む）。
+     * 「あとで」は dismissable が false の間は押せない（段は残す＝高さが跳ねない）。開いたときから
+     * dismissable が false のモーダルには自動では出さない（true を明示すれば出るが、押せないまま）。
+     */
+    showLaterButton?: boolean;
     role?: 'dialog' | 'alertdialog';
     /** 本文の余白などを差し替えたいとき。既定は px-5 py-4。 */
     bodyClassName?: string;
@@ -83,5 +100,5 @@ export interface ModalProps {
     onSubmit?: (event: React.FormEvent) => void;
     children?: ReactNode;
 }
-export declare function Modal({ open, onClose, title, subtitle, headerRight, headerAside, ariaLabel, layer, size, dismissable, closeOnBackdrop, dirty, compactHeader, panelMaxHeightClassName, showCloseButton, role, bodyClassName, overlayClassName, panelClassName, footer, footerClassName, mobileSheet, onSubmit, children, }: ModalProps): import("react").JSX.Element | null;
+export declare function Modal({ open, onClose, title, subtitle, headerRight, headerAside, ariaLabel, layer, size, dismissable, closeOnBackdrop, dirty, compactHeader, panelMaxHeightClassName, showCloseButton, closeLabel, showLaterButton, role, bodyClassName, overlayClassName, panelClassName, footer, footerClassName, mobileSheet, onSubmit, children, }: ModalProps): import("react").JSX.Element | null;
 //# sourceMappingURL=Modal.d.ts.map

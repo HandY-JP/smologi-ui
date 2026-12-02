@@ -66,14 +66,84 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('dirty: Escape でも即閉じず確認バー。× は従来どおり即閉じる', () => {
+  it('dirty: Escape でも即閉じず確認バー。× は（出したときは）従来どおり即閉じる', () => {
     const onClose = vi.fn();
-    mount(h(Modal, { open: true, onClose, title: 'T', dirty: true }, '本文'));
+    mount(h(Modal, { open: true, onClose, title: 'T', dirty: true, showCloseButton: true }, '本文'));
     press('Escape');
     expect(onClose).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('入力内容が失われます');
     act(() => document.querySelector<HTMLButtonElement>('button[aria-label="閉じる"]')!.click());
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('既定: × は出さず、フッターに「あとで」。押すと onClose', () => {
+    const onClose = vi.fn();
+    mount(h(Modal, { open: true, onClose, title: 'T' }, '本文'));
+    expect(document.querySelector('button[aria-label="閉じる"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('×');
+    act(() => buttonByText('あとで')!.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('showCloseButton=true なら × を出し、「あとで」は自動では足さない', () => {
+    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', showCloseButton: true }, '本文'));
+    expect(document.querySelector('button[aria-label="閉じる"]')).not.toBeNull();
+    expect(buttonByText('あとで')).toBeFalsy();
+  });
+
+  it('footer を渡したら「あとで」は足さない。showLaterButton=true で足せる・closeLabel で文言を変えられる', () => {
+    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', footer: h('button', { type: 'button' }, '保存') }, '本文'));
+    expect(buttonByText('あとで')).toBeFalsy();
+    expect(buttonByText('保存')).toBeTruthy();
+    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', showLaterButton: true, closeLabel: 'やめる', footer: h('button', { type: 'button' }, '保存') }, '本文'));
+    expect(buttonByText('やめる')).toBeTruthy();
+    expect(buttonByText('保存')).toBeTruthy();
+  });
+
+  it('「あとで」を出さない: showLaterButton=false・showCloseButton=false 明示・title なし・dismissable=false', () => {
+    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', showCloseButton: false }, '本文'));
+    expect(buttonByText('あとで')).toBeFalsy();
+    mount(h(Modal, { open: true, onClose: () => {}, title: 'T', showLaterButton: false }, '本文'));
+    expect(buttonByText('あとで')).toBeFalsy();
+    mount(h(Modal, { open: true, onClose: () => {}, ariaLabel: 'T' }, '本文'));
+    expect(buttonByText('あとで')).toBeFalsy();
+    // 開いたときから閉じられないモーダル（別のモーダルとして開き直す）
+    mount(h(Modal, { key: 'fresh', open: true, onClose: () => {}, title: 'T', dismissable: false }, '本文'));
+    expect(buttonByText('あとで')).toBeFalsy();
+  });
+
+  it('開いた後に dismissable が false になっても「あとで」の段は残し、押せなくする（高さが跳ねない）', () => {
+    const onClose = vi.fn();
+    const render = (dismissable: boolean) => mount(h(Modal, { open: true, onClose, title: 'T', dismissable }, '本文'));
+    render(true);
+    expect(buttonByText('あとで')!.disabled).toBe(false);
+    render(false);
+    const later = buttonByText('あとで')!;
+    expect(later).toBeTruthy();
+    expect(later.disabled).toBe(true);
+    act(() => later.click());
+    expect(onClose).not.toHaveBeenCalled();
+    render(true);
+    expect(buttonByText('あとで')!.disabled).toBe(false);
+    act(() => buttonByText('あとで')!.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('showLaterButton=true を明示しても、dismissable=false の間は押せない', () => {
+    const onClose = vi.fn();
+    mount(h(Modal, { open: true, onClose, title: 'T', dismissable: false, showLaterButton: true }, '本文'));
+    const later = buttonByText('あとで')!;
+    expect(later.disabled).toBe(true);
+    act(() => later.click());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('dirty のとき「あとで」は即閉じず確認バーを挟む', () => {
+    const onClose = vi.fn();
+    mount(h(Modal, { open: true, onClose, title: 'T', dirty: true }, '本文'));
+    act(() => buttonByText('あとで')!.click());
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('入力内容が失われます');
   });
 
   it('headerAside はタイトルの横に出る。compactHeader で薄いヘッダー', () => {
@@ -116,8 +186,19 @@ describe('ConfirmDialog', () => {
     mount(h(ConfirmDialog, { ...base, onClose, closeOnBackdrop: false }));
     mouseDown(overlay());
     expect(onClose).not.toHaveBeenCalled();
-    act(() => buttonByText('キャンセル')!.click());
+    act(() => buttonByText('やめる')!.click());
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+  it('取り消しの既定: danger は「やめる」、primary は「あとで」。cancelLabel を渡せばそれが勝つ', () => {
+    mount(h(ConfirmDialog, { ...base, onClose: () => {} }));
+    expect(buttonByText('やめる')).toBeTruthy();
+    expect(buttonByText('あとで')).toBeFalsy();
+    mount(h(ConfirmDialog, { ...base, onClose: () => {}, tone: 'primary' }));
+    expect(buttonByText('あとで')).toBeTruthy();
+    expect(buttonByText('やめる')).toBeFalsy();
+    mount(h(ConfirmDialog, { ...base, onClose: () => {}, cancelLabel: 'キャンセル' }));
+    expect(buttonByText('キャンセル')).toBeTruthy();
+    expect(buttonByText('やめる')).toBeFalsy();
   });
 });
 

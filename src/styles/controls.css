@@ -99,3 +99,12 @@ textarea.sm-field { padding: 8px 12px; }
   :where(.sm-field-sm) { height: 40px; }
   .sm-field-sm { padding: 0 12px; }
 }
+
+/* スマホ幅・タッチ端末では入力の文字を 16px に（v0.29.0）。16px 未満だと iOS が入力欄に触れたとき画面を拡大する。
+   PC（767px より広く、マウス操作）は 14px のまま。行の高さ（line-height・height）は変えない。
+   .sm-touch-text は Tailwind の text-[14px] などを持つ入力欄に付ける目印（SETTINGS_INPUT_CLASS・検索ピルの入力など）。
+   ユーティリティの読み込み順に左右されないよう、詳細度を 2 段にしてある。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .sm-field,
+  .sm-touch-text.sm-touch-text { font-size: 16px; }
+}

@@ -206,7 +206,7 @@ function TopbarSearchDock({
                     runSearch();
                   },
                   placeholder,
-                  className: "h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-gray-900 outline-none placeholder:text-gray-400"
+                  className: "sm-touch-text h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-gray-900 outline-none placeholder:text-gray-400"
                 }
               ),
               slashKeycap && /* @__PURE__ */ jsx(

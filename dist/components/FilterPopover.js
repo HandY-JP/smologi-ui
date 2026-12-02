@@ -346,7 +346,7 @@ function FilterField({
     hint && /* @__PURE__ */ jsx("p", { className: "mt-1 text-[11px] leading-[16px] text-[rgb(var(--ink-muted))]", children: hint })
   ] });
 }
-const FILTER_INPUT_CLASS = "w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-2 py-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] focus:outline-none focus:ring-1 focus:ring-[var(--sb-accent-bg)]";
+const FILTER_INPUT_CLASS = "sm-touch-text w-full rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-2 py-2 text-[14px] leading-[22px] text-[rgb(var(--ink))] focus:outline-none focus:ring-1 focus:ring-[var(--sb-accent-bg)]";
 function FilterSelect({
   label,
   value,

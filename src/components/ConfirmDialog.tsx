@@ -42,7 +42,7 @@ export function ConfirmDialog({
   title,
   lines = [],
   confirmLabel = '実行する',
-  cancelLabel = 'キャンセル',
+  cancelLabel,
   tone = 'danger',
   busy = false,
   layer = 'base',
@@ -60,6 +60,10 @@ export function ConfirmDialog({
   /** 本文。1行1段落で出す */
   lines?: string[];
   confirmLabel?: string;
+  /**
+   * 取り消しボタンの文言。既定は tone が danger なら「やめる」、それ以外は「あとで」
+   * （v0.29.0 から。それまでは「キャンセル」）。渡せばそれが勝つ。
+   */
   cancelLabel?: string;
   tone?: ConfirmTone;
   busy?: boolean;
@@ -89,6 +93,7 @@ export function ConfirmDialog({
   // 初期フォーカス: 入力欄があるときは入力欄。危険な操作はキャンセル（Enter の押し間違いで実行しない）。
   // それ以外は実行ボタン（window.confirm と同じく Enter = OK）。
   const focusConfirm = !children && (hideCancel || tone !== 'danger');
+  const cancelText = cancelLabel ?? (tone === 'danger' ? 'やめる' : 'あとで');
   return (
     <Modal
       open={open}
@@ -112,7 +117,7 @@ export function ConfirmDialog({
               disabled={busy}
               className="rounded-lg border border-[rgb(var(--line-strong))] bg-[rgb(var(--surface))] px-3.5 py-2 text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))] disabled:opacity-50"
             >
-              {cancelLabel}
+              {cancelText}
             </button>
           )}
           <button
