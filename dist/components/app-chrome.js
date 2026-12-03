@@ -3,6 +3,7 @@ import { jsx } from "react/jsx-runtime";
 import { createContext, useContext, useState } from "react";
 const HELP_DRAWER_ID = "smologi-help-drawer";
 const DEFAULT_TOP_BAR_FIT = { pillWidthPx: null, processInRow2: false };
+const STAGES_BELOW_TOP_BAR_FIT = { pillWidthPx: null, processInRow2: true };
 const ChromeCtx = createContext(null);
 function ChromeProvider({ children }) {
   const [panel, setPanel] = useState(null);
@@ -42,6 +43,7 @@ export {
   ChromeProvider,
   DEFAULT_TOP_BAR_FIT,
   HELP_DRAWER_ID,
+  STAGES_BELOW_TOP_BAR_FIT,
   useChrome,
   useChromeOptional
 };

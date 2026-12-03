@@ -26,25 +26,7 @@ export interface ProcessStage {
      */
     disabled?: boolean;
 }
-export interface FilterChipItem {
-    id: string;
-    /** 項目名（「入荷予定日」「検索語」など）。値だけでは何の条件か分からないので前に出す。 */
-    field?: string;
-    label: string;
-    onRemove?: () => void;
-}
-/**
- * 第2行の絞り込みチップ列。入り切る分だけ表示し、あふれたら「＋n」に畳む（折り返さない）。
- *
- * Opus レビュー指摘: 折り返し（flex-wrap）のままだと、親（ProcessSegment の normal 行）が
- * overflow-hidden・固定高さ（h-8/h-11）なので、2行目にあふれたチップが見切れて消えてしまう。
- * nowrap にして、入り切らない分は「計測専用の非表示コンテナで実寸を測り、
- * 表示側は配列を絞り込む」方式（hidden 属性は使わない＝一度隠れても幅を見失わない）で
- * 「＋n」に畳む。
- */
-export declare function FilterChipRow({ chips }: {
-    chips: FilterChipItem[];
-}): import("react").JSX.Element | null;
+export { FilterChipRow, type FilterChipItem } from './FilterChipRow';
 export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentStage, onSelectStage, historyHref, historyLabel, onHistoryClick, historyActive, variant, dataTour, trailing, segmentTrailing, dense, separators, showCounts, }: {
     ariaLabel: string;
     /** 畳み時（compact）だけ左に出す接頭ラベル（「入荷」「出荷」）。通常時はタブ自体が語るので出さない（旧 AdminTopBarFlow は撤去済み）。 */
@@ -57,6 +39,10 @@ export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentSt
     onHistoryClick?: () => void;
     /** 履歴（タブ）を表示中か。true のとき履歴リンクに aria-current と選択トーンを付ける。 */
     historyActive?: boolean;
+    /**
+     * normal（既定）= バーの下のタブの行。center / compact = バーの中の丸いピル（v0.30.0 から新しく使わない。
+     * 置き場所を移していない画面のために見た目はそのまま残す）。
+     */
     variant?: 'normal' | 'compact' | 'center';
     dataTour?: string;
     /** 絞り込みチップなど、工程の後ろ・履歴リンクの前に置く追加要素（通常時のみ想定）。 */
@@ -82,4 +68,11 @@ export declare function ProcessSegment({ ariaLabel, leadLabel, stages, currentSt
      */
     showCounts?: boolean;
 }): import("react").JSX.Element | null;
+/** 選んだタブが見えるようにする横の送り量。見えていれば今のまま。端に 12px の余白を残す。 */
+export declare function stageTabScrollLeft(m: {
+    scrollLeft: number;
+    viewWidth: number;
+    tabLeft: number;
+    tabWidth: number;
+}): number;
 //# sourceMappingURL=ProcessSegment.d.ts.map

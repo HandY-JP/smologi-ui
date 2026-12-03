@@ -166,6 +166,40 @@
 .sm-subtabs-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; background: var(--smt-danger); }
 .sm-subtabs-trailing { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
 
+/* ===== バーの下のタブの行（ProcessSegment の normal・v0.30.0） =====
+   状態・区分の切替の標準の置き場所。タブの土台（.sb-stage-tab・15px・選んだものは薄いアプリ色）は
+   components.css（スモロジは globals.css）。ここは「並び」と v0.30.0 で足した分だけ（全アプリが読む tabs.css に置く）。
+   - 入りきらない幅は横に送れる（折り返さない・切らない・スクロールバーは出さない）。
+   - 押せないタブ（disabled）は薄く。履歴は区切り線のあとの薄い文字のタブ。 */
+.sb-stage-tabs {
+  position: relative; display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 4px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.sb-stage-tabs::-webkit-scrollbar { display: none; }
+.sb-stage-tabs > * { flex-shrink: 0; }
+.sb-stage-tab:disabled, .sb-stage-tab.is-disabled { cursor: not-allowed; opacity: 0.45; }
+.sb-stage-tab:disabled:hover { background: transparent; }
+.sb-stage-tab:focus-visible { outline: 2px solid var(--sb-accent-bg, #2563eb); outline-offset: -2px; }
+.sb-stage-history { text-decoration: none; }
+.sb-stage-history:not(.current) { color: rgb(var(--ink-muted, 107 114 128)); }
+:is(html.theme-dark, html.dark) .sb-stage-history:not(.current) { color: rgb(var(--ink-muted, 148 163 184)); }
+.sb-stage-div { width: 1px; height: 18px; flex-shrink: 0; margin: 0 6px; background: rgb(var(--line-strong, 209 213 219)); }
+:is(html.theme-dark, html.dark) .sb-stage-div { background: rgb(var(--line-strong, 71 85 105)); }
+/* タッチ端末（スマホの標準の置き場所）では、タブを指で押せる 40px に（PC は 30px のまま）。 */
+@media (pointer: coarse) {
+  .sb-stage-tabs .sb-stage-tab { height: 40px; }
+}
+/* 畳んだ浮いたバー（FloatingGlassDock の stagesPlacement="below"）では、タブの行はバーの下に追従する（ガラスの帯）。
+   外枠（.gf-tabs）は横幅いっぱいなので、押下は帯の中身（.sm-stage-strip）だけが受ける（右の空いた所の下を押せるように）。 */
+.sb-glass-float.gf-tabs { top: 52px; left: 24px; right: 24px; min-height: 0; }
+.sb-glass-float.gf-tabs.is-visible { pointer-events: none; }
+.sb-glass-float.gf-tabs.is-visible .sm-stage-strip { pointer-events: auto; }
+.sb-glass.sm-stage-strip { display: flex; height: auto; max-width: 100%; min-width: 0; padding: 4px 6px; border-radius: 12px; }
+/* 帯の下端（FloatingGlassDock が帯を出している間だけ html に書く）。帯が無い時は検索ピルの下端（層の上 12px + 44px）。
+   アプリは畳んだ時の列見出しの貼り付き位置を calc(var(--sb-dock-bottom) + 8px) にする（今までの 64px と同じ値になる）。 */
+:root { --sb-dock-bottom: 56px; }
+.sb-glass.sm-stage-strip > * { flex: 0 1 auto; }
+
 /* ===== ViewTabs（ビュー段） =====
    タブの土台は工程タブ（.sb-stage-tab・components.css / スモロジは globals.css）。row は小さめ（28px・13px）。 */
 .sm-viewtabs-row { display: flex; min-width: 0; min-height: 38px; align-items: center; gap: 12px; margin-top: -8px; padding-bottom: 18px; }

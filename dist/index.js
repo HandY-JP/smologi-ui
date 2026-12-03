@@ -41,6 +41,7 @@ export * from "./lib/settings-search-store.js";
 export * from "./components/SettingsSection.js";
 export * from "./components/SettingsRow.js";
 export * from "./components/FilterPopover.js";
+export * from "./components/CloseMark.js";
 export * from "./components/SearchFilterBar.js";
 export * from "./components/SearchableSelect.js";
 export * from "./lib/csv-import/header-match.js";

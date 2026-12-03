@@ -64,6 +64,7 @@ export * from './components/SettingsRow';
 
 // ---- 絞り込み ----
 export * from './components/FilterPopover';
+export * from './components/CloseMark';
 export * from './components/SearchFilterBar';
 export * from './components/SearchableSelect';
 // ---- CSV 取込（v0.25.0。見出しの自動対応・列の対応の表・パーサ） ----

@@ -63,7 +63,7 @@ function Segment({
       role: asGroup ? "group" : "tablist",
       "aria-label": ariaLabel,
       className: segmentClass({ size, tone, fullWidth, dense, selectedTone, className }),
-      style: fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` } : void 0,
+      style: fullWidth ? { gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(max-content, 1fr))` } : void 0,
       children: options.map((option, index) => {
         const on = option.value === value;
         return /* @__PURE__ */ createElement(

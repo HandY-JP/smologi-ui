@@ -16,6 +16,9 @@ import { useChromeOptional, DEFAULT_TOP_BAR_FIT } from './app-chrome';
 import { CollapsedFilterTriggerProvider, FilterChipsHostProvider } from './FilterPopover';
 import { TopToolCapsule, type TopToolItem, type TopToolSettingsLink } from './TopToolCapsule';
 import { ProcessSegment, type ProcessStage } from './ProcessSegment';
+import { useDockBottomVar } from './dock-bottom';
+
+export { DOCK_BOTTOM_VAR, DOCK_BOTTOM_DEFAULT_PX, stickyTopBelowDock } from './dock-bottom';
 
 /** 検索カプセル幅の下限（px）。通常時の実測（topBarFit.pillWidthPx）が使えないときの
  *  フォールバック兼・下限として使う。2026-09-22 以降、畳んだからといってここまで縮めることはない。 */
@@ -135,6 +138,7 @@ export function FloatingGlassDock({
   processTrailing,
   showProcess = true,
   showSearch = true,
+  stagesPlacement,
 }: {
   visible: boolean;
   tools: TopToolItem[];
@@ -178,6 +182,14 @@ export function FloatingGlassDock({
    * ＝畳み時の右側は工程セグメントだけになる（仕様書の「右＝空 or 検索」）。
    */
   showSearch?: boolean;
+  /**
+   * 畳んだときの工程タブの置き場所（v0.30.0）。below＝浮いたバーの下にタブの行を追従させる
+   * （.sb-stage-tab の行をガラスの帯に入れる）/ bar＝今までどおり右カプセルの中の丸いピル。
+   * 省略すると bar（今までの見え方）。帯は列見出しの貼り付き位置（画面の上から 64px）と重なるので、
+   * アプリが貼り付き位置を「帯の下端（CSS 変数 --sb-dock-bottom）+ 8px」に替えてから below を渡す
+   * （stickyTopBelowDock()。README「アプリ側で要る書きかえ」）。
+   */
+  stagesPlacement?: 'below' | 'bar';
 }): ReactNode {
   // 一度も畳んだことが無いページ（最上部を出たり入ったりしていない）では DOM 自体を作らない
   // （Opus レビュー指摘: 常時 portal しているとタブ順・アクセシビリティツリーが二重になる）。
@@ -195,9 +207,17 @@ export function FloatingGlassDock({
   // 2026-09-22 ユーザー決定: 狭いときでもピルは縮めない（tier で幅を変えない）。
   const chrome = useChromeOptional();
   const topBarFit = chrome?.topBarFit ?? DEFAULT_TOP_BAR_FIT;
-  const desiredPillPx = (!topBarFit.processInRow2 && topBarFit.pillWidthPx != null)
-    ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx)
-    : GLASS_PILL_MIN_PX;
+  // v0.30.0: 工程がバーの下（below）なら、右カプセルは通常時の第1行と同じ「チップ＋検索」だけになるので、
+  // 通常時の実測（スマホ幅では 360px 未満もありうる）をそのまま使う。
+  // 監査（12/2）: 省略時に processInRow2 から below を選ぶと、版を上げただけで帯が列見出しに重なるので、既定は bar。
+  const placement = stagesPlacement ?? 'bar';
+  // 工程（stages）が無く processTrailing（期間の選択など）だけの画面は、タブではないので今までどおり右カプセルに置く。
+  const stagesBelow = showProcess && placement === 'below' && stages.length > 0;
+  const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null
+    ? topBarFit.pillWidthPx
+    : (!topBarFit.processInRow2 && topBarFit.pillWidthPx != null)
+      ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx)
+      : GLASS_PILL_MIN_PX;
 
   // 本番崩れ修正（2026-09-14・Opus 実物レビュー仕様）: gf-left（道具バー）／gf-right（工程＋検索）は
   // どちらも position:fixed の独立カプセルなので、狭い幅では左右の間隔が詰まって重なりうる。
@@ -256,6 +276,10 @@ export function FloatingGlassDock({
     // collapsedTier 自体を依存に含め、tier 変化で gf-right の幅が変わった後にもう一度判定する。
   }, [visible, collapsedTier, stages, filterChips, leadLabel, desiredPillPx, historyLabel, historyActive]);
 
+  // 帯の下端を CSS 変数 --sb-dock-bottom で配る（帯が出ている間だけ。無い時は tabs.css の既定 56px＝検索ピルの下端）。
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useDockBottomVar(tabsRef, hasBeenVisible && visible && stagesBelow);
+
   if (typeof document === 'undefined' || !hasBeenVisible) return null;
 
   const dock = (
@@ -281,7 +305,7 @@ export function FloatingGlassDock({
           狭い幅（collapsedTier）: 1=工程を件数無し・詰め表示、2=さらに絞り込みチップを隠す。
           検索ピルは畳んでも縮めない・工程カプセルは畳み時も必ず出す（2026-09-22 ユーザー決定）。 */}
       <div ref={glassRightRef} className={`sb-glass-float gf-right${visible ? ' is-visible' : ''}`}>
-        {showProcess && (
+        {showProcess && !stagesBelow && (
         <ProcessSegment
           ariaLabel={processAriaLabel}
           leadLabel={collapsedTier >= 1 ? undefined : leadLabel}
@@ -336,6 +360,24 @@ export function FloatingGlassDock({
         </div>
         )}
       </div>
+
+      {/* v0.30.0: 工程はバーの下のタブの行。畳んでも浮いたバーの下に同じ形で追従する（件数は赤いエラーだけ）。 */}
+      {stagesBelow && (
+        <div ref={tabsRef} className={`sb-glass-float gf-tabs${visible ? ' is-visible' : ''}`}>
+          <div className="sb-glass sm-stage-strip">
+            <ProcessSegment
+              ariaLabel={processAriaLabel}
+              stages={stages}
+              currentStage={currentStage}
+              onSelectStage={onSelectStage}
+              historyLabel={historyLabel}
+              onHistoryClick={onHistoryClick}
+              historyActive={historyActive}
+              segmentTrailing={processTrailing}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 

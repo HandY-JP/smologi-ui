@@ -23,6 +23,7 @@ import {
 import { createPortal } from 'react-dom';
 import { filterDateRangeError } from '../lib/filter-controls';
 import { useDismiss } from './Modal';
+import { CloseMark } from './CloseMark';
 
 // ------------------------------------------------------------
 // 適用中チップ
@@ -64,9 +65,7 @@ export function ActiveFilterChips({
             className="ml-0.5 rounded-full p-0.5 hover:bg-[var(--sb-accent-bg)]/10"
             aria-label={`${chip.label}の絞り込みを解除`}
           >
-            <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <CloseMark />
           </button>
         </span>
       ))}

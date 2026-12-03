@@ -69,7 +69,7 @@ function SearchFilterBar({
       {
         ref: searchBoxRef,
         role: "search",
-        className: `relative flex h-11 items-center transition-colors ${collapsed ? "shrink-0 gap-0.5" : `themed-search-pill min-w-0 md:min-w-[20rem] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${dirty ? "border-[rgb(var(--warning-ink)/0.4)] focus-within:border-[rgb(var(--warning-solid))] focus-within:ring-[rgb(var(--warning-solid)/0.15)]" : "themed-search-box border-[rgb(var(--line-strong))] focus-within:border-[var(--search-accent)] focus-within:ring-[var(--accent-ring)]"}`}`,
+        className: `relative flex h-11 items-center transition-colors ${collapsed ? "shrink-0 gap-0.5" : `themed-search-pill min-w-0 md:min-w-[min(20rem,100%)] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${dirty ? "border-[rgb(var(--warning-ink)/0.4)] focus-within:border-[rgb(var(--warning-solid))] focus-within:ring-[rgb(var(--warning-solid)/0.15)]" : "themed-search-box border-[rgb(var(--line-strong))] focus-within:border-[var(--search-accent)] focus-within:ring-[var(--accent-ring)]"}`}`,
         children: [
           /* @__PURE__ */ jsx(
             "button",

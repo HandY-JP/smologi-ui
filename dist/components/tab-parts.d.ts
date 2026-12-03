@@ -13,9 +13,15 @@ export type TabLabelFields = {
     ariaLabel: string;
     shortLabel?: ReactNode;
 };
-/** 件数（数）、または文字の札（「…」「新」など。tone='danger' で赤）。null / undefined で出さない。 */
+/**
+ * 件数（数）、または文字の札（「…」「新」など。tone='danger' で赤）。null / undefined で出さない。
+ * 赤い件数は { count, tone: 'danger' }（v0.30.0。数と同じく上限で「999+」、0 なら出さない）。
+ */
 export type TabBadge = number | null | {
     text: ReactNode;
+    tone?: 'default' | 'danger';
+} | {
+    count: number;
     tone?: 'default' | 'danger';
 };
 /** 1 つごとに DOM へ付ける属性（id・aria-controls・data-*）。 */

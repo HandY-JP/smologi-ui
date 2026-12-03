@@ -7,6 +7,8 @@ import { useChromeOptional, DEFAULT_TOP_BAR_FIT } from "./app-chrome.js";
 import { CollapsedFilterTriggerProvider, FilterChipsHostProvider } from "./FilterPopover.js";
 import { TopToolCapsule } from "./TopToolCapsule.js";
 import { ProcessSegment } from "./ProcessSegment.js";
+import { useDockBottomVar } from "./dock-bottom.js";
+import { DOCK_BOTTOM_VAR, DOCK_BOTTOM_DEFAULT_PX, stickyTopBelowDock } from "./dock-bottom.js";
 const GLASS_PILL_MIN_PX = 320;
 function FilterChipPill({ c, chipRef }) {
   const full = c.field ? `${c.field}: ${c.label}` : c.label;
@@ -89,7 +91,8 @@ function FloatingGlassDock({
   filterChips = [],
   processTrailing,
   showProcess = true,
-  showSearch = true
+  showSearch = true,
+  stagesPlacement
 }) {
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
   useEffect(() => {
@@ -97,7 +100,9 @@ function FloatingGlassDock({
   }, [visible]);
   const chrome = useChromeOptional();
   const topBarFit = chrome?.topBarFit ?? DEFAULT_TOP_BAR_FIT;
-  const desiredPillPx = !topBarFit.processInRow2 && topBarFit.pillWidthPx != null ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx) : GLASS_PILL_MIN_PX;
+  const placement = stagesPlacement ?? "bar";
+  const stagesBelow = showProcess && placement === "below" && stages.length > 0;
+  const desiredPillPx = stagesBelow && topBarFit.pillWidthPx != null ? topBarFit.pillWidthPx : !topBarFit.processInRow2 && topBarFit.pillWidthPx != null ? Math.max(GLASS_PILL_MIN_PX, topBarFit.pillWidthPx) : GLASS_PILL_MIN_PX;
   const glassLeftRef = useRef(null);
   const glassRightRef = useRef(null);
   const [collapsedTier, setCollapsedTier] = useState(0);
@@ -135,6 +140,8 @@ function FloatingGlassDock({
       window.removeEventListener("resize", measure);
     };
   }, [visible, collapsedTier, stages, filterChips, leadLabel, desiredPillPx, historyLabel, historyActive]);
+  const tabsRef = useRef(null);
+  useDockBottomVar(tabsRef, hasBeenVisible && visible && stagesBelow);
   if (typeof document === "undefined" || !hasBeenVisible) return null;
   const dock = /* @__PURE__ */ jsxs("div", { className: "sb-glass-layer", "aria-hidden": !visible, children: [
     (tools.length > 0 || (toolsSettingsLinks?.length ?? 0) > 0) && /* @__PURE__ */ jsx("div", { ref: glassLeftRef, className: `sb-glass-float gf-left${visible ? " is-visible" : ""}`, children: /* @__PURE__ */ jsx(
@@ -148,7 +155,7 @@ function FloatingGlassDock({
       }
     ) }),
     /* @__PURE__ */ jsxs("div", { ref: glassRightRef, className: `sb-glass-float gf-right${visible ? " is-visible" : ""}`, children: [
-      showProcess && /* @__PURE__ */ jsx(
+      showProcess && !stagesBelow && /* @__PURE__ */ jsx(
         ProcessSegment,
         {
           ariaLabel: processAriaLabel,
@@ -188,11 +195,27 @@ function FloatingGlassDock({
         viewControl,
         filterControl && /* @__PURE__ */ jsx(FilterChipsHostProvider, { host: null, children: /* @__PURE__ */ jsx(CollapsedFilterTriggerProvider, { collapsed: true, children: filterControl }) })
       ] })
-    ] })
+    ] }),
+    stagesBelow && /* @__PURE__ */ jsx("div", { ref: tabsRef, className: `sb-glass-float gf-tabs${visible ? " is-visible" : ""}`, children: /* @__PURE__ */ jsx("div", { className: "sb-glass sm-stage-strip", children: /* @__PURE__ */ jsx(
+      ProcessSegment,
+      {
+        ariaLabel: processAriaLabel,
+        stages,
+        currentStage,
+        onSelectStage,
+        historyLabel,
+        onHistoryClick,
+        historyActive,
+        segmentTrailing: processTrailing
+      }
+    ) }) })
   ] });
   return createPortal(dock, document.body);
 }
 export {
-  FloatingGlassDock
+  DOCK_BOTTOM_DEFAULT_PX,
+  DOCK_BOTTOM_VAR,
+  FloatingGlassDock,
+  stickyTopBelowDock
 };
 //# sourceMappingURL=FloatingGlassDock.js.map

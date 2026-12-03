@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject } from 'react';
 import { type TopToolItem, type TopToolSettingsLink } from './TopToolCapsule';
 import { type ProcessStage } from './ProcessSegment';
+export { DOCK_BOTTOM_VAR, DOCK_BOTTOM_DEFAULT_PX, stickyTopBelowDock } from './dock-bottom';
 export interface FloatingFilterChip {
     id: string;
     /** 項目名（「入荷予定日」「検索語」など）。値だけでは何の条件か分からないので前に出す。 */
@@ -15,7 +16,7 @@ toolsListPanel,
 toolsSettingsLinks, toolsAriaLabel, processAriaLabel, leadLabel, stages, currentStage, onSelectStage, historyLabel, onHistoryClick, historyActive, leading, searchValue, onSearchChange, onSearchSubmit, searchPlaceholder, searchAriaLabel, searchInputRef, 
 /** 実際の FilterPopover/ShipmentFilterMenu を渡す（collapsed 表示で件数バッジ付きの
  *  じょうごトリガーになる）。呼び出し側の renderXxxFilter(true) をそのまま渡せばよい。 */
-filterControl, viewControl, filterChips, processTrailing, showProcess, showSearch, }: {
+filterControl, viewControl, filterChips, processTrailing, showProcess, showSearch, stagesPlacement, }: {
     visible: boolean;
     tools: TopToolItem[];
     toolsListPanel?: boolean;
@@ -58,5 +59,13 @@ filterControl, viewControl, filterChips, processTrailing, showProcess, showSearc
      * ＝畳み時の右側は工程セグメントだけになる（仕様書の「右＝空 or 検索」）。
      */
     showSearch?: boolean;
+    /**
+     * 畳んだときの工程タブの置き場所（v0.30.0）。below＝浮いたバーの下にタブの行を追従させる
+     * （.sb-stage-tab の行をガラスの帯に入れる）/ bar＝今までどおり右カプセルの中の丸いピル。
+     * 省略すると bar（今までの見え方）。帯は列見出しの貼り付き位置（画面の上から 64px）と重なるので、
+     * アプリが貼り付き位置を「帯の下端（CSS 変数 --sb-dock-bottom）+ 8px」に替えてから below を渡す
+     * （stickyTopBelowDock()。README「アプリ側で要る書きかえ」）。
+     */
+    stagesPlacement?: 'below' | 'bar';
 }): ReactNode;
 //# sourceMappingURL=FloatingGlassDock.d.ts.map

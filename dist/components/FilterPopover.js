@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { filterDateRangeError } from "../lib/filter-controls.js";
 import { useDismiss } from "./Modal.js";
+import { CloseMark } from "./CloseMark.js";
 function ActiveFilterChips({
   chips,
   onClearAll
@@ -33,7 +34,7 @@ function ActiveFilterChips({
               onClick: chip.onClear,
               className: "ml-0.5 rounded-full p-0.5 hover:bg-[var(--sb-accent-bg)]/10",
               "aria-label": `${chip.label}\u306E\u7D5E\u308A\u8FBC\u307F\u3092\u89E3\u9664`,
-              children: /* @__PURE__ */ jsx("svg", { className: "h-3 w-3", fill: "none", stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M6 18L18 6M6 6l12 12" }) })
+              children: /* @__PURE__ */ jsx(CloseMark, {})
             }
           )
         ]

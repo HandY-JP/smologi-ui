@@ -12,8 +12,15 @@ export type TabLabelFields =
   | { label: string; ariaLabel?: string; shortLabel?: ReactNode }
   | { label: Exclude<ReactNode, string>; ariaLabel: string; shortLabel?: ReactNode };
 
-/** 件数（数）、または文字の札（「…」「新」など。tone='danger' で赤）。null / undefined で出さない。 */
-export type TabBadge = number | null | { text: ReactNode; tone?: 'default' | 'danger' };
+/**
+ * 件数（数）、または文字の札（「…」「新」など。tone='danger' で赤）。null / undefined で出さない。
+ * 赤い件数は { count, tone: 'danger' }（v0.30.0。数と同じく上限で「999+」、0 なら出さない）。
+ */
+export type TabBadge =
+  | number
+  | null
+  | { text: ReactNode; tone?: 'default' | 'danger' }
+  | { count: number; tone?: 'default' | 'danger' };
 
 /** 1 つごとに DOM へ付ける属性（id・aria-controls・data-*）。 */
 export interface TabPassthrough {
@@ -41,7 +48,12 @@ export function TabBadgeView({ badge, max, className }: { badge: TabBadge | unde
     const text = tabBadgeText(badge, max);
     return text ? <span className={className}>{text}</span> : null;
   }
-  return <span className={`${className}${badge.tone === 'danger' ? ' is-danger' : ''}`}>{badge.text}</span>;
+  const tone = badge.tone === 'danger' ? ' is-danger' : '';
+  if ('count' in badge) {
+    const text = badge.count > 0 ? tabBadgeText(badge.count, max) : null;
+    return text ? <span className={`${className}${tone}`}>{text}</span> : null;
+  }
+  return <span className={`${className}${tone}`}>{badge.text}</span>;
 }
 
 /** 読み上げの名前（ariaLabel を渡したときだけ）。件数があれば後ろに足す（aria-label はボタンの中身を読まなくなるため）。 */
@@ -49,6 +61,7 @@ export function tabAriaLabel(ariaLabel: string | undefined, badge: TabBadge | un
   if (!ariaLabel) return undefined;
   const extra = typeof badge === 'number'
     ? tabBadgeText(badge, max)
-    : badge && typeof badge.text === 'string' ? badge.text : null;
+    : badge && 'count' in badge ? (badge.count > 0 ? tabBadgeText(badge.count, max) : null)
+      : badge && typeof badge.text === 'string' ? badge.text : null;
   return extra ? `${ariaLabel} ${extra}` : ariaLabel;
 }

@@ -503,6 +503,68 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.30.0 の変更点（状態の切替を「バーの下のタブの行」に揃える）
+
+2026-12-02 ユーザー決定。ページ全体の状態・区分の切替は、上のガラスのバーの中の丸いピル（`ProcessSegment` の
+`center` / `compact`）をやめ、**バーの下のタブの行**（`variant="normal"`。11 月下旬の注文・出荷一覧と同じ `.sb-stage-tab`）に揃える。
+上のバーは「道具」と「検索」だけになり、スマホでもバーが切れない。
+
+**既定が変わるもの（版を上げるだけで変わる）**
+
+- `useTopBarFit`: 既定で `processInRow2` を**いつも true** にする（工程は第1行に置かない）。検索ピルは道具バーの残り幅いっぱい
+  （上限 520px。まだ中央スロットへ工程を流し込んでいる画面ではその実測幅を差し引くので重ならない）。
+  古い形に戻すのは `useTopBarFit(set, { stagesInBar: true })`。第 2 引数に真偽値を渡すとスモロジ本体の局所版と同じ `noProcess`。
+  書き込みは画面を描く前（layout effect）なので、一瞬バーの中に出ることもない。
+- `DEFAULT_TOP_BAR_FIT`（`ChromeProvider` の初期値）は `processInRow2: false` のまま。自前の判定フックを持つアプリ
+  （スモロジ本体）は、パッケージのフックへ移すまで今までどおり。バーの下の計測前の値は `STAGES_BELOW_TOP_BAR_FIT`。
+- `FloatingGlassDock`（スクロールで畳んだ浮いたバー）: `stagesPlacement="below"` を渡した時だけ、工程を右カプセルのピルではなく
+  **浮いたバーの下にガラスの帯のタブの行で追従**させる（`.gf-tabs` / `.sm-stage-strip`）。右カプセルはチップと検索だけになり、
+  検索ピルは通常時の実測幅をそのまま使う。**省略時は `bar`（今までどおり右カプセルのピル）**。
+  帯は画面の上から 64〜104px に出て、各アプリが畳んだ時の列見出しを貼り付けている 64px と重なるため、アプリが貼り付き位置を
+  直してから `below` を選ぶ（下の「アプリ側で要る書きかえ」）。帯が出ている間は、帯の下端を CSS 変数 `--sb-dock-bottom`
+  （`html` の style。帯が無い時は `tabs.css` の既定 `56px`＝検索ピルの下端）で配る。`stickyTopBelowDock(gap = 8)` は
+  `calc(var(--sb-dock-bottom, 56px) + 8px)` を返す（帯が無ければ今までと同じ 64px）。
+  帯の外枠（横幅いっぱい）は押下を受けず、帯の中身だけが受ける（帯の右の空いた所の下にあるボタンを押せる）。
+  工程が無く `processTrailing`（期間の選択など）だけの画面は、タブではないので右カプセルに残す。
+- `ProcessSegment` の `normal`:
+  - タブの並び（`nav.sb-stage-tabs`）が入りきらない幅では**横に送れる**（折り返さない・切らない・スクロールバーなし）。
+    選んだタブが隠れていれば見える所まで寄せる（`stageTabScrollLeft`）。
+  - `disabled` の工程を押せなくする（今までは normal だけ無視していた）。
+  - 履歴（`historyHref` / `onHistoryClick`）はタブと同じ土台（`.sb-stage-history`・区切り線 `.sb-stage-div`）。
+  - 件数は今までどおり赤（`tone: 'danger'`）だけ。`showCounts` を渡した時だけ全部（管理の出荷一覧・B2B の受注）。
+  - タッチ端末（`pointer: coarse`）ではタブの高さを 40px に（PC は 30px のまま）。
+- `Segment`: `fullWidth` の等幅でも**文字を切らない**（各列は中身の幅以上。入りきらない時はトラックごと横に送れる）。
+  今まで 375px で 5 択に件数が付くと「要…」のように切れていた。
+- `SearchFilterBar`: 検索ピルの最小幅 20rem（`md` 以上）を入れ物の幅までに（`md:min-w-[min(20rem,100%)]`）。PC 幅でも狭い
+  ポップアップの中ではみ出さない。
+- 絞り込みチップ（`FilterChipRow`）の解除を、文字の「×」から共通の閉じる印（`CloseMark`。`FilterPopover` のチップと同じ線の ×）に。
+- `center` / `compact` は見た目を変えずに残す（まだ置き場所を移していない画面のため）。新しく使わない。
+
+**追加**: `TopBarFitOptions`・`resolveTopBarFit`（純粋関数）・`STAGES_BELOW_TOP_BAR_FIT`・`stageTabScrollLeft`・
+`FloatingGlassDock` の `stagesPlacement`・`DOCK_BOTTOM_VAR`（`'--sb-dock-bottom'`）・`DOCK_BOTTOM_DEFAULT_PX`（56）・
+`stickyTopBelowDock()`・`CloseMark`・タブの件数 `badge: { count, tone: 'danger' }`（`Segment` / `SubTabs`。渡した時だけ赤。
+数だけなら今までどおり灰色）・CSS（`tabs.css`）の `.sb-stage-tabs` / `.sb-stage-history` / `.sb-stage-div` /
+`.gf-tabs` / `.sm-stage-strip` / `:root { --sb-dock-bottom: 56px }`。`FilterChipRow` は `FilterChipRow.tsx` へ分けた（import 先は今までどおり）。
+
+**アプリ側で要る書きかえ**
+
+- `topBarFit.processInRow2` で center / normal を出し分けている画面: **何もしない**（版を上げるだけで normal に移る）。
+- `variant="center"` を中央スロットへ流し込むだけの画面: `variant` を外し、第2行（バーの下）の差し込み口へ流し込む（1 か所）。
+  流し込み先が無い画面は、タブの行を道具バーの下に直接置く。
+- 自前の `useTopBarFit` を持つアプリ（スモロジ本体）: パッケージの `useTopBarFit` に import を替える（引数はそのまま）。
+  そのとき、工程を持たず期間の選択だけを `center` の `segmentTrailing` に入れている画面は、`processInRow2` で出し分けずに
+  いつも `center` で描く（期間はタブではないのでバーに残す。normal へ回すと `stages=[]` で行ごと消える）。
+- `useTopBarFit` を使わないアプリ（B2B）: 通常時を揃えるため、器（`B2bAppChrome`）で 1 回
+  `setTopBarFit((f) => ({ ...f, processInRow2: true }))` する。
+- **畳んだ時の帯（`stagesPlacement="below"`）は、次の 2 つを済ませたアプリだけが渡す**（渡さなければ今までどおり右カプセルのピル）:
+  1. 畳んだ時の列見出し・日付の帯の貼り付き位置を「帯の下端 + 8px」に替える。CSS なら `top: calc(var(--sb-dock-bottom, 56px) + 8px)`
+     （`stickyTopBelowDock()` が同じ文字列を返す）。JS で測っているなら `.gf-tabs.is-visible .sm-stage-strip` があればその下端、
+     無ければ今までどおり `.sb-glass-search` の下端に + 8px（または `getComputedStyle(document.documentElement).getPropertyValue('--sb-dock-bottom')`）。
+     - Seller: `src/components/amazon/table/FlatTableShell.tsx` の定数 `FLOATING_DOCK_CLEARANCE_PX = 64`。
+     - スモロジ本体: `src/components/layout/useStickyHeaderTopPx.ts`（検索ピルの下端 + 8 を測っている）。
+  2. 畳んだ時にタブの行が二重に出ないか確かめる（通常時の第2行が sticky で残るページ＝Seller の注文・出品など）。
+     下まで送って畳み、画面にタブの行が 1 本だけ（帯だけ）で、帯の下に列見出しが 8px 空けて見えることを 1280px と 375px で見る。
+
 ### v0.29.0 の変更点（ポップアップの閉じ方・スマホの入力文字・スマホの検索ピル）
 
 **既定が変わるもの（アプリ側で見た目が変わる）**
@@ -551,7 +613,9 @@ import { FloatingGlassDock, TopToolCapsule, ProcessSegment } from '@handy-jp/smo
 />
 ```
 
-`FloatingGlassDock` は畳み時（スクロール後）の 3 カプセル（左=道具／中=工程／右=検索）。
+`FloatingGlassDock` は畳み時（スクロール後）の浮いたバー（左=道具／右=絞り込みチップ＋検索）。工程は v0.30.0 から
+浮いたバーの下のタブの行（ガラスの帯）で追従できる（`stagesPlacement="below"`。省略時は右カプセルの中の今までの形。
+帯を出すなら列見出しの貼り付き位置を `stickyTopBelowDock()` に替える）。
 通常時の道具バーだけが要るなら `TopToolCapsule`、工程タブだけなら `ProcessSegment` を直接使う。
 どちらに入るか（バー本体かオーバーフローメニューか）は `lib/top-tool-placement` が幅から決める。
 
@@ -574,6 +638,21 @@ configureTopbarDockSlots(['amazon-topbar-dock']);   // Seller の場合
 
 タブは 4 種類だけ。手書きせずに、次のどれかを使う。
 
+**どれを使うか（切替の形は 4 つだけ。v0.30.0）**: 迷ったら上から順に当てはめる。
+
+| どこの切替か | 形 | 部品 | 例 |
+|---|---|---|---|
+| ページ全体の状態・区分 | バーの下のタブの行 | `ProcessSegment`（`variant` を渡さない＝normal） | 要対応 3｜処理中｜完了、設定の 業者｜運賃表｜定価表 |
+| ページの中の区画・ポップアップの中 | 下線のタブ | `SubTabs` | 住所｜出荷｜請求コード、マイページの 会員情報｜お支払い |
+| 区画の中の 2〜4 択の見え方 | 丸い切替 | `Segment` | 商品別｜会社別、日｜週｜月、すべて｜未読 |
+| 保存したビュー（数が変わる・自分で足す） | 「＋」つきのビューのタブ | `ViewTabs` | おすすめ｜今週の出荷｜＋ |
+
+- 件数は出さない。赤いエラー件数だけ（`ProcessSegment` は `tone: 'danger'`、`SubTabs` / `Segment` は `badge: { text, tone: 'danger' }`）。
+  件数を見て仕事を拾う一覧（管理の出荷一覧・B2B 受注）だけ `showCounts` / 数の `badge`。
+- 2 段にするときは 1 段目＝タブの行、2 段目＝下線のタブ（同じ形を 2 段重ねない。管理の設定 › 請求の 共通｜会社別 → 請求パターン｜…）。
+- 「別の画面へ移る道案内」（Seller の 利益｜商品別利益｜在庫…）は状態のタブと見分けるため下線のタブ（`SubTabs` の `href`）のまま。
+- 手順（1 → 2 → 3）・期間・絞り込み（いくつも同時に効く）はタブにしない。
+
 **対象の線引き**: 丸いピルの切替（トラックの中のピル）とタブだけが対象。**四角い枠線つきの連結ボタン**
 （フォームの選択肢・改定のルール・期間のカード・Seller の dashboard-kit `PeriodSegment`・B2B の `B2bFilterSegment`・
 ポータルの区分ボタンの格子など）は Segment の対象外で、置き換えると丸くなる。手書きのまま残す。
@@ -581,7 +660,7 @@ configureTopbarDockSlots(['amazon-topbar-dock']);   // Seller の場合
 
 | 部品 | どこに使うか | 見た目 | 読む CSS |
 |---|---|---|---|
-| `ProcessSegment` | ページ上部の状態・区分タブ（出荷の依頼中／作業中、出品準備／出品中…） | 工程タブ（`.sb-stage-tab` / `.sb-glass-stage`） | `styles.css`（スモロジは globals.css が持つ） |
+| `ProcessSegment`（normal） | **バーの下のタブの行**＝ページ全体の状態・区分（出荷の依頼中／作業中、出品の要対応／処理中／出品中…） | 工程タブ（`.sb-stage-tab`・15px・選んだものは薄いアプリ色・件数は赤だけ）。入りきらなければ横に送れる | `styles.css`（スモロジは globals.css が持つ）＋ `tabs.css`（並び・v0.30.0） |
 | `ViewTabs` | ビュー＝絞り込みの組み合わせに名前を付けたタブ。右に「＋」、選んでいるタブに「⋯」 | row＝工程タブの下の小さめの行 / inline＝工程タブの右に同じ大きさで並ぶ | `styles.css`（タブの土台 `.sb-stage-tab`）＋ `tabs.css`（`styles.css`・`controls.css` に含む） |
 | `SubTabs` | ポップアップの中・ページの区画の中の下線タブ（設定の小分け、NE連携のタブ…） | 選んだタブ＝アクセントの文字＋2px の下線 | `tabs.css`（`styles.css`・`controls.css` に含む） |
 | `Segment` | 2〜5 択の丸い切替（期間 7日/30日/90日、商品別/会社別…） | 丸いピル。soft＝選んだものが白く浮く / solid＝アクセントで塗る | `tabs.css`（`styles.css`・`controls.css` に含む） |

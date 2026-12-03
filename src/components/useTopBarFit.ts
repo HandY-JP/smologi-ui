@@ -1,13 +1,17 @@
 'use client';
 // トップバー第1行の「入りきらない」を吸収する実測フック（AdminTopBar / CustomerTopBar 共用）。
 //
+// v0.30.0（2026-12-02）: 状態・区分の切替は「バーの下のタブの行」に揃えた。既定では工程を第1行に置かず
+// （processInRow2 は常に true）、検索ピルは道具バーの残り幅いっぱいになる。以下の「工程を第2行へ回す」判定は
+// stagesInBar: true を渡したときだけ動く（古い形のまま残したい画面のため）。
+//
 // 2026-09-22 のお客様画面載せ替えで、管理画面（AdminTopBar）に閉じていた内部フックを
 // そのままここへ移した（**ロジックは 1 行も変えていない**。import 元が変わっただけ）。
 // お客様画面のトップバーも「道具バー（左）／工程セグメント＋検索ピル（右）」という
 // 同じ第1行の構造になったため、同じ吸収規則（検索ピルを 520→360px／それでも入らなければ
 // 工程を第2行へ）を 2 つのバーで共有する。
-import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_TOP_BAR_FIT, type TopBarFit } from './app-chrome';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DEFAULT_TOP_BAR_FIT, STAGES_BELOW_TOP_BAR_FIT, type TopBarFit } from './app-chrome';
 
 // 本番崩れ修正（2026-09-14・Opus 実物レビュー）: 第1行の「道具バー＋工程セグメント＋検索ピル」の
 // 必要幅が実際の描画幅を超えると、flex-shrink-0 同士（右側グループ・左側の道具バー）は縮まず
@@ -32,7 +36,27 @@ const TOOLS_TO_RIGHT_GAP_PX = 24;
 // 往復（ジッタ）を防ぐ（src/lib/topbar-compaction.ts の畳み判定と同じ考え方）。
 const ROW1_HYSTERESIS_PX = 40;
 
-export function useTopBarFit(setTopBarFit: React.Dispatch<React.SetStateAction<TopBarFit>>) {
+export interface TopBarFitOptions {
+  /**
+   * 工程をバーの中（第1行の中央スロット・丸いピル）に置く古い形に戻す（v0.30.0）。既定 false＝工程は
+   * いつも第2行（バーの下のタブの行）で、processInRow2 は常に true。
+   */
+  stagesInBar?: boolean;
+  /** 表示中のページが工程を持たない（スモロジ本体の useTopBarFit の第 2 引数と同じ）。工程の幅を 0 とみなす。 */
+  noProcess?: boolean;
+}
+
+/**
+ * 第1行の検索ピルの幅と、工程の置き場所（processInRow2）を決める。
+ * 第 2 引数は options か、スモロジ本体の局所版と同じ noProcess の真偽値（import を差し替えるだけで移れるように）。
+ */
+export function useTopBarFit(
+  setTopBarFit: React.Dispatch<React.SetStateAction<TopBarFit>>,
+  options: TopBarFitOptions | boolean = {},
+) {
+  const opts: TopBarFitOptions = typeof options === 'boolean' ? { noProcess: options } : options;
+  const stagesInBar = opts.stagesInBar === true;
+  const noProcess = opts.noProcess === true;
   const rowRef = useRef<HTMLDivElement>(null);
   // 本番崩れ修正: 当初は左側グループ（flex-1 のラッパー）を測っていたが、flex-1 は
   // 「中身の実サイズ」ではなく「割り当てられた残り幅」を返す（＝右側グループの幅を逆算した
@@ -130,11 +154,13 @@ export function useTopBarFit(setTopBarFit: React.Dispatch<React.SetStateAction<T
     }
   }, [centerWidth]);
 
-  const canDecide = rowContentWidth > 0 && toolsWidth > 0 && (hasMeasuredCenter || processInRow2);
+  // v0.30.0: 工程がバーの下（既定）なら中央スロットは空のはずなので、工程の実測を待たない。
+  // （まだ中央スロットへ流し込んでいる画面のためにその実測は引き続き差し引く: resolveTopBarFit）
+  const canDecide = rowContentWidth > 0 && toolsWidth > 0 && (!stagesInBar || noProcess || hasMeasuredCenter || processInRow2);
 
   useEffect(() => {
-    if (!canDecide) return; // 計測前は判定しない（既定どおり第1行のまま）。
-    const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
+    if (!canDecide || !stagesInBar) return; // 計測前は判定しない。工程がバーの下（既定）なら出し入れしない。
+    const processWidth = noProcess ? 0 : centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
     const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
     const fitsWithMinPill = availableForRight >= processWidth + ROW_GAP_PX + PILL_MIN_PX;
     const fitsWithMaxPillPlusMargin = availableForRight >= processWidth + ROW_GAP_PX + PILL_MAX_PX + ROW1_HYSTERESIS_PX;
@@ -153,20 +179,49 @@ export function useTopBarFit(setTopBarFit: React.Dispatch<React.SetStateAction<T
   // ResizeObserver がまた測り直すので、古い値のまま固まることはない）。
   const hasDecidedOnceRef = useRef(false);
 
-  useEffect(() => {
+  // v0.30.0: 画面を描く前に書く（既定の「バーの下」へ切り替わる前に、Provider の初期値＝バーの中で一瞬描かれないように）。
+  useLayoutEffect(() => {
     if (!canDecide) {
-      if (!hasDecidedOnceRef.current) setTopBarFit(DEFAULT_TOP_BAR_FIT);
+      if (!hasDecidedOnceRef.current) setTopBarFit(stagesInBar ? DEFAULT_TOP_BAR_FIT : STAGES_BELOW_TOP_BAR_FIT);
       return;
     }
     hasDecidedOnceRef.current = true;
-    const availableForRight = rowContentWidth - toolsLeftExtraOffset - toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
-    const processWidth = centerWidth > 0 ? centerWidth : lastKnownCenterWidthRef.current;
-    const pillBudget = processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
-    const pillMinPx = isPhoneWidth() ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
-    const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
-    setTopBarFit({ pillWidthPx, processInRow2 });
-  }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, setTopBarFit]);
+    setTopBarFit(resolveTopBarFit({
+      rowContentWidth, toolsLeftExtraOffset, toolsWidth, centerWidth: noProcess ? 0 : centerWidth,
+      lastKnownCenterWidth: noProcess ? 0 : lastKnownCenterWidthRef.current,
+      stagesInBar, processInRow2, phone: isPhoneWidth(),
+    }));
+  }, [canDecide, rowContentWidth, toolsWidth, toolsLeftExtraOffset, centerWidth, processInRow2, stagesInBar, noProcess, setTopBarFit]);
 
   return { rowRef, toolsSlotRef, centerSlotRef };
 }
 
+
+/**
+ * 測った幅から TopBarFit を決める（純粋関数。テスト用にも export）。
+ * - 工程がバーの下（stagesInBar=false・既定）: processInRow2 は常に true。検索ピルは道具バーの残り幅いっぱい
+ *   （ただし、まだ中央スロットに工程を流し込んでいる画面ではその実測幅を差し引く＝重ならない）。
+ * - stagesInBar: 今までどおり。工程が第1行にいる間は工程の幅を差し引く。
+ */
+export function resolveTopBarFit(m: {
+  rowContentWidth: number;
+  toolsLeftExtraOffset: number;
+  toolsWidth: number;
+  centerWidth: number;
+  lastKnownCenterWidth: number;
+  stagesInBar: boolean;
+  processInRow2: boolean;
+  phone: boolean;
+}): TopBarFit {
+  const availableForRight = m.rowContentWidth - m.toolsLeftExtraOffset - m.toolsWidth - TOOLS_TO_RIGHT_GAP_PX;
+  let pillBudget: number;
+  if (!m.stagesInBar) {
+    pillBudget = m.centerWidth > 0 ? availableForRight - m.centerWidth - ROW_GAP_PX : availableForRight;
+  } else {
+    const processWidth = m.centerWidth > 0 ? m.centerWidth : m.lastKnownCenterWidth;
+    pillBudget = m.processInRow2 ? availableForRight : availableForRight - processWidth - ROW_GAP_PX;
+  }
+  const pillMinPx = m.phone ? PILL_MIN_PHONE_PX : PILL_MIN_PX;
+  const pillWidthPx = Math.round(Math.max(pillMinPx, Math.min(PILL_MAX_PX, pillBudget)));
+  return { pillWidthPx, processInRow2: m.stagesInBar ? m.processInRow2 : true };
+}

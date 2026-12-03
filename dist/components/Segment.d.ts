@@ -4,7 +4,10 @@ export type SegmentOption<T extends string = string> = TabLabelFields & TabPasst
     /** ツールチップ。disabled のときは「なぜ押せないか」を書く。 */
     title?: string;
     disabled?: boolean;
-    /** 小さく添える件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。 */
+    /**
+     * 小さく添える件数（数）か文字の札（{ text: '…' }・{ text: '新', tone: 'danger' }）。null / undefined で出さない。
+     * 赤い件数は { count: 3, tone: 'danger' }（渡した時だけ赤。数だけなら今までどおり灰色）。
+     */
     badge?: TabBadge;
 };
 export interface SegmentProps<T extends string = string> {
@@ -14,7 +17,7 @@ export interface SegmentProps<T extends string = string> {
     onChange: (value: T) => void;
     /** sm＝高さ 28・12px / md＝32・14px（既定）/ lg＝44・15px（スマホで指で押す切替）。 */
     size?: 'sm' | 'md' | 'lg';
-    /** 横幅いっぱいに等幅で並べる（スマホのシートの切替）。 */
+    /** 横幅いっぱいに等幅で並べる（スマホのシートの切替）。入りきらない時は切らずに横に送れる。 */
     fullWidth?: boolean;
     /** soft（既定）＝選んだものが白く浮く / solid＝選んだものをアクセント色で塗る。 */
     tone?: 'soft' | 'solid';

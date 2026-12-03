@@ -114,7 +114,8 @@ export function SearchFilterBar({
     <div className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 ${className}`} style={style}>
       <FilterChipsHostProvider host={chipsHost}>
       <CollapsedFilterTriggerProvider collapsed={collapsed}>
-      {/* 高さ（h-11）は畳んでも変えない。枠だけを外すので、開閉で行の高さがガタつかない。 */}
+      {/* 高さ（h-11）は畳んでも変えない。枠だけを外すので、開閉で行の高さがガタつかない。
+          最小幅 20rem は md 以上だけ、しかも入れ物の幅まで（v0.30.0: PC 幅でも狭いポップアップの中ではみ出さない）。 */}
       <div
         ref={searchBoxRef}
         role="search"
@@ -123,7 +124,7 @@ export function SearchFilterBar({
             ? 'shrink-0 gap-0.5'
             // themed-search-pill: ダークで input の一括指定（背景 #0f172a）がピルの丸い面に
             // 四角く乗るのを防ぐフック（globals.css）。面はこのピル側だけが持つ。
-            : `themed-search-pill min-w-0 md:min-w-[20rem] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${
+            : `themed-search-pill min-w-0 md:min-w-[min(20rem,100%)] flex-1 rounded-full border bg-[rgb(var(--surface-subtle))] focus-within:bg-[rgb(var(--surface))] focus-within:ring-2 ${
                 dirty
                   ? 'border-[rgb(var(--warning-ink)/0.4)] focus-within:border-[rgb(var(--warning-solid))] focus-within:ring-[rgb(var(--warning-solid)/0.15)]'
                   // ring は var() に透過修飾子（/15）が効かない（Tailwind v3 がユーティリティごと
