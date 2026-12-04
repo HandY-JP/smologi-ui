@@ -1,6 +1,6 @@
 "use client";
 import { jsx, jsxs } from "react/jsx-runtime";
-import { createContext, useContext, useState, useCallback, useRef } from "react";
+import { createContext, useContext, useState, useCallback, useMemo, useRef } from "react";
 import { SEMANTIC } from "../lib/theme.js";
 import { useBottomBarHeightVar } from "../lib/use-bottom-bar-height-var.js";
 const TOAST_DEFAULT_DURATION_MS = 3e3;
@@ -75,13 +75,13 @@ function ToastProvider({
     setToasts((prev) => [...prev, { id, type, message, action, durationMs, passThrough }]);
     scheduleDismiss(id, durationMs);
   }, [scheduleDismiss, defaultDurationMs, actionDurationMs]);
-  const api = {
+  const api = useMemo(() => ({
     show,
     showSuccess: (m, o) => show(m, "success", o),
     showError: (m, o) => show(m, "error", o),
     showInfo: (m, o) => show(m, "info", o),
     showWarning: (m, o) => show(m, "warning", o)
-  };
+  }), [show]);
   return /* @__PURE__ */ jsxs(ToastContext.Provider, { value: api, children: [
     children,
     /* @__PURE__ */ jsx("div", { className: "fixed bottom-[max(1.5rem,var(--bottom-bar-h,0px))] left-1/2 -translate-x-1/2 z-[100] transition-[bottom] duration-200 motion-reduce:transition-none flex flex-col gap-2 pointer-events-none w-fit", children: toasts.map((t) => /* @__PURE__ */ jsxs(

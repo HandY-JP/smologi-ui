@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 import { SEMANTIC } from '../lib/theme';
 import { useBottomBarHeightVar } from '../lib/use-bottom-bar-height-var';
 
@@ -144,13 +144,15 @@ export function ToastProvider({
     scheduleDismiss(id, durationMs);
   }, [scheduleDismiss, defaultDurationMs, actionDurationMs]);
 
-  const api: ToastApi = {
+  // 再描画のたびに作り直すと、useEffect の deps に showSuccess を入れた画面で
+  // 「出す→再描画→新しい関数→また出す」の無限ループになる（2026-12-04 セール画面）。同じ物を渡し続ける。
+  const api = useMemo<ToastApi>(() => ({
     show,
     showSuccess: (m, o) => show(m, 'success', o),
     showError:   (m, o) => show(m, 'error', o),
     showInfo:    (m, o) => show(m, 'info', o),
     showWarning: (m, o) => show(m, 'warning', o),
-  };
+  }), [show]);
 
   return (
     <ToastContext.Provider value={api}>

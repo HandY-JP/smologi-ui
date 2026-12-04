@@ -503,6 +503,10 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.30.1 の変更点（トーストの関数を作り直さない）
+
+- `useToast()` の戻り値を毎回同じ物にした。これまでは表示のたびに新しい関数になり、`useEffect` の deps に `showSuccess` などを入れた画面でトーストが止まらなくなっていた。アプリ側の書き換えは不要。
+
 ### v0.30.0 の変更点（状態の切替を「バーの下のタブの行」に揃える）
 
 2026-12-02 ユーザー決定。ページ全体の状態・区分の切替は、上のガラスのバーの中の丸いピル（`ProcessSegment` の
