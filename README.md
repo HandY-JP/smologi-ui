@@ -503,6 +503,16 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.31.0 の変更点（商品ラベルの「ラベルの順」＝納品プランの順／棚の順）
+
+2026-12-04 ユーザー決定。商品ラベル印刷の ⚙ に「ラベルの順」（納品プランの順／棚の順）を足す。**倉庫（Smologi）だけ**。
+
+- 設定 `ProductLabelPrintSettings.itemOrder: 'plan' | 'shelf'`（既定 `'plan'`。未知の値は `'plan'`）。`order`（マスの埋め方）とは別物
+- ダイアログの adapter に `itemOrderSelectable: true` を渡したときだけ切替を出す。**Seller は渡さないので見た目も動きも変わらない**
+- 棚の順の並びは preview の品目の `shelfRank`（アプリが付ける。小さいほど先、null は最後、同順位は元の順）。並べ替えは `orderPreviewTargets` / `sortItemsByShelfRank`（`product-label`）。印刷 PDF もアプリのサーバーが同じ関数で並べる
+- 見本画像（faces PDF）は納品プランの順のまま。並べ替えた品目は `planIndex` で引く（`cellLabels` / `labelCardSummary` の `faceRef`）
+- `LabelItem.smologiProductCode`（metadata にあれば読む。棚の手がかり）
+
 ### v0.30.0 の変更点（状態の切替を「バーの下のタブの行」に揃える）
 
 2026-12-02 ユーザー決定。ページ全体の状態・区分の切替は、上のガラスのバーの中の丸いピル（`ProcessSegment` の

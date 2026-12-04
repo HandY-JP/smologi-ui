@@ -1,6 +1,7 @@
 import { type LabelOrder } from './sheets';
 import { type LabelExtraKey } from './text';
-export type { LabelExtraKey };
+import { type LabelItemOrder } from './item-order';
+export type { LabelExtraKey, LabelItemOrder };
 export interface ProductLabelPrintSettings {
     sheet: string;
     order: LabelOrder;
@@ -11,6 +12,8 @@ export interface ProductLabelPrintSettings {
     /** 印刷位置の微調整（mm、右・下が＋）。 */
     offsetXmm: number;
     offsetYmm: number;
+    /** 品目の並び（納品プランの順／棚の順）。棚の順は倉庫だけ（order はマスの埋め方で別物）。 */
+    itemOrder: LabelItemOrder;
 }
 export declare const DEFAULT_PRODUCT_LABEL_SETTINGS: ProductLabelPrintSettings;
 export declare const MAX_OFFSET_MM = 10;

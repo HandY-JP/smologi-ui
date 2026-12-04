@@ -1,6 +1,7 @@
 import { sheetCapabilities } from "./label-layout.js";
 import { DEFAULT_SHEET_ID, getSheet } from "./sheets.js";
 import { isLabelExtraKey } from "./text.js";
+import { normalizeLabelItemOrder } from "./item-order.js";
 const DEFAULT_PRODUCT_LABEL_SETTINGS = {
   sheet: DEFAULT_SHEET_ID,
   order: "row",
@@ -8,7 +9,8 @@ const DEFAULT_PRODUCT_LABEL_SETTINGS = {
   extra: [],
   expirySticker: false,
   offsetXmm: 0,
-  offsetYmm: 0
+  offsetYmm: 0,
+  itemOrder: "plan"
 };
 const MAX_OFFSET_MM = 10;
 function clampOffset(value) {
@@ -40,7 +42,8 @@ function normalizeProductLabelSettings(input) {
     extra: trimExtras(normalizeExtras(raw.extra), caps.maxExtras).kept,
     expirySticker: raw.expirySticker === true,
     offsetXmm: clampOffset(raw.offsetXmm),
-    offsetYmm: clampOffset(raw.offsetYmm)
+    offsetYmm: clampOffset(raw.offsetYmm),
+    itemOrder: normalizeLabelItemOrder(raw.itemOrder)
   };
 }
 function withSheet(settings, sheetId) {

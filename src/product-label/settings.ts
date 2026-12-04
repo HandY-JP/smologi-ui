@@ -3,8 +3,9 @@
 import { sheetCapabilities } from './label-layout';
 import { DEFAULT_SHEET_ID, getSheet, type LabelOrder } from './sheets';
 import { isLabelExtraKey, type LabelExtraKey } from './text';
+import { normalizeLabelItemOrder, type LabelItemOrder } from './item-order';
 
-export type { LabelExtraKey };
+export type { LabelExtraKey, LabelItemOrder };
 
 export interface ProductLabelPrintSettings {
   sheet: string;
@@ -16,6 +17,8 @@ export interface ProductLabelPrintSettings {
   /** 印刷位置の微調整（mm、右・下が＋）。 */
   offsetXmm: number;
   offsetYmm: number;
+  /** 品目の並び（納品プランの順／棚の順）。棚の順は倉庫だけ（order はマスの埋め方で別物）。 */
+  itemOrder: LabelItemOrder;
 }
 
 export const DEFAULT_PRODUCT_LABEL_SETTINGS: ProductLabelPrintSettings = {
@@ -26,6 +29,7 @@ export const DEFAULT_PRODUCT_LABEL_SETTINGS: ProductLabelPrintSettings = {
   expirySticker: false,
   offsetXmm: 0,
   offsetYmm: 0,
+  itemOrder: 'plan',
 };
 
 export const MAX_OFFSET_MM = 10;
@@ -67,6 +71,7 @@ export function normalizeProductLabelSettings(input: unknown): ProductLabelPrint
     expirySticker: raw.expirySticker === true,
     offsetXmm: clampOffset(raw.offsetXmm),
     offsetYmm: clampOffset(raw.offsetYmm),
+    itemOrder: normalizeLabelItemOrder(raw.itemOrder),
   };
 }
 

@@ -44,7 +44,8 @@ function parseLabelDocMetadata(metadata) {
       expiration: strOrNull(it.expiration),
       unitsPerSet: positiveIntOrNull(it.unitsPerSet),
       expiryManaged: typeof it.expiryManaged === "boolean" ? it.expiryManaged : null,
-      prepInstructions: strList(it.prepInstructions)
+      prepInstructions: strList(it.prepInstructions),
+      smologiProductCode: strOrNull(it.smologiProductCode)
     });
   }
   const sourceSheet = resolveSourceSheetId(meta.officialPageType) ?? resolveSourceSheetId(meta.pageType);

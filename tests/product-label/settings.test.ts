@@ -6,7 +6,7 @@ describe('商品ラベル印刷の既定', () => {
     expect(normalizeProductLabelSettings(undefined)).toEqual(DEFAULT_PRODUCT_LABEL_SETTINGS);
     expect(normalizeProductLabelSettings('x')).toEqual(DEFAULT_PRODUCT_LABEL_SETTINGS);
     expect(DEFAULT_PRODUCT_LABEL_SETTINGS).toEqual({
-      sheet: 'A4_40_52x29', order: 'row', image: false, extra: [], expirySticker: false, offsetXmm: 0, offsetYmm: 0,
+      sheet: 'A4_40_52x29', order: 'row', image: false, extra: [], expirySticker: false, offsetXmm: 0, offsetYmm: 0, itemOrder: 'plan',
     });
   });
 

@@ -79,7 +79,7 @@ function cellLabels(targets, opts, limit) {
     if (out.length >= limit) break;
     if (t.mode === "generate") {
       for (const [itemIndex, item] of t.items.entries()) {
-        const faceRef = { targetIndex, itemIndex };
+        const faceRef = { targetIndex, itemIndex: item.planIndex ?? itemIndex };
         for (let i = 0; i < item.quantity && out.length < limit; i++) {
           out.push({
             kind: "label",
@@ -155,7 +155,7 @@ function labelCardSummary(targets, opts, sheet) {
         expiryManaged: i.expiryManaged,
         nameCharEm: i.nameCharEm,
         hasImage: i.hasImage,
-        faceRef: { targetIndex, itemIndex }
+        faceRef: { targetIndex, itemIndex: i.planIndex ?? itemIndex }
       }
     }))
   );

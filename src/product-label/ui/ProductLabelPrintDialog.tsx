@@ -2,7 +2,7 @@
 // 商品ラベル（FBA）の印刷ダイアログ。Smologi（倉庫の管理画面）と Seller（納品プランのラベル工程）で共通。
 // 大きさは固定（状態・商品数・枚数で変えない）。
 //
-// ふだんは「ラベル用紙」と「印刷を始める位置」だけを見る。並び順・印字項目・微調整は ⚙ の中。
+// ふだんは「ラベル用紙」と「印刷を始める位置」だけを見る。並び順・印字項目・微調整は ⚙ の中（ラベルの順＝納品プラン／棚は adapter が対応するときだけ）。
 // 右のシート図のマスを押すと、そこから印刷を始める。斜線のマスは使用済みとして空ける。
 // 中身の取得・PDF 作成・既定の保存・印刷の実行はアプリごとに違うので adapter で受ける（ProductLabelDialogAdapter）。
 // 計算部分は ../dialog-model.ts。
@@ -31,6 +31,7 @@ import {
   type ProductLabelPrintSettings,
 } from '../settings';
 import { sheetCapabilities, type SheetCapabilities } from '../label-layout';
+import { LABEL_ITEM_ORDER_OPTIONS, orderPreviewTargets, type LabelItemOrder } from '../item-order';
 import { labelExtraName, LABEL_EXTRA_OPTIONS, type LabelExtraKey } from '../text';
 import {
   clampStart,
@@ -61,6 +62,11 @@ export interface ProductLabelDialogAdapter {
   saveDefault: (settings: ProductLabelPrintSettings) => Promise<void>;
   /** 見本（印刷と同じ PDF を画像にしたもの）の取り方。 */
   faces: FaceSource;
+  /**
+   * 品目の並び（納品プランの順／棚の順）を選べるか。true のときだけ ⚙ に「ラベルの順」を出す（倉庫だけ）。
+   * 棚の順の並びは preview の品目の shelfRank で決まり、createPdf は settings.itemOrder で同じ並びにすること。
+   */
+  itemOrderSelectable?: boolean;
   /** PDF の印刷。 */
   printer: {
     /** 隠し iframe で印刷せず、最初から新しいタブで開くべきブラウザか。 */
@@ -159,7 +165,10 @@ export function ProductLabelPrintDialog({
   const total = useMemo(() => (preview ? totalCount(preview, countOpts) : null), [preview, countOpts]);
   const effectiveStart = clampStart(sheet, start);
   const summary = total !== null ? summarizeLabels(sheet, effectiveStart, total) : null;
+  // 見本画像は納品プランの順の preview で取る（並べ替えた品目は planIndex で引く）。
   const faces = useLabelFaces(preview, settings, adapter.faces);
+  const itemOrder: LabelItemOrder = adapter.itemOrderSelectable ? settings.itemOrder : 'plan';
+  const ordered = useMemo(() => (preview ? orderPreviewTargets(preview, itemOrder) : null), [preview, itemOrder]);
 
   const patch = useCallback((next: Partial<ProductLabelPrintSettings>) => {
     setSettings((s) => ({ ...s, ...next }));
@@ -196,7 +205,7 @@ export function ProductLabelPrintDialog({
     setError(null);
     setNotice(null);
     try {
-      const blob = await adapter.createPdf({ settings, start: isRoll ? 1 : effectiveStart });
+      const blob = await adapter.createPdf({ settings: { ...settings, itemOrder }, start: isRoll ? 1 : effectiveStart });
       if (toTab) {
         const url = URL.createObjectURL(blob);
         if (tabWindow && !tabWindow.closed) {
@@ -247,18 +256,18 @@ export function ProductLabelPrintDialog({
     [sheet.id, sheet.labelW, sheet.labelH, settings.image, settings.extra],
   );
   const selectedLabel = useMemo((): CellLabel | null => {
-    if (!preview) return null;
-    const first = preview.flatMap((t, ti) => (t.mode === 'generate' ? t.items.map((_, ii) => `${ti}:${ii}`) : []))[0];
+    if (!ordered) return null;
+    const first = ordered.flatMap((t, ti) => (t.mode === 'generate' ? t.items.map((_, ii) => `${ti}:${ii}`) : []))[0];
     const key = sel ?? first;
     if (!key) return null;
     const [ti, ii] = key.split(':').map(Number);
-    const t = preview[ti];
+    const t = ordered[ti];
     const item = t?.items[ii];
     if (!t || !item) return null;
     const one = cellLabels([{ ...t, items: [{ ...item, quantity: 1 }] }], { expirySticker: false }, 1)[0];
-    return one ? { ...one, faceRef: { targetIndex: ti, itemIndex: ii } } : null;
-  }, [preview, sel]);
-  const selectedKey = sel ?? (preview ?? []).flatMap((t, ti) => (t.mode === 'generate' ? t.items.map((_, ii) => `${ti}:${ii}`) : []))[0] ?? null;
+    return one ? { ...one, faceRef: { targetIndex: ti, itemIndex: item.planIndex ?? ii } } : null;
+  }, [ordered, sel]);
+  const selectedKey = sel ?? (ordered ?? []).flatMap((t, ti) => (t.mode === 'generate' ? t.items.map((_, ii) => `${ti}:${ii}`) : []))[0] ?? null;
 
   const summaryText = summary
     ? (isRoll
@@ -320,6 +329,8 @@ export function ProductLabelPrintDialog({
                     limitNotice={limitNotice}
                     onClearNotice={() => setLimitNotice(null)}
                     hasExpiryItems={hasExpiryItems}
+                    itemOrderSelectable={Boolean(adapter.itemOrderSelectable)}
+                    onItemOrder={(v) => { patch({ itemOrder: v }); setSel(null); }}
                     saveState={saveState}
                     onSave={() => { void saveDefault(); }}
                   />
@@ -355,7 +366,7 @@ export function ProductLabelPrintDialog({
             <div className="flex min-h-0 flex-col gap-1.5">
               <span className="shrink-0 text-[14px] leading-[22px] text-ink-muted">商品（{preview.reduce((n, t) => n + (t.mode === 'generate' ? t.items.length : 1), 0)}品目）</span>
               <div className="max-h-48 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-line md:max-h-none">
-                {preview.map((t, ti) => (
+                {(ordered ?? preview).map((t, ti) => (
                   <TargetRows
                     key={`${t.shipmentId}\n${t.attachmentUrl}`}
                     target={t}
@@ -421,7 +432,7 @@ export function ProductLabelPrintDialog({
                       settings={settings}
                       start={effectiveStart}
                       onPick={setStart}
-                      preview={preview}
+                      preview={ordered ?? preview}
                       countOpts={countOpts}
                       total={total}
                       page={pageIdx}
@@ -601,10 +612,14 @@ function SettingsBody({
   caps,
   limitNotice,
   onClearNotice,
+  itemOrderSelectable,
+  onItemOrder,
   saveState,
   onSave,
 }: {
   settings: ProductLabelPrintSettings;
+  itemOrderSelectable: boolean;
+  onItemOrder: (v: LabelItemOrder) => void;
   patch: (next: Partial<ProductLabelPrintSettings>) => void;
   hasExpiryItems: boolean;
   caps: SheetCapabilities;
@@ -620,22 +635,15 @@ function SettingsBody({
   };
   return (
     <div className="flex flex-col gap-3.5 text-[14px] leading-[22px]">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] leading-[18px] font-medium text-ink-muted">並び順</span>
-        <div className="flex overflow-hidden rounded-lg border border-line-strong" role="group" aria-label="並び順">
-          {([['row', '横（1→2→3）'], ['column', '縦（1↓2↓3）']] as const).map(([v, label]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={settings.order === v}
-              onClick={() => patch({ order: v })}
-              className={`flex-1 px-2 py-2 text-[12px] leading-[18px] ${settings.order === v ? 'bg-[var(--sb-accent-bg)] font-semibold text-on-accent' : 'bg-surface text-ink hover:bg-surface-subtle'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <SegmentedChoice
+        label="並び順"
+        value={settings.order}
+        options={[{ value: 'row', label: '横（1→2→3）' }, { value: 'column', label: '縦（1↓2↓3）' }]}
+        onChange={(v) => patch({ order: v })}
+      />
+      {itemOrderSelectable && (
+        <SegmentedChoice label="ラベルの順" value={settings.itemOrder} options={LABEL_ITEM_ORDER_OPTIONS} onChange={onItemOrder} />
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] leading-[18px] font-medium text-ink-muted">印字する項目</span>
@@ -689,6 +697,38 @@ function SettingsBody({
       <button type="button" onClick={onSave} disabled={saveState === 'saving'} className={ghostBtn}>
         {saveState === 'saving' ? '保存中…' : saveState === 'saved' ? '保存しました' : 'この設定をデフォルトにする'}
       </button>
+    </div>
+  );
+}
+
+/** ⚙ の中の小さな切替（2〜3 択）。 */
+function SegmentedChoice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[12px] leading-[18px] font-medium text-ink-muted">{label}</span>
+      <div className="flex overflow-hidden rounded-lg border border-line-strong" role="group" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={`flex-1 px-2 py-2 text-[12px] leading-[18px] ${value === o.value ? 'bg-[var(--sb-accent-bg)] font-semibold text-on-accent' : 'bg-surface text-ink hover:bg-surface-subtle'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

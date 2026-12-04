@@ -27,6 +27,10 @@ export interface PreviewItem {
   prepInstructions?: string[];
   /** 商品名に出てくる文字（と空白・「…」）ごとの 1pt あたりの幅。印刷と同じ実測で、クライアントの行分けが印刷と一致するために使う。多すぎるときは省略（概算に倒す）。 */
   nameCharEm?: Record<string, number>;
+  /** 棚の歩く順の番号（小さいほど先。棚が決まらなければ null／無い）。倉庫だけが付ける（item-order.ts）。 */
+  shelfRank?: number | null;
+  /** 並べ替えたときの、納品プランでの元の位置（見本画像の faceRef に使う）。並べ替えていなければ無い。 */
+  planIndex?: number;
 }
 
 export interface PreviewTarget {
@@ -189,7 +193,7 @@ export function cellLabels(
     if (out.length >= limit) break;
     if (t.mode === 'generate') {
       for (const [itemIndex, item] of t.items.entries()) {
-        const faceRef = { targetIndex, itemIndex };
+        const faceRef = { targetIndex, itemIndex: item.planIndex ?? itemIndex };
         for (let i = 0; i < item.quantity && out.length < limit; i++) {
           out.push({
             kind: 'label',
@@ -320,7 +324,7 @@ export function labelCardSummary(
             expiryManaged: i.expiryManaged,
             nameCharEm: i.nameCharEm,
             hasImage: i.hasImage,
-            faceRef: { targetIndex, itemIndex },
+            faceRef: { targetIndex, itemIndex: i.planIndex ?? itemIndex },
           },
         })),
   );

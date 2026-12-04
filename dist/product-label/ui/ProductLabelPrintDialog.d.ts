@@ -31,6 +31,11 @@ export interface ProductLabelDialogAdapter {
     saveDefault: (settings: ProductLabelPrintSettings) => Promise<void>;
     /** 見本（印刷と同じ PDF を画像にしたもの）の取り方。 */
     faces: FaceSource;
+    /**
+     * 品目の並び（納品プランの順／棚の順）を選べるか。true のときだけ ⚙ に「ラベルの順」を出す（倉庫だけ）。
+     * 棚の順の並びは preview の品目の shelfRank で決まり、createPdf は settings.itemOrder で同じ並びにすること。
+     */
+    itemOrderSelectable?: boolean;
     /** PDF の印刷。 */
     printer: {
         /** 隠し iframe で印刷せず、最初から新しいタブで開くべきブラウザか。 */

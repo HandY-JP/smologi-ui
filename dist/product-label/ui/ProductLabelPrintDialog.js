@@ -20,6 +20,7 @@ import {
   withSheet
 } from "../settings.js";
 import { sheetCapabilities } from "../label-layout.js";
+import { LABEL_ITEM_ORDER_OPTIONS, orderPreviewTargets } from "../item-order.js";
 import { labelExtraName, LABEL_EXTRA_OPTIONS } from "../text.js";
 import {
   clampStart,
@@ -86,6 +87,8 @@ function ProductLabelPrintDialog({
   const effectiveStart = clampStart(sheet, start);
   const summary = total !== null ? summarizeLabels(sheet, effectiveStart, total) : null;
   const faces = useLabelFaces(preview, settings, adapter.faces);
+  const itemOrder = adapter.itemOrderSelectable ? settings.itemOrder : "plan";
+  const ordered = useMemo(() => preview ? orderPreviewTargets(preview, itemOrder) : null, [preview, itemOrder]);
   const patch = useCallback((next) => {
     setSettings((s) => ({ ...s, ...next }));
     setSaveState("idle");
@@ -112,7 +115,7 @@ function ProductLabelPrintDialog({
     setError(null);
     setNotice(null);
     try {
-      const blob = await adapter.createPdf({ settings, start: isRoll ? 1 : effectiveStart });
+      const blob = await adapter.createPdf({ settings: { ...settings, itemOrder }, start: isRoll ? 1 : effectiveStart });
       if (toTab) {
         const url = URL.createObjectURL(blob);
         if (tabWindow && !tabWindow.closed) {
@@ -161,18 +164,18 @@ function ProductLabelPrintDialog({
     [sheet.id, sheet.labelW, sheet.labelH, settings.image, settings.extra]
   );
   const selectedLabel = useMemo(() => {
-    if (!preview) return null;
-    const first = preview.flatMap((t2, ti2) => t2.mode === "generate" ? t2.items.map((_, ii2) => `${ti2}:${ii2}`) : [])[0];
+    if (!ordered) return null;
+    const first = ordered.flatMap((t2, ti2) => t2.mode === "generate" ? t2.items.map((_, ii2) => `${ti2}:${ii2}`) : [])[0];
     const key = sel ?? first;
     if (!key) return null;
     const [ti, ii] = key.split(":").map(Number);
-    const t = preview[ti];
+    const t = ordered[ti];
     const item = t?.items[ii];
     if (!t || !item) return null;
     const one = cellLabels([{ ...t, items: [{ ...item, quantity: 1 }] }], { expirySticker: false }, 1)[0];
-    return one ? { ...one, faceRef: { targetIndex: ti, itemIndex: ii } } : null;
-  }, [preview, sel]);
-  const selectedKey = sel ?? (preview ?? []).flatMap((t, ti) => t.mode === "generate" ? t.items.map((_, ii) => `${ti}:${ii}`) : [])[0] ?? null;
+    return one ? { ...one, faceRef: { targetIndex: ti, itemIndex: item.planIndex ?? ii } } : null;
+  }, [ordered, sel]);
+  const selectedKey = sel ?? (ordered ?? []).flatMap((t, ti) => t.mode === "generate" ? t.items.map((_, ii) => `${ti}:${ii}`) : [])[0] ?? null;
   const summaryText = summary ? isRoll ? `\u30E9\u30D9\u30EB ${summary.labels.toLocaleString()} \u679A\uFF08\u30ED\u30FC\u30EB\u7D19\uFF09` : `\u30E9\u30D9\u30EB ${summary.labels.toLocaleString()} \u679A \u30FB \u7528\u7D19 ${summary.pages.toLocaleString()} \u679A \u30FB \u4F59\u308A ${summary.leftover} \u9762` : null;
   const segBtn = (active) => `h-8 rounded-full px-3.5 text-[14px] leading-[22px] font-semibold transition-colors ${active ? "bg-[var(--sb-accent-bg)] text-on-accent" : "text-ink-muted hover:text-ink"}`;
   return /* @__PURE__ */ jsx(
@@ -217,6 +220,11 @@ function ProductLabelPrintDialog({
                   limitNotice,
                   onClearNotice: () => setLimitNotice(null),
                   hasExpiryItems,
+                  itemOrderSelectable: Boolean(adapter.itemOrderSelectable),
+                  onItemOrder: (v) => {
+                    patch({ itemOrder: v });
+                    setSel(null);
+                  },
                   saveState,
                   onSave: () => {
                     void saveDefault();
@@ -257,7 +265,7 @@ function ProductLabelPrintDialog({
               preview.reduce((n, t) => n + (t.mode === "generate" ? t.items.length : 1), 0),
               "\u54C1\u76EE\uFF09"
             ] }),
-            /* @__PURE__ */ jsx("div", { className: "max-h-48 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-line md:max-h-none", children: preview.map((t, ti) => /* @__PURE__ */ jsx(
+            /* @__PURE__ */ jsx("div", { className: "max-h-48 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-line md:max-h-none", children: (ordered ?? preview).map((t, ti) => /* @__PURE__ */ jsx(
               TargetRows,
               {
                 target: t,
@@ -323,7 +331,7 @@ ${t.attachmentUrl}`
               settings,
               start: effectiveStart,
               onPick: setStart,
-              preview,
+              preview: ordered ?? preview,
               countOpts,
               total,
               page: pageIdx,
@@ -485,6 +493,8 @@ function SettingsBody({
   caps,
   limitNotice,
   onClearNotice,
+  itemOrderSelectable,
+  onItemOrder,
   saveState,
   onSave
 }) {
@@ -494,20 +504,16 @@ function SettingsBody({
     patch({ [key]: Math.min(MAX_OFFSET_MM, Math.max(-MAX_OFFSET_MM, Math.round(n * 2) / 2)) });
   };
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-3.5 text-[14px] leading-[22px]", children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1.5", children: [
-      /* @__PURE__ */ jsx("span", { className: "text-[12px] leading-[18px] font-medium text-ink-muted", children: "\u4E26\u3073\u9806" }),
-      /* @__PURE__ */ jsx("div", { className: "flex overflow-hidden rounded-lg border border-line-strong", role: "group", "aria-label": "\u4E26\u3073\u9806", children: [["row", "\u6A2A\uFF081\u21922\u21923\uFF09"], ["column", "\u7E26\uFF081\u21932\u21933\uFF09"]].map(([v, label]) => /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          "aria-pressed": settings.order === v,
-          onClick: () => patch({ order: v }),
-          className: `flex-1 px-2 py-2 text-[12px] leading-[18px] ${settings.order === v ? "bg-[var(--sb-accent-bg)] font-semibold text-on-accent" : "bg-surface text-ink hover:bg-surface-subtle"}`,
-          children: label
-        },
-        v
-      )) })
-    ] }),
+    /* @__PURE__ */ jsx(
+      SegmentedChoice,
+      {
+        label: "\u4E26\u3073\u9806",
+        value: settings.order,
+        options: [{ value: "row", label: "\u6A2A\uFF081\u21922\u21923\uFF09" }, { value: "column", label: "\u7E26\uFF081\u21932\u21933\uFF09" }],
+        onChange: (v) => patch({ order: v })
+      }
+    ),
+    itemOrderSelectable && /* @__PURE__ */ jsx(SegmentedChoice, { label: "\u30E9\u30D9\u30EB\u306E\u9806", value: settings.itemOrder, options: LABEL_ITEM_ORDER_OPTIONS, onChange: onItemOrder }),
     /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ jsx("span", { className: "text-[12px] leading-[18px] font-medium text-ink-muted", children: "\u5370\u5B57\u3059\u308B\u9805\u76EE" }),
       /* @__PURE__ */ jsxs("label", { className: `flex items-center gap-2 ${!caps.image ? "opacity-50" : ""}`, children: [
@@ -562,6 +568,27 @@ function SettingsBody({
       ] })
     ] }),
     /* @__PURE__ */ jsx("button", { type: "button", onClick: onSave, disabled: saveState === "saving", className: ghostBtn, children: saveState === "saving" ? "\u4FDD\u5B58\u4E2D\u2026" : saveState === "saved" ? "\u4FDD\u5B58\u3057\u307E\u3057\u305F" : "\u3053\u306E\u8A2D\u5B9A\u3092\u30C7\u30D5\u30A9\u30EB\u30C8\u306B\u3059\u308B" })
+  ] });
+}
+function SegmentedChoice({
+  label,
+  value,
+  options,
+  onChange
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1.5", children: [
+    /* @__PURE__ */ jsx("span", { className: "text-[12px] leading-[18px] font-medium text-ink-muted", children: label }),
+    /* @__PURE__ */ jsx("div", { className: "flex overflow-hidden rounded-lg border border-line-strong", role: "group", "aria-label": label, children: options.map((o) => /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": value === o.value,
+        onClick: () => onChange(o.value),
+        className: `flex-1 px-2 py-2 text-[12px] leading-[18px] ${value === o.value ? "bg-[var(--sb-accent-bg)] font-semibold text-on-accent" : "bg-surface text-ink hover:bg-surface-subtle"}`,
+        children: o.label
+      },
+      o.value
+    )) })
   ] });
 }
 function SheetPage({

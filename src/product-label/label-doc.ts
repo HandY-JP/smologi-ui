@@ -26,6 +26,8 @@ export interface LabelItem {
   expiryManaged: boolean | null;
   /** 梱包要件（Seller が納品プラン作成時に取得。表示用の文字）。古いデータは空。 */
   prepInstructions: string[];
+  /** Seller の出品に手で入れた Smologi の商品コード（棚の順の手がかり）。無ければ null。 */
+  smologiProductCode?: string | null;
 }
 
 export interface SellerLabelDoc {
@@ -85,6 +87,7 @@ export function parseLabelDocMetadata(metadata: unknown): SellerLabelDoc | null 
       unitsPerSet: positiveIntOrNull(it.unitsPerSet),
       expiryManaged: typeof it.expiryManaged === 'boolean' ? it.expiryManaged : null,
       prepInstructions: strList(it.prepInstructions),
+      smologiProductCode: strOrNull(it.smologiProductCode),
     });
   }
   const sourceSheet = resolveSourceSheetId(meta.officialPageType) ?? resolveSourceSheetId(meta.pageType);
