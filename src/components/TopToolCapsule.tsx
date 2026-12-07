@@ -74,6 +74,11 @@ export interface TopToolItem {
   placement?: TopToolPlacement;
   primary?: boolean;
   /**
+   * 帯（normal）でアイコンの横に label の文字も出す（2026-12-07 ユーザー要望: 「＋ 仕入先追加」）。
+   * 畳み時（compact）はアイコンだけ。
+   */
+  showLabel?: boolean;
+  /**
    * ON/OFF のトグル（商品詳細の「ログ」など）で、いま ON であることを示す。
    * `aria-pressed` を持ち、注意色（warning トークン）で点灯する（primary との併用は想定しない）。
    */
@@ -521,6 +526,7 @@ function ToolButton({ item, variant }: { item: TopToolItem; variant: 'normal' | 
     ? item.disabledReason
     : item.status === 'failed' && item.statusMessage ? item.statusMessage : item.label;
   const hasMenu = !!item.menuItems && item.menuItems.length > 0;
+  const withLabel = variant === 'normal' && !!item.showLabel;
   const [menuOpen, setMenuOpen] = useState(false);
   // ツールチップは「マウスを載せている間」か「キーボードのフォーカス（:focus-visible）中」だけ。
   // クリックでフォーカスが残っただけの状態では出さない（本番スクショで CSV と PDF の吹き出しが
@@ -562,9 +568,10 @@ function ToolButton({ item, variant }: { item: TopToolItem; variant: 'normal' | 
         aria-pressed={item.active != null ? item.active : undefined}
         aria-haspopup={hasMenu ? 'menu' : undefined}
         aria-expanded={hasMenu ? menuOpen : undefined}
-        className={`${btnClass}${item.primary ? ' primary' : ''}${item.active ? ' is-active' : ''}${item.status === 'progress' ? ' is-progress' : ''}${item.progressMotion === 'paper' ? ' paper' : ''}${item.status === 'failed' ? ' is-failed' : ''}`}
+        className={`${btnClass}${item.primary ? ' primary' : ''}${item.active ? ' is-active' : ''}${item.status === 'progress' ? ' is-progress' : ''}${item.progressMotion === 'paper' ? ' paper' : ''}${item.status === 'failed' ? ' is-failed' : ''}${withLabel ? ' has-label' : ''}`}
       >
         <span className={`sb-tool-icon${showCheck ? ' is-check' : ''}`}>{showCheck ? CheckIcon : item.icon}</span>
+        {withLabel && <span className="sb-tool-label">{item.label}</span>}
         {item.status === 'progress' && item.progressPercent != null && (
           <span className="sb-tool-progress" aria-hidden>
             <i style={{ width: `${Math.max(0, Math.min(100, item.progressPercent))}%` }} />
@@ -587,7 +594,7 @@ function ToolButton({ item, variant }: { item: TopToolItem; variant: 'normal' | 
       </button>
       {/* メニューを開いている間は吹き出しを出さない（メニューと重なるため）。
           畳み時（compact＝浮遊カプセル内）も同じ吹き出しを使う。 */}
-      {(hovering || keyboardFocus) && !menuOpen && <ToolTooltip text={title} triggerRef={triggerRef} />}
+      {(hovering || keyboardFocus) && !menuOpen && !(withLabel && title === item.label) && <ToolTooltip text={title} triggerRef={triggerRef} />}
       {hasMenu && menuOpen && (
         <ToolMenu items={item.menuItems!} onClose={() => setMenuOpen(false)} triggerRef={triggerRef} />
       )}

@@ -54,6 +54,11 @@ export interface TopToolItem {
     placement?: TopToolPlacement;
     primary?: boolean;
     /**
+     * 帯（normal）でアイコンの横に label の文字も出す（2026-12-07 ユーザー要望: 「＋ 仕入先追加」）。
+     * 畳み時（compact）はアイコンだけ。
+     */
+    showLabel?: boolean;
+    /**
      * ON/OFF のトグル（商品詳細の「ログ」など）で、いま ON であることを示す。
      * `aria-pressed` を持ち、注意色（warning トークン）で点灯する（primary との併用は想定しない）。
      */

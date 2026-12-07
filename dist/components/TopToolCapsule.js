@@ -337,6 +337,7 @@ function ToolButton({ item, variant }) {
   const dot = item.status === "done" || item.status === "failed";
   const title = item.disabled && item.disabledReason ? item.disabledReason : item.status === "failed" && item.statusMessage ? item.statusMessage : item.label;
   const hasMenu = !!item.menuItems && item.menuItems.length > 0;
+  const withLabel = variant === "normal" && !!item.showLabel;
   const [menuOpen, setMenuOpen] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
@@ -376,9 +377,10 @@ function ToolButton({ item, variant }) {
             "aria-pressed": item.active != null ? item.active : void 0,
             "aria-haspopup": hasMenu ? "menu" : void 0,
             "aria-expanded": hasMenu ? menuOpen : void 0,
-            className: `${btnClass}${item.primary ? " primary" : ""}${item.active ? " is-active" : ""}${item.status === "progress" ? " is-progress" : ""}${item.progressMotion === "paper" ? " paper" : ""}${item.status === "failed" ? " is-failed" : ""}`,
+            className: `${btnClass}${item.primary ? " primary" : ""}${item.active ? " is-active" : ""}${item.status === "progress" ? " is-progress" : ""}${item.progressMotion === "paper" ? " paper" : ""}${item.status === "failed" ? " is-failed" : ""}${withLabel ? " has-label" : ""}`,
             children: [
               /* @__PURE__ */ jsx("span", { className: `sb-tool-icon${showCheck ? " is-check" : ""}`, children: showCheck ? CheckIcon : item.icon }),
+              withLabel && /* @__PURE__ */ jsx("span", { className: "sb-tool-label", children: item.label }),
               item.status === "progress" && item.progressPercent != null && /* @__PURE__ */ jsx("span", { className: "sb-tool-progress", "aria-hidden": true, children: /* @__PURE__ */ jsx("i", { style: { width: `${Math.max(0, Math.min(100, item.progressPercent))}%` } }) }),
               dot && /* @__PURE__ */ jsx(
                 "span",
@@ -398,7 +400,7 @@ function ToolButton({ item, variant }) {
             ]
           }
         ),
-        (hovering || keyboardFocus) && !menuOpen && /* @__PURE__ */ jsx(ToolTooltip, { text: title, triggerRef }),
+        (hovering || keyboardFocus) && !menuOpen && !(withLabel && title === item.label) && /* @__PURE__ */ jsx(ToolTooltip, { text: title, triggerRef }),
         hasMenu && menuOpen && /* @__PURE__ */ jsx(ToolMenu, { items: item.menuItems, onClose: () => setMenuOpen(false), triggerRef })
       ]
     }
