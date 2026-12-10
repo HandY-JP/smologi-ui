@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { HandyPortalLoader } from '../../components/HandyPortalLoader';
+import { GearIcon } from '../../components/GearIcon';
 import { LabelFace, useLabelFaces, type LabelFaces } from './LabelFaceImage';
 import { InlineActionSpinner } from './parts';
 import { ProductLabelDefaultModal, type LabelModalProps } from './default-modal';
@@ -582,9 +583,9 @@ function GearPopover({
         aria-haspopup="dialog"
         title="印刷の詳細設定"
         onClick={() => onOpenChange(!open)}
-        className={`h-[38px] w-10 shrink-0 rounded-lg border text-[18px] leading-[26px] text-ink ${open ? 'border-[var(--sb-accent-bg)] bg-accent-soft' : 'border-line-strong bg-surface hover:bg-surface-subtle'}`}
+        className={`flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border text-ink ${open ? 'border-[var(--sb-accent-bg)] bg-accent-soft' : 'border-line-strong bg-surface hover:bg-surface-subtle'}`}
       >
-        <span aria-hidden>⚙</span>
+        <GearIcon />
         <span className="sr-only">印刷の詳細設定</span>
       </button>
       {open && typeof document !== 'undefined' && createPortal(

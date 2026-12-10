@@ -3,6 +3,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Fragment as Fragment2, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { orderToolItems, overflowedBarItems, selectBarItemKeys } from "../lib/top-tool-placement.js";
+import { GearIcon } from "./GearIcon.js";
 const TOOL_TIP_MARGIN_PX = 8;
 const TOOL_TIP_GAP_PX = 6;
 function ToolTooltip({ text, triggerRef }) {
@@ -115,10 +116,6 @@ function ToolMenu({ items, onClose, triggerRef }) {
 }
 const CheckIcon = /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "m5 13 4.5 4.5L19 7.5" }) });
 const CaretDownIcon = /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "m6 9 6 6 6-6" }) });
-const SettingsGearIcon = /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, "aria-hidden": true, children: [
-  /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" }),
-  /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M15 12a3 3 0 11-6 0 3 3 0 016 0z" })
-] });
 const TOOL_LIST_WIDTH_PX = 312;
 const TOOL_LIST_MARGIN_PX = 8;
 const TOOL_LIST_GAP_PX = 6;
@@ -316,7 +313,7 @@ function ToolListPanel({
                 },
                 className: "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[rgb(var(--surface-subtle))] focus:bg-[rgb(var(--surface-subtle))] focus:outline-none",
                 children: [
-                  /* @__PURE__ */ jsx("span", { className: "flex h-5 w-5 flex-shrink-0 items-center justify-center text-[rgb(var(--ink-muted))] [&_svg]:h-5 [&_svg]:w-5", "aria-hidden": true, children: SettingsGearIcon }),
+                  /* @__PURE__ */ jsx("span", { className: "flex h-5 w-5 flex-shrink-0 items-center justify-center text-[rgb(var(--ink-muted))] [&_svg]:h-5 [&_svg]:w-5", "aria-hidden": true, children: /* @__PURE__ */ jsx(GearIcon, { strokeWidth: 1.8 }) }),
                   /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1", children: [
                     /* @__PURE__ */ jsx("span", { className: "block truncate text-[14px] leading-[22px] font-semibold text-[rgb(var(--ink))]", children: link.label }),
                     link.description && /* @__PURE__ */ jsx("span", { className: "mt-0.5 block text-[12px] leading-snug text-[rgb(var(--ink-muted))]", children: link.description })
