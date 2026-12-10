@@ -3,6 +3,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HandyPortalLoader } from "../../components/HandyPortalLoader.js";
+import { GearIcon } from "../../components/GearIcon.js";
 import { LabelFace, useLabelFaces } from "./LabelFaceImage.js";
 import { InlineActionSpinner } from "./parts.js";
 import { ProductLabelDefaultModal } from "./default-modal.js";
@@ -463,9 +464,9 @@ function GearPopover({
         "aria-haspopup": "dialog",
         title: "\u5370\u5237\u306E\u8A73\u7D30\u8A2D\u5B9A",
         onClick: () => onOpenChange(!open),
-        className: `h-[38px] w-10 shrink-0 rounded-lg border text-[18px] leading-[26px] text-ink ${open ? "border-[var(--sb-accent-bg)] bg-accent-soft" : "border-line-strong bg-surface hover:bg-surface-subtle"}`,
+        className: `flex h-[38px] w-10 shrink-0 items-center justify-center rounded-lg border text-ink ${open ? "border-[var(--sb-accent-bg)] bg-accent-soft" : "border-line-strong bg-surface hover:bg-surface-subtle"}`,
         children: [
-          /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: "\u2699" }),
+          /* @__PURE__ */ jsx(GearIcon, {}),
           /* @__PURE__ */ jsx("span", { className: "sr-only", children: "\u5370\u5237\u306E\u8A73\u7D30\u8A2D\u5B9A" })
         ]
       }
