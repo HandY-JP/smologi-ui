@@ -13,8 +13,8 @@ export declare function recommendedLayoutFor(defs: readonly WidgetDef[]): Layout
 export declare function hasShownItems(layout: readonly LayoutItem[], hiddenIds?: ReadonlySet<string>): boolean;
 /**
  * 保存値（壊れていてもよい）を定義に合わせる。
- * 未知 id は捨てる／重複は最初のものだけ／足りない id は既定で末尾／on が真偽値でなければ既定／
- * size と旧 w の両方を読む（size 優先）。選べないサイズは snapSize で寄せる。
+ * 未知 id は捨てる／重複は最初のものだけ／足りない id は既定で末尾（insertAtTopIfMissing は先頭に on）／on が真偽値でなければ既定／
+ * size と旧 w の両方を読む（size 優先）。選べないサイズは def.sizeMap の読み替え → なければ snapSize で寄せる。
  */
 export declare function normalizeItems(defs: readonly WidgetDef[], raw: unknown): LayoutItem[];
 export declare function visibleItems<T extends LayoutItem>(layout: readonly T[]): T[];

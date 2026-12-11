@@ -1,18 +1,7 @@
+import { type ReactNode } from 'react';
 import type { LayoutItem, WidgetDef, WidgetSize } from './types';
-export interface WidgetGridClassNames {
-    /** タイルの枠（ガラス・角丸・影）。 */
-    frame: string;
-    /** 編集中のタイルに足すクラス（枠線の色など）。 */
-    editing?: string;
-    /** 「−」ボタン。 */
-    minus?: string;
-    /** サイズボタン。 */
-    sizeButton?: string;
-    /** 末尾の破線タイル。 */
-    addTile?: string;
-    /** ドラッグ中に指に付く代役。 */
-    ghost?: string;
-}
+import { type WidgetGridClassNames, type WidgetRemoveButtonArgs } from './widget-grid-classes';
+export type { WidgetGridClassNames, WidgetRemoveButtonArgs } from './widget-grid-classes';
 export interface WidgetGridProps {
     /** 表示するウィジェットだけ、並び順どおり。 */
     items: LayoutItem[];
@@ -28,6 +17,8 @@ export interface WidgetGridProps {
     onEscape?: () => void;
     classNames?: WidgetGridClassNames;
     emptyContent?: React.ReactNode;
+    /** 「外す」ボタンを自前で描く（未指定は「−」の文字の丸ボタン）。 */
+    renderRemoveButton?: (args: WidgetRemoveButtonArgs) => ReactNode;
 }
-export declare function WidgetGrid({ items, getDef, editing, renderWidget, onReorder, onRemove, onCycleSize, onAdd, onEscape, classNames, emptyContent, }: WidgetGridProps): import("react").JSX.Element;
+export declare function WidgetGrid({ items, getDef, editing, renderWidget, onReorder, onRemove, onCycleSize, onAdd, onEscape, classNames, emptyContent, renderRemoveButton, }: WidgetGridProps): import("react").JSX.Element;
 //# sourceMappingURL=WidgetGrid.d.ts.map

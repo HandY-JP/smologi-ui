@@ -51,8 +51,8 @@ export function hasShownItems(layout: readonly LayoutItem[], hiddenIds?: Readonl
 
 /**
  * 保存値（壊れていてもよい）を定義に合わせる。
- * 未知 id は捨てる／重複は最初のものだけ／足りない id は既定で末尾／on が真偽値でなければ既定／
- * size と旧 w の両方を読む（size 優先）。選べないサイズは snapSize で寄せる。
+ * 未知 id は捨てる／重複は最初のものだけ／足りない id は既定で末尾（insertAtTopIfMissing は先頭に on）／on が真偽値でなければ既定／
+ * size と旧 w の両方を読む（size 優先）。選べないサイズは def.sizeMap の読み替え → なければ snapSize で寄せる。
  */
 export function normalizeItems(defs: readonly WidgetDef[], raw: unknown): LayoutItem[] {
   if (!Array.isArray(raw)) return defaultLayoutFor(defs);
@@ -69,13 +69,14 @@ export function normalizeItems(defs: readonly WidgetDef[], raw: unknown): Layout
     result.push({
       id,
       on: typeof on === 'boolean' ? on : def.defaultOn,
-      size: snapSize(def.sizes, desired),
+      size: def.sizes.includes(desired) ? desired : def.sizeMap?.[desired] ?? snapSize(def.sizes, desired),
     });
   }
-  for (const d of defs) {
-    if (!seen.has(d.id)) result.push({ id: d.id, on: d.defaultOn, size: d.defaultSize });
-  }
-  return result;
+  // 保存に無い id: 通常は既定の on/off で末尾へ。insertAtTopIfMissing は先頭へ on で（定義の並び順を保つ）。
+  const missing = defs.filter((d) => !seen.has(d.id));
+  const top = missing.filter((d) => d.insertAtTopIfMissing).map((d) => ({ id: d.id, on: true, size: d.defaultSize }));
+  const tail = missing.filter((d) => !d.insertAtTopIfMissing).map((d) => ({ id: d.id, on: d.defaultOn, size: d.defaultSize }));
+  return [...top, ...result, ...tail];
 }
 
 export function visibleItems<T extends LayoutItem>(layout: readonly T[]): T[] {

@@ -4,7 +4,7 @@
 // - 並べ替えは @dnd-kit/core（MouseSensor/TouchSensor/KeyboardSensor。タッチは長押し 200ms 後に掴み、それまではページをスクロールできる）。下書きは呼び出し側（useLayoutEditor）が持つ。
 // - タイルの要素型・入れ子は編集の ON/OFF で変えない（中身の状態＝フィードの途中経過などが作り直されて飛ぶのを防ぐ）。
 //   編集中は中身を inert + pointer-events-none にするだけ。
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -20,41 +20,14 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { GRID_CLASS, SIZE_LABEL, sizeClassFor } from './sizes';
+import { TEXT } from '../lib/typography';
+import { GRID_CLASS, SIZE_LABEL, sizeClassFor, sizeHeightPx } from './sizes';
 import type { LayoutItem, WidgetDef, WidgetSize } from './types';
+import { DEFAULT_CLASSES, STOP_DRAG, type WidgetGridClassNames, type WidgetRemoveButtonArgs } from './widget-grid-classes';
+
+export type { WidgetGridClassNames, WidgetRemoveButtonArgs } from './widget-grid-classes';
 
 const REMEASURE_MS = 80;
-
-export interface WidgetGridClassNames {
-  /** タイルの枠（ガラス・角丸・影）。 */
-  frame: string;
-  /** 編集中のタイルに足すクラス（枠線の色など）。 */
-  editing?: string;
-  /** 「−」ボタン。 */
-  minus?: string;
-  /** サイズボタン。 */
-  sizeButton?: string;
-  /** 末尾の破線タイル。 */
-  addTile?: string;
-  /** ドラッグ中に指に付く代役。 */
-  ghost?: string;
-}
-
-/** ボタン上の押下をドラッグ開始（Mouse/Touch/Pointer センサー）に渡さない。 */
-const STOP_DRAG = {
-  onPointerDown: (e: { stopPropagation(): void }) => e.stopPropagation(),
-  onMouseDown: (e: { stopPropagation(): void }) => e.stopPropagation(),
-  onTouchStart: (e: { stopPropagation(): void }) => e.stopPropagation(),
-};
-
-const DEFAULT_CLASSES: Required<WidgetGridClassNames> = {
-  frame: 'rounded-[18px] border',
-  editing: '',
-  minus: 'bg-black/70 text-white',
-  sizeButton: 'bg-black/10',
-  addTile: 'border-2 border-dashed rounded-[18px]',
-  ghost: 'rounded-[18px] border bg-black/10 backdrop-blur',
-};
 
 function Tile({
   item,
@@ -65,6 +38,7 @@ function Tile({
   node,
   onRemove,
   onCycleSize,
+  renderRemoveButton,
 }: {
   item: LayoutItem;
   def: WidgetDef;
@@ -73,6 +47,7 @@ function Tile({
   node: React.ReactNode;
   onRemove: (id: string) => void;
   onCycleSize: (id: string) => void;
+  renderRemoveButton?: (args: WidgetRemoveButtonArgs) => ReactNode;
 }) {
   const { id, size } = item;
   const { attributes, listeners, setNodeRef: setDragRef, setActivatorNodeRef, isDragging } = useDraggable({ id, disabled: !editing });
@@ -115,22 +90,26 @@ function Tile({
       </div>
       {editing && (
         <>
-          <button
-            type="button"
-            aria-label={`${def.title}を外す`}
-            {...STOP_DRAG}
-            onClick={() => onRemove(id)}
-            className={`absolute -left-2 -top-2 z-20 grid h-[26px] w-[26px] cursor-pointer place-items-center rounded-full text-[18px] leading-none shadow-[0_2px_6px_rgba(0,0,0,0.25)] ${classes.minus}`}
-          >
-            −
-          </button>
+          {renderRemoveButton ? (
+            renderRemoveButton({ label: `${def.title}を外す`, onClick: () => onRemove(id), className: classes.minus, stopDrag: STOP_DRAG })
+          ) : (
+            <button
+              type="button"
+              aria-label={`${def.title}を外す`}
+              {...STOP_DRAG}
+              onClick={() => onRemove(id)}
+              className={`absolute -left-2 -top-2 z-20 grid h-[26px] w-[26px] cursor-pointer place-items-center rounded-full text-[18px] leading-none shadow-[0_2px_6px_rgba(0,0,0,0.25)] ${classes.minus}`}
+            >
+              −
+            </button>
+          )}
           {def.sizes.length > 1 && (
             <button
               type="button"
               aria-label={`${def.title}のサイズを変える（現在: ${SIZE_LABEL[size]}）`}
               {...STOP_DRAG}
               onClick={() => onCycleSize(id)}
-              className={`absolute right-2.5 top-2.5 z-20 inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-[12px] leading-[18px] ${classes.sizeButton}`}
+              className={`absolute right-2.5 top-2.5 z-20 inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 ${TEXT.note} ${classes.sizeButton}`}
             >
               サイズ: {SIZE_LABEL[size]}
             </button>
@@ -167,6 +146,8 @@ export interface WidgetGridProps {
   onEscape?: () => void;
   classNames?: WidgetGridClassNames;
   emptyContent?: React.ReactNode;
+  /** 「外す」ボタンを自前で描く（未指定は「−」の文字の丸ボタン）。 */
+  renderRemoveButton?: (args: WidgetRemoveButtonArgs) => ReactNode;
 }
 
 export function WidgetGrid({
@@ -181,6 +162,7 @@ export function WidgetGrid({
   onEscape,
   classNames,
   emptyContent,
+  renderRemoveButton,
 }: WidgetGridProps) {
   const classes = { ...DEFAULT_CLASSES, ...classNames } as Required<WidgetGridClassNames>;
   const busyRef = useRef(false);
@@ -229,6 +211,7 @@ export function WidgetGrid({
 
   const ids = items.map((i) => i.id);
   const activeDef = activeId ? getDef(activeId) : undefined;
+  const activeItem = activeId ? items.find((i) => i.id === activeId) : undefined;
 
   if (items.length === 0 && !editing) return <>{emptyContent}</>;
 
@@ -257,11 +240,12 @@ export function WidgetGrid({
               node={renderWidget(item.id, item.size)}
               onRemove={onRemove}
               onCycleSize={onCycleSize}
+              renderRemoveButton={renderRemoveButton}
             />
           );
         })}
         {editing && (
-          <button type="button" onClick={onAdd} className={`grid place-items-center text-[15px] leading-[22px] min-[821px]:col-span-4 ${classes.addTile}`}>
+          <button type="button" onClick={onAdd} className={`grid place-items-center ${TEXT.item} min-[821px]:col-span-4 ${classes.addTile}`}>
             ＋ ウィジェットを追加
           </button>
         )}
@@ -269,10 +253,10 @@ export function WidgetGrid({
       <DragOverlay dropAnimation={{ duration: 200, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' }}>
         {activeId && activeDef ? (
           <div
-            className={`cursor-grabbing px-4 pt-3 shadow-[0_24px_48px_rgba(0,0,0,0.28)] ${classes.ghost}`}
-            style={{ width: activeSize.width, height: Math.min(activeSize.height, 220) }}
+            className={`cursor-grabbing px-4 pt-3 ${classes.ghostShadow} ${classes.ghost}`}
+            style={{ width: activeSize.width, height: Math.min(activeSize.height, activeItem ? sizeHeightPx(activeItem.size, activeDef.rows) : 220) }}
           >
-            <p className="text-[13px] leading-[20px] font-semibold">{activeDef.title}</p>
+            <p className={`${TEXT.label} font-semibold`}>{activeDef.title}</p>
             <div className="mt-3 space-y-2 opacity-30">
               <div className="h-3 w-3/4 rounded bg-current" />
               <div className="h-3 w-1/2 rounded bg-current" />

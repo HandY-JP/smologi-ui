@@ -14,21 +14,10 @@ import {
   useSensor,
   useSensors
 } from "@dnd-kit/core";
-import { GRID_CLASS, SIZE_LABEL, sizeClassFor } from "./sizes.js";
+import { TEXT } from "../lib/typography.js";
+import { GRID_CLASS, SIZE_LABEL, sizeClassFor, sizeHeightPx } from "./sizes.js";
+import { DEFAULT_CLASSES, STOP_DRAG } from "./widget-grid-classes.js";
 const REMEASURE_MS = 80;
-const STOP_DRAG = {
-  onPointerDown: (e) => e.stopPropagation(),
-  onMouseDown: (e) => e.stopPropagation(),
-  onTouchStart: (e) => e.stopPropagation()
-};
-const DEFAULT_CLASSES = {
-  frame: "rounded-[18px] border",
-  editing: "",
-  minus: "bg-black/70 text-white",
-  sizeButton: "bg-black/10",
-  addTile: "border-2 border-dashed rounded-[18px]",
-  ghost: "rounded-[18px] border bg-black/10 backdrop-blur"
-};
 function Tile({
   item,
   def,
@@ -36,7 +25,8 @@ function Tile({
   classes,
   node,
   onRemove,
-  onCycleSize
+  onCycleSize,
+  renderRemoveButton
 }) {
   const { id, size } = item;
   const { attributes, listeners, setNodeRef: setDragRef, setActivatorNodeRef, isDragging } = useDraggable({ id, disabled: !editing });
@@ -74,7 +64,7 @@ function Tile({
           }
         ),
         editing && /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx(
+          renderRemoveButton ? renderRemoveButton({ label: `${def.title}\u3092\u5916\u3059`, onClick: () => onRemove(id), className: classes.minus, stopDrag: STOP_DRAG }) : /* @__PURE__ */ jsx(
             "button",
             {
               type: "button",
@@ -92,7 +82,7 @@ function Tile({
               "aria-label": `${def.title}\u306E\u30B5\u30A4\u30BA\u3092\u5909\u3048\u308B\uFF08\u73FE\u5728: ${SIZE_LABEL[size]}\uFF09`,
               ...STOP_DRAG,
               onClick: () => onCycleSize(id),
-              className: `absolute right-2.5 top-2.5 z-20 inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-[12px] leading-[18px] ${classes.sizeButton}`,
+              className: `absolute right-2.5 top-2.5 z-20 inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 ${TEXT.note} ${classes.sizeButton}`,
               children: [
                 "\u30B5\u30A4\u30BA: ",
                 SIZE_LABEL[size]
@@ -124,7 +114,8 @@ function WidgetGrid({
   onAdd,
   onEscape,
   classNames,
-  emptyContent
+  emptyContent,
+  renderRemoveButton
 }) {
   const classes = { ...DEFAULT_CLASSES, ...classNames };
   const busyRef = useRef(false);
@@ -168,6 +159,7 @@ function WidgetGrid({
   };
   const ids = items.map((i) => i.id);
   const activeDef = activeId ? getDef(activeId) : void 0;
+  const activeItem = activeId ? items.find((i) => i.id === activeId) : void 0;
   if (items.length === 0 && !editing) return /* @__PURE__ */ jsx(Fragment, { children: emptyContent });
   return /* @__PURE__ */ jsxs(
     DndContext,
@@ -194,20 +186,21 @@ function WidgetGrid({
                 classes,
                 node: renderWidget(item.id, item.size),
                 onRemove,
-                onCycleSize
+                onCycleSize,
+                renderRemoveButton
               },
               item.id
             );
           }),
-          editing && /* @__PURE__ */ jsx("button", { type: "button", onClick: onAdd, className: `grid place-items-center text-[15px] leading-[22px] min-[821px]:col-span-4 ${classes.addTile}`, children: "\uFF0B \u30A6\u30A3\u30B8\u30A7\u30C3\u30C8\u3092\u8FFD\u52A0" })
+          editing && /* @__PURE__ */ jsx("button", { type: "button", onClick: onAdd, className: `grid place-items-center ${TEXT.item} min-[821px]:col-span-4 ${classes.addTile}`, children: "\uFF0B \u30A6\u30A3\u30B8\u30A7\u30C3\u30C8\u3092\u8FFD\u52A0" })
         ] }),
         /* @__PURE__ */ jsx(DragOverlay, { dropAnimation: { duration: 200, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" }, children: activeId && activeDef ? /* @__PURE__ */ jsxs(
           "div",
           {
-            className: `cursor-grabbing px-4 pt-3 shadow-[0_24px_48px_rgba(0,0,0,0.28)] ${classes.ghost}`,
-            style: { width: activeSize.width, height: Math.min(activeSize.height, 220) },
+            className: `cursor-grabbing px-4 pt-3 ${classes.ghostShadow} ${classes.ghost}`,
+            style: { width: activeSize.width, height: Math.min(activeSize.height, activeItem ? sizeHeightPx(activeItem.size, activeDef.rows) : 220) },
             children: [
-              /* @__PURE__ */ jsx("p", { className: "text-[13px] leading-[20px] font-semibold", children: activeDef.title }),
+              /* @__PURE__ */ jsx("p", { className: `${TEXT.label} font-semibold`, children: activeDef.title }),
               /* @__PURE__ */ jsxs("div", { className: "mt-3 space-y-2 opacity-30", children: [
                 /* @__PURE__ */ jsx("div", { className: "h-3 w-3/4 rounded bg-current" }),
                 /* @__PURE__ */ jsx("div", { className: "h-3 w-1/2 rounded bg-current" }),

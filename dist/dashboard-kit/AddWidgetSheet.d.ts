@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import type { WidgetPreview } from './types';
 export interface AddWidgetCandidate {
     id: string;
@@ -5,14 +6,14 @@ export interface AddWidgetCandidate {
     description?: string;
     /** true なら選べない（Plus 未契約など）。 */
     disabled?: boolean;
+    /** 追加済み。押せないが見本は見えたまま、チェックと「追加済み」を出す（disabled より優先）。 */
+    added?: boolean;
+    /** 小さな見本の種類（未指定は 'stats'）。 */
+    preview?: WidgetPreview;
     /** 候補に付ける小さなバッジ（例: 「Plus」）。 */
     badge?: string;
     /** true なら「おすすめ」の小さなタグを付ける。 */
     recommended?: boolean;
-    /** true なら追加済み。押せないが見本は見えたまま、チェックと「追加済み」を出す。 */
-    added?: boolean;
-    /** 見本の種類（未指定は 'stats'）。 */
-    preview?: WidgetPreview;
 }
 export interface AddWidgetSheetProps {
     open: boolean;
@@ -46,6 +47,10 @@ export interface AddWidgetSheetProps {
     footerClassName?: string;
     /** 選択中の候補に足すクラス。 */
     selectedClassName?: string;
+    /** 閉じ方。'x'（既定）= PC 幅の右上に ×、フッターは複数選択のときだけ。'later' = × なし、どちらの形でも下に cancelLabel。 */
+    closeStyle?: 'x' | 'later';
+    /** 「追加済み」の前に出すチェック（既定は細い線のチェック。11px）。 */
+    addedIcon?: ReactNode;
 }
-export declare function AddWidgetSheet({ open, candidates, onPick, onClose, sheetClassName, modalClassName, candidateClassName, scrimClassName, multiple, onPickMany, title, hint, confirmLabel, cancelLabel, footerButtonClassName, footerPrimaryClassName, selectedClassName, footerClassName, }: AddWidgetSheetProps): import("react").ReactPortal | null;
+export declare function AddWidgetSheet({ open, candidates, onPick, onClose, sheetClassName, modalClassName, candidateClassName, scrimClassName, multiple, onPickMany, title, hint, confirmLabel, cancelLabel, footerButtonClassName, footerPrimaryClassName, selectedClassName, footerClassName, closeStyle, addedIcon, }: AddWidgetSheetProps): import("react").ReactPortal | null;
 //# sourceMappingURL=AddWidgetSheet.d.ts.map

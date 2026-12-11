@@ -54,13 +54,13 @@ function normalizeItems(defs, raw) {
     result.push({
       id,
       on: typeof on === "boolean" ? on : def.defaultOn,
-      size: snapSize(def.sizes, desired)
+      size: def.sizes.includes(desired) ? desired : def.sizeMap?.[desired] ?? snapSize(def.sizes, desired)
     });
   }
-  for (const d of defs) {
-    if (!seen.has(d.id)) result.push({ id: d.id, on: d.defaultOn, size: d.defaultSize });
-  }
-  return result;
+  const missing = defs.filter((d) => !seen.has(d.id));
+  const top = missing.filter((d) => d.insertAtTopIfMissing).map((d) => ({ id: d.id, on: true, size: d.defaultSize }));
+  const tail = missing.filter((d) => !d.insertAtTopIfMissing).map((d) => ({ id: d.id, on: d.defaultOn, size: d.defaultSize }));
+  return [...top, ...result, ...tail];
 }
 function visibleItems(layout) {
   return layout.filter((i) => i.on);
