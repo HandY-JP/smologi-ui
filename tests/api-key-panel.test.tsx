@@ -1,6 +1,10 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ApiKeyPanel } from '../src/components/api-keys/ApiKeyPanel';
+import { ApiKeyIssueDialog } from '../src/components/api-keys/ApiKeyIssueDialog';
 import { apiKeyCurlExample, apiKeyTargetsLabel, formatApiKeyLastUsed } from '../src/components/api-keys/format';
 import type { ApiKeyData, ApiKeyPanelCopy, ApiKeyRow } from '../src/components/api-keys/types';
 
@@ -46,6 +50,23 @@ describe('ApiKeyPanel', () => {
     const five = Array.from({ length: 5 }, (_, i) => row({ id: `k${i}` }));
     expect(render(data({ keys: five }))).toMatch(/disabled=""[^>]*title="有効なキーは 5 本まで/);
     expect(render(data({ blocked: { reason: 'company_off', message: 'オフです' } }))).toContain('オフです');
+  });
+});
+
+describe('ApiKeyIssueDialog', () => {
+  const dialog = (c: ApiKeyPanelCopy) => {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    act(() => root.render(<ApiKeyIssueDialog open targets={[{ id: 'c1', name: 'A 社' }]} canWrite={false} copy={c} onIssue={async () => ({ key: 'k' })} onClose={() => {}} />));
+    const text = document.body.textContent ?? '';
+    act(() => root.unmount());
+    el.remove();
+    return text;
+  };
+  it('読むだけのアプリは「できること」を出さない', () => {
+    expect(dialog(copy)).toContain('読む＋変更');
+    expect(dialog({ ...copy, readOnly: true })).not.toContain('読む＋変更');
   });
 });
 

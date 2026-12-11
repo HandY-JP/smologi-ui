@@ -96,7 +96,7 @@ function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onClose }) 
           /* @__PURE__ */ jsx("span", { className: LABEL, children: "\u540D\u524D\uFF08\u3042\u3068\u3067\u898B\u5206\u3051\u308B\u305F\u3081\uFF09" }),
           /* @__PURE__ */ jsx("input", { className: "sm-field w-full", value: name, maxLength: 60, placeholder: "\u4F8B: \u58F2\u4E0A\u306E\u96C6\u8A08\u30B7\u30FC\u30C8", onChange: (e) => setName(e.target.value) })
         ] }),
-        /* @__PURE__ */ jsxs("div", { children: [
+        copy.readOnly ? null : /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("span", { className: LABEL, children: "\u3067\u304D\u308B\u3053\u3068" }),
           /* @__PURE__ */ jsx(
             Segment,

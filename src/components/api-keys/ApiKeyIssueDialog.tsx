@@ -41,7 +41,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
   open: boolean;
   targets: ApiKeyTarget[];
   canWrite: boolean;
-  copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote'>;
+  copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote' | 'readOnly'>;
   onIssue: (input: ApiKeyIssueInput) => Promise<{ key: string } | { error: string }>;
   onClose: () => void;
 }) {
@@ -108,6 +108,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
           <span className={LABEL}>名前（あとで見分けるため）</span>
           <input className="sm-field w-full" value={name} maxLength={60} placeholder="例: 売上の集計シート" onChange={(e) => setName(e.target.value)} />
         </label>
+        {copy.readOnly ? null : (
         <div>
           <span className={LABEL}>できること</span>
           <Segment
@@ -121,6 +122,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
           />
           {write === 'write' ? <p className={`m-0 mt-1.5 ${TEXT.note} text-ink-muted`}>{copy.writeNote}</p> : null}
         </div>
+        )}
         {targets.length > 1 ? (
           <fieldset className="m-0 border-0 p-0">
             <legend className={LABEL}>{copy.target}</legend>

@@ -3,7 +3,7 @@ export declare function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIss
     open: boolean;
     targets: ApiKeyTarget[];
     canWrite: boolean;
-    copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote'>;
+    copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote' | 'readOnly'>;
     onIssue: (input: ApiKeyIssueInput) => Promise<{
         key: string;
     } | {

@@ -61,5 +61,7 @@ export interface ApiKeyPanelCopy {
     writeDisabledHint: string;
     /** 「読む＋変更」を選んだときの注意。 */
     writeNote: string;
+    /** 読むだけのアプリ（B2B）。発行のポップアップに「できること」を出さない（キーはいつも読むだけ）。 */
+    readOnly?: boolean;
 }
 //# sourceMappingURL=types.d.ts.map
