@@ -138,6 +138,7 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
           {apiKeyCurlExample(copy.origin, copy.example.tool, copy.example.args)}
         </pre>
         <div className="mt-3 flex flex-wrap gap-2">
+          <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}/api/v1/docs.md`} target="_blank" rel="noreferrer">説明書を開く</a>
           <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}/api/v1/openapi.json`} target="_blank" rel="noreferrer">仕様書（OpenAPI）</a>
         </div>
         <p className={`m-0 mt-3 ${TEXT.note} text-ink-muted`}>{copy.note}</p>

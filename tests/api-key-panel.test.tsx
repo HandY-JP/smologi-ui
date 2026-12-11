@@ -31,6 +31,8 @@ describe('ApiKeyPanel', () => {
     expect(html).toContain('smk_s_Ab3d…');
     expect(html).toContain('https://seller.example.test/api/v1/tools/get_sales_profit');
     expect(html).toContain('https://seller.example.test/api/v1/openapi.json');
+    expect(html).toContain('https://seller.example.test/api/v1/docs.md');
+    expect(html).toContain('説明書を開く');
     expect(html).toContain('店舗1つあたり 1,000 回');
   });
   it('オーナーでなければ発行・止めるのボタンを出さない', () => {

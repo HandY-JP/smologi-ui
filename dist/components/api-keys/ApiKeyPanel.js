@@ -103,7 +103,10 @@ function ApiKeyPanel({ data, copy, onIssue, onRevoke }) {
     ),
     /* @__PURE__ */ jsxs(Card, { title: "\u4F7F\u3044\u65B9", lead: "\u30AD\u30FC\u3092\u4ED8\u3051\u3066\u547C\u3073\u51FA\u3057\u307E\u3059\u3002\u4F7F\u3048\u308B\u9053\u5177\u3068\u9805\u76EE\u306F AI\u63A5\u7D9A\u3068\u540C\u3058\u3067\u3059\u3002", children: [
       /* @__PURE__ */ jsx("pre", { className: `m-0 mt-3 overflow-x-auto rounded-[10px] bg-surface-muted px-3 py-2.5 font-mono ${TEXT.note} text-ink`, children: apiKeyCurlExample(copy.origin, copy.example.tool, copy.example.args) }),
-      /* @__PURE__ */ jsx("div", { className: "mt-3 flex flex-wrap gap-2", children: /* @__PURE__ */ jsx("a", { className: "sm-btn sm-btn-secondary sm-btn-sm no-underline", href: `${copy.origin}/api/v1/openapi.json`, target: "_blank", rel: "noreferrer", children: "\u4ED5\u69D8\u66F8\uFF08OpenAPI\uFF09" }) }),
+      /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsx("a", { className: "sm-btn sm-btn-secondary sm-btn-sm no-underline", href: `${copy.origin}/api/v1/docs.md`, target: "_blank", rel: "noreferrer", children: "\u8AAC\u660E\u66F8\u3092\u958B\u304F" }),
+        /* @__PURE__ */ jsx("a", { className: "sm-btn sm-btn-secondary sm-btn-sm no-underline", href: `${copy.origin}/api/v1/openapi.json`, target: "_blank", rel: "noreferrer", children: "\u4ED5\u69D8\u66F8\uFF08OpenAPI\uFF09" })
+      ] }),
       /* @__PURE__ */ jsx("p", { className: `m-0 mt-3 ${TEXT.note} text-ink-muted`, children: copy.note })
     ] }),
     issuing ? /* @__PURE__ */ jsx(ApiKeyIssueDialog, { open: true, targets: data.stores, canWrite: data.canWrite, copy, onIssue, onClose: () => setIssuing(false) }) : null,

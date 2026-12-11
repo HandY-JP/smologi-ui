@@ -509,6 +509,7 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
   通信はアプリ側（`onIssue`・`onRevoke`）、言葉はアプリごとに `copy`（対象の呼び名「店舗／会社」・見本の道具・注意書き）。
   データの形は `ApiKeyData`（アプリの `GET …/api-keys` の返事）。対象が 1 つのアプリ（スモロジ・B2B）は対象の列と選ぶ欄を出さない。
 - `copy.readOnly`（読むだけのアプリ＝B2B）: 発行のポップアップに「できること」を出さない。
+- 「使い方」に「説明書を開く」（`{origin}/api/v1/docs.md`。アプリの公開 API の はじめに）と「仕様書（OpenAPI）」。
 - **useApiKeys(api, enabled)**（追加）: 一覧・発行・止めるの通信（`GET/POST {api}`・`DELETE {api}/{id}`。404 は「閉じている」で `state.status='off'`）。`ApiKeyPanel` の `onIssue`・`onRevoke` にそのまま渡せる。
 - 既定が変わるものはなし（足すだけ）。
 
