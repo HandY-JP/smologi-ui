@@ -37,7 +37,10 @@ describe('ApiKeyPanel', () => {
   });
   it('対象が 1 つのアプリは対象の列を出さない', () => {
     expect(render(data())).toContain('>店舗<');
-    expect(render(data({ stores: [{ id: 'c1', name: 'A 社' }] }), { ...copy, target: '会社' })).not.toContain('>会社<');
+    const one = render(data({ stores: [{ id: 'c1', name: 'A 社' }] }), { ...copy, target: '会社' });
+    expect(one).not.toContain('>会社<');
+    expect(one).toContain('1日の上限は 1,000 回です');
+    expect(one).not.toContain('あたり');
   });
   it('有効なキーが上限なら発行できない・理由があればそれを出す', () => {
     const five = Array.from({ length: 5 }, (_, i) => row({ id: `k${i}` }));

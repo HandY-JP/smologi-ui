@@ -95,11 +95,8 @@ function ApiKeyPanel({ data, copy, onIssue, onRevoke }) {
           keys.length > 0 ? /* @__PURE__ */ jsxs("p", { className: `m-0 mt-3.5 ${TEXT.label} text-ink-muted`, children: [
             "\u4ECA\u65E5\u306E API \u306E\u5229\u7528 ",
             /* @__PURE__ */ jsx("b", { className: "tabular-nums text-ink", children: formatApiKeyCount(data.today) }),
-            " \u56DE\u30021\u65E5\u306E\u4E0A\u9650\u306F\u3001\u547C\u3073\u51FA\u3057\u305F\u30AD\u30FC\u306E",
-            copy.target,
-            "1\u3064\u3042\u305F\u308A ",
-            formatApiKeyCount(data.perStorePerDay),
-            " \u56DE\u3067\u3059\uFF08\u4F1A\u793E\u3067\u5408\u8A08\u3057\u3066\u6570\u3048\u307E\u3059\u3002\u65E5\u672C\u6642\u9593 0\u6642\u306B\u623B\u308A\u307E\u3059\u3002AI\u63A5\u7D9A\u306E\u56DE\u6570\u3068\u306F\u5225\u3067\u3059\uFF09\u3002"
+            " \u56DE\u3002",
+            showTargets ? `1\u65E5\u306E\u4E0A\u9650\u306F\u3001\u547C\u3073\u51FA\u3057\u305F\u30AD\u30FC\u306E${copy.target}1\u3064\u3042\u305F\u308A ${formatApiKeyCount(data.perStorePerDay)} \u56DE\u3067\u3059\uFF08\u4F1A\u793E\u3067\u5408\u8A08\u3057\u3066\u6570\u3048\u307E\u3059\u3002\u65E5\u672C\u6642\u9593 0\u6642\u306B\u623B\u308A\u307E\u3059\u3002AI\u63A5\u7D9A\u306E\u56DE\u6570\u3068\u306F\u5225\u3067\u3059\uFF09\u3002` : `1\u65E5\u306E\u4E0A\u9650\u306F ${formatApiKeyCount(data.perStorePerDay)} \u56DE\u3067\u3059\uFF08\u65E5\u672C\u6642\u9593 0\u6642\u306B\u623B\u308A\u307E\u3059\u3002AI\u63A5\u7D9A\u306E\u56DE\u6570\u3068\u306F\u5225\u3067\u3059\uFF09\u3002`
           ] }) : null
         ]
       }

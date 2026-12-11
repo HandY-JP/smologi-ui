@@ -125,7 +125,10 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
         )}
         {keys.length > 0 ? (
           <p className={`m-0 mt-3.5 ${TEXT.label} text-ink-muted`}>
-            今日の API の利用 <b className="tabular-nums text-ink">{formatApiKeyCount(data.today)}</b> 回。1日の上限は、呼び出したキーの{copy.target}1つあたり {formatApiKeyCount(data.perStorePerDay)} 回です（会社で合計して数えます。日本時間 0時に戻ります。AI接続の回数とは別です）。
+            今日の API の利用 <b className="tabular-nums text-ink">{formatApiKeyCount(data.today)}</b> 回。
+            {showTargets
+              ? `1日の上限は、呼び出したキーの${copy.target}1つあたり ${formatApiKeyCount(data.perStorePerDay)} 回です（会社で合計して数えます。日本時間 0時に戻ります。AI接続の回数とは別です）。`
+              : `1日の上限は ${formatApiKeyCount(data.perStorePerDay)} 回です（日本時間 0時に戻ります。AI接続の回数とは別です）。`}
           </p>
         ) : null}
       </Card>
