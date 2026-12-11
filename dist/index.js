@@ -51,6 +51,7 @@ export * from "./components/CsvColumnMatchStage.js";
 export * from "./components/Modal.js";
 export * from "./components/LargeModal.js";
 export * from "./components/ConfirmDialog.js";
+export * from "./components/api-keys/index.js";
 export * from "./components/ConfirmProvider.js";
 export * from "./components/Toast.js";
 export * from "./components/Tooltip.js";

@@ -52,6 +52,7 @@ export * from './components/CsvColumnMatchStage';
 export * from './components/Modal';
 export * from './components/LargeModal';
 export * from './components/ConfirmDialog';
+export * from './components/api-keys/index';
 export * from './components/ConfirmProvider';
 export * from './components/Toast';
 export * from './components/Tooltip';

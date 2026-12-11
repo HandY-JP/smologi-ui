@@ -77,6 +77,8 @@ export * from './components/CsvColumnMatchStage';
 export * from './components/Modal';
 export * from './components/LargeModal';
 export * from './components/ConfirmDialog';
+// ---- AI接続・API キー（v0.35.0。Seller・スモロジ・B2B の設定 › AI接続） ----
+export * from './components/api-keys/index';
 export * from './components/ConfirmProvider';
 
 // ---- 小物 ----

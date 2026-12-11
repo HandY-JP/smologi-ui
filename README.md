@@ -503,6 +503,13 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.35.0 の変更点（AI接続の API キーのパネル）
+
+- **ApiKeyPanel**（追加）: 設定 › AI接続 の「API キー」と「使い方」の 2 枚のカード＋発行のポップアップ（発行直後にキーを 1 回だけ表示）＋止める確認。
+  通信はアプリ側（`onIssue`・`onRevoke`）、言葉はアプリごとに `copy`（対象の呼び名「店舗／会社」・見本の道具・注意書き）。
+  データの形は `ApiKeyData`（アプリの `GET …/api-keys` の返事）。対象が 1 つのアプリ（スモロジ・B2B）は対象の列と選ぶ欄を出さない。
+- 既定が変わるものはなし（足すだけ）。
+
 ### v0.31.1 の変更点（トーストの関数を作り直さない）
 
 - `useToast()` の戻り値を毎回同じ物にした。これまでは表示のたびに新しい関数になり、`useEffect` の deps に `showSuccess` などを入れた画面でトーストが止まらなくなっていた。アプリ側の書き換えは不要。
