@@ -94,6 +94,10 @@ function useTopbarSearchDock(value, { alwaysDocked = false, slotOverrideId } = {
     blurDock();
     setManualOpen(false);
   }, [docked, hasValue, pastTop, blurDock, requestFocus]);
+  const focusSearch = useCallback(() => {
+    setManualOpen(true);
+    requestFocus();
+  }, [requestFocus]);
   const onFocus = useCallback(() => {
     focusedRef.current = true;
     setFocused(true);
@@ -112,6 +116,7 @@ function useTopbarSearchDock(value, { alwaysDocked = false, slotOverrideId } = {
   return {
     docked,
     toggleFromHeader,
+    focusSearch,
     observeSentinel,
     internal: { slot, setDockNode, setInputNode, onFocus, onBlur, handlesEscape: !alwaysDocked, onEscape }
   };
@@ -133,15 +138,61 @@ function TopbarSearchDock({
   widthClass = "w-[min(26rem,42vw)]",
   widthPx,
   coexistWithTabs = false,
-  slashKeycap = false
+  slashKeycap = false,
+  renderPill,
+  onGlobalSearch
 }) {
   const { docked, internal } = controller;
   const { slot, setDockNode, setInputNode, onFocus, onBlur, handlesEscape, onEscape } = internal;
+  const [pillFocused, setPillFocused] = useState(false);
+  const dockElRef = useRef(null);
+  const setDockRef = useCallback((node) => {
+    dockElRef.current = node;
+    setDockNode(node);
+  }, [setDockNode]);
+  const [suggestionPanelNode, setSuggestionPanelNode] = useState(null);
+  const [suggestionPosition, setSuggestionPosition] = useState(null);
+  const trimmed = value.trim();
+  const showSuggestions = !!onGlobalSearch && pillFocused && trimmed.length > 0;
+  useLayoutEffect(() => {
+    if (!showSuggestions || typeof window === "undefined") return;
+    const MARGIN = 8;
+    const update = () => {
+      const rect = dockElRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const width = rect.width;
+      const left = Math.min(Math.max(MARGIN, rect.left), Math.max(MARGIN, viewportWidth - width - MARGIN));
+      const top = rect.bottom + 4;
+      setSuggestionPosition((prev) => prev && prev.top === top && prev.left === left && prev.width === width ? prev : { top, left, width });
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [showSuggestions]);
   if (!slot || !docked) return null;
-  const runSearch = () => {
-    if (!disabled && !loading) onSearch();
+  const pillProps = {
+    value,
+    onValueChange,
+    onSearch,
+    onCleared,
+    placeholder,
+    inputAriaLabel,
+    loading,
+    dirty,
+    disabled,
+    leadingControl,
+    viewControl,
+    filterControl,
+    widthClass,
+    widthPx,
+    slashKeycap,
+    inputRef: setInputNode
   };
-  const searchTitle = loading ? "\u691C\u7D22\u4E2D" : dirty ? "\u5909\u66F4\u3057\u305F\u6761\u4EF6\u3067\u518D\u691C\u7D22" : "\u691C\u7D22";
   const pill = (
     // topbar-dock-fade: タブ列と入れ替わるときのフェード。ラッパーは必ず flex にする
     // （素の div は display:block になり、中のタブ／ピルが縦に積まれてバーが崩れる）。
@@ -149,83 +200,149 @@ function TopbarSearchDock({
     /* @__PURE__ */ jsx("div", { className: `topbar-dock-fade flex min-w-0 items-center${coexistWithTabs ? " topbar-dock-coexist" : ""}`, children: /* @__PURE__ */ jsx(
       "div",
       {
-        ref: setDockNode,
+        ref: setDockRef,
         className: "flex min-w-0 items-center",
         style: SEARCH_ACCENT_STYLE,
-        onFocusCapture: onFocus,
-        onBlurCapture: onBlur,
+        onFocusCapture: onGlobalSearch ? () => {
+          setPillFocused(true);
+          onFocus();
+        } : onFocus,
+        onBlurCapture: onGlobalSearch ? (event) => {
+          const next = event.relatedTarget;
+          if (!event.currentTarget.contains(next) && !suggestionPanelNode?.contains(next)) setPillFocused(false);
+          onBlur(event);
+        } : onBlur,
         onKeyDown: handlesEscape ? (event) => {
           if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
           event.stopPropagation();
           onEscape();
         } : void 0,
-        children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            style: typeof widthPx === "number" ? { width: widthPx } : void 0,
-            className: `group themed-search-pill relative flex h-11 ${widthClass} items-center rounded-full border bg-gray-50 pr-1.5 transition-colors focus-within:bg-white focus-within:ring-2 ${dirty ? "border-amber-400 focus-within:border-amber-500 focus-within:ring-amber-500/15" : "themed-search-box border-gray-300 focus-within:border-[var(--search-accent)] focus-within:ring-[var(--accent-ring)]"}`,
-            children: [
-              leadingControl && /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx("div", { className: "flex h-full shrink-0 items-center pl-3 pr-1", children: leadingControl }),
-                /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "h-5 w-px shrink-0 bg-gray-300" })
-              ] }),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: runSearch,
-                  disabled: disabled || loading,
-                  title: searchTitle,
-                  "aria-label": searchTitle,
-                  className: `flex h-full w-10 shrink-0 items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${leadingControl ? "" : "rounded-l-full"} ${dirty ? "text-amber-600" : "text-gray-400 hover:text-[var(--search-accent)]"}`,
-                  children: loading ? /* @__PURE__ */ jsx("span", { className: "h-[18px] w-[18px] animate-spin rounded-full border-2 border-current border-t-transparent", "aria-hidden": true }) : /* @__PURE__ */ jsx("svg", { className: "h-[18px] w-[18px]", fill: "none", stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: SEARCH_ICON_PATH }) })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                "input",
-                {
-                  ref: setInputNode,
-                  type: "search",
-                  inputMode: "text",
-                  autoComplete: "off",
-                  autoCorrect: "off",
-                  autoCapitalize: "none",
-                  spellCheck: false,
-                  lang: "ja",
-                  "aria-label": inputAriaLabel ?? placeholder,
-                  value,
-                  onChange: (event) => {
-                    const next = event.target.value.replace(/\r?\n/g, " ");
-                    onValueChange(next);
-                    if (next.length === 0 && value.length > 0) onCleared?.();
-                  },
-                  onKeyDown: (event) => {
-                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    runSearch();
-                  },
-                  placeholder,
-                  className: "sm-touch-text h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-gray-900 outline-none placeholder:text-gray-400"
-                }
-              ),
-              slashKeycap && /* @__PURE__ */ jsx(
-                "kbd",
-                {
-                  "aria-hidden": "true",
-                  className: "mr-1.5 flex h-[18px] w-5 shrink-0 items-center justify-center rounded border border-gray-300 text-[11px] leading-[16px] font-medium text-gray-400 group-focus-within:hidden",
-                  children: "/"
-                }
-              ),
-              viewControl,
-              /* @__PURE__ */ jsx(FilterChipsHostProvider, { host: null, children: /* @__PURE__ */ jsx(CollapsedFilterTriggerProvider, { collapsed: true, children: filterControl }) })
-            ]
-          }
-        )
+        children: renderPill ? renderPill(pillProps) : /* @__PURE__ */ jsx(DefaultTopbarSearchPill, { ...pillProps })
       }
     ) })
   );
-  return createPortal(pill, slot);
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    createPortal(pill, slot),
+    showSuggestions && suggestionPosition && typeof document !== "undefined" && createPortal(
+      /* @__PURE__ */ jsx(
+        "div",
+        {
+          ref: setSuggestionPanelNode,
+          className: "themed-popover-panel fixed z-[80] overflow-hidden rounded-xl border border-line bg-surface py-1 text-left shadow-lg",
+          style: { top: suggestionPosition.top, left: suggestionPosition.left, width: suggestionPosition.width },
+          children: /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onMouseDown: (event) => event.preventDefault(),
+              onClick: () => onGlobalSearch?.(trimmed),
+              className: "flex w-full items-center gap-2 px-3 py-2 text-left text-body text-ink hover:bg-surface-subtle",
+              children: [
+                /* @__PURE__ */ jsx("svg", { className: "h-4 w-4 shrink-0 text-ink-muted", fill: "none", stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: SEARCH_ICON_PATH }) }),
+                /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1 truncate", children: [
+                  "\u300C",
+                  trimmed,
+                  "\u300D\u3092\u5168\u4F53\u3067\u63A2\u3059"
+                ] }),
+                /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "shrink-0 text-note text-ink-muted", children: "\u2318K \u2192" })
+              ]
+            }
+          )
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+function DefaultTopbarSearchPill({
+  value,
+  onValueChange,
+  onSearch,
+  onCleared,
+  placeholder,
+  inputAriaLabel,
+  loading,
+  dirty,
+  disabled,
+  leadingControl,
+  viewControl,
+  filterControl,
+  widthClass,
+  widthPx,
+  slashKeycap,
+  inputRef
+}) {
+  const runSearch = () => {
+    if (!disabled && !loading) onSearch();
+  };
+  const searchTitle = loading ? "\u691C\u7D22\u4E2D" : dirty ? "\u5909\u66F4\u3057\u305F\u6761\u4EF6\u3067\u518D\u691C\u7D22" : "\u691C\u7D22";
+  return (
+    // themed-search-pill: ダークで input の一括指定（背景 #0f172a）がピルの丸い面に
+    // 四角く乗るのを防ぐフック（globals.css）。面はこのピル側だけが持つ。
+    /* @__PURE__ */ jsxs(
+      "div",
+      {
+        style: typeof widthPx === "number" ? { width: widthPx } : void 0,
+        className: `group themed-search-pill relative flex h-11 ${widthClass} items-center rounded-full border bg-gray-50 pr-1.5 transition-colors focus-within:bg-white focus-within:ring-2 ${dirty ? "border-amber-400 focus-within:border-amber-500 focus-within:ring-amber-500/15" : "themed-search-box border-gray-300 focus-within:border-[var(--search-accent)] focus-within:ring-[var(--accent-ring)]"}`,
+        children: [
+          leadingControl && /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx("div", { className: "flex h-full shrink-0 items-center pl-3 pr-1", children: leadingControl }),
+            /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "h-5 w-px shrink-0 bg-gray-300" })
+          ] }),
+          /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              onClick: runSearch,
+              disabled: disabled || loading,
+              title: searchTitle,
+              "aria-label": searchTitle,
+              className: `flex h-full w-10 shrink-0 items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${leadingControl ? "" : "rounded-l-full"} ${dirty ? "text-amber-600" : "text-gray-400 hover:text-[var(--search-accent)]"}`,
+              children: loading ? /* @__PURE__ */ jsx("span", { className: "h-[18px] w-[18px] animate-spin rounded-full border-2 border-current border-t-transparent", "aria-hidden": true }) : /* @__PURE__ */ jsx("svg", { className: "h-[18px] w-[18px]", fill: "none", stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: SEARCH_ICON_PATH }) })
+            }
+          ),
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              ref: inputRef,
+              type: "search",
+              inputMode: "text",
+              autoComplete: "off",
+              autoCorrect: "off",
+              autoCapitalize: "none",
+              spellCheck: false,
+              lang: "ja",
+              "aria-label": inputAriaLabel ?? placeholder,
+              value,
+              onChange: (event) => {
+                const next = event.target.value.replace(/\r?\n/g, " ");
+                onValueChange(next);
+                if (next.length === 0 && value.length > 0) onCleared?.();
+              },
+              onKeyDown: (event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                event.stopPropagation();
+                runSearch();
+              },
+              placeholder,
+              className: "sm-touch-text h-full min-w-0 flex-1 border-0 bg-transparent pr-2 text-[14px] leading-[22px] text-gray-900 outline-none placeholder:text-gray-400"
+            }
+          ),
+          slashKeycap && /* @__PURE__ */ jsx(
+            "kbd",
+            {
+              "aria-hidden": "true",
+              className: "mr-1.5 flex h-[18px] w-5 shrink-0 items-center justify-center rounded border border-gray-300 text-[11px] leading-[16px] font-medium text-gray-400 group-focus-within:hidden",
+              children: "/"
+            }
+          ),
+          viewControl,
+          /* @__PURE__ */ jsx(FilterChipsHostProvider, { host: null, children: /* @__PURE__ */ jsx(CollapsedFilterTriggerProvider, { collapsed: true, children: filterControl }) })
+        ]
+      }
+    )
+  );
 }
 const LIST_HEADER_ICON_BUTTON = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--search-accent)] disabled:cursor-wait disabled:opacity-60";
 function ListHeaderSearchIcons({
@@ -233,7 +350,8 @@ function ListHeaderSearchIcons({
   searchLabel,
   filterControl,
   trailing,
-  align = "end"
+  align = "end",
+  buttonClassName = LIST_HEADER_ICON_BUTTON
 }) {
   return /* @__PURE__ */ jsxs(
     "span",
@@ -250,7 +368,7 @@ function ListHeaderSearchIcons({
             "aria-expanded": controller.docked,
             "aria-label": searchLabel,
             title: searchLabel,
-            className: LIST_HEADER_ICON_BUTTON,
+            className: buttonClassName,
             children: /* @__PURE__ */ jsx("svg", { className: "h-[18px] w-[18px]", fill: "none", stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", "aria-hidden": true, children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: SEARCH_ICON_PATH }) })
           }
         ),

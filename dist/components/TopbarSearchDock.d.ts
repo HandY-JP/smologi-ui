@@ -9,6 +9,12 @@ export interface TopbarSearchDockController {
     docked: boolean;
     /** 一覧ヘッダーの虫眼鏡から呼ぶ。出す＋フォーカス／空なら畳む、をひとつのボタンで担う。 */
     toggleFromHeader: () => void;
+    /**
+     * 「/」ショートカット（useTopbarShortcuts）用。出す＋フォーカスするだけで、畳まない。
+     * toggleFromHeader は「出ている・空」のときに畳んでしまうので、常時ドックの画面
+     * （設定モードなど）では必ずこちらを使う。
+     */
+    focusSearch: () => void;
     /** スクロール判定用の番兵へ渡す callback ref。一覧の直上に置く空要素。 */
     observeSentinel: (node: HTMLElement | null) => void;
     /**
@@ -56,12 +62,32 @@ export interface TopbarSearchDockOptions {
  *   常に出したまま。スクロール判定・虫眼鏡クリック・Escape はいずれも関与しない。
  */
 export declare function useTopbarSearchDock(value: string, { alwaysDocked, slotOverrideId }?: TopbarSearchDockOptions): TopbarSearchDockController;
+/** `renderPill` に渡る値（既定のピルが受け取るものと同じ）。 */
+export interface TopbarSearchPillRenderProps {
+    value: string;
+    onValueChange: (value: string) => void;
+    onSearch: () => void;
+    onCleared?: () => void;
+    placeholder: string;
+    inputAriaLabel?: string;
+    loading: boolean;
+    dirty: boolean;
+    disabled: boolean;
+    leadingControl?: ReactNode;
+    viewControl?: ReactNode;
+    filterControl?: ReactNode;
+    widthClass: string;
+    widthPx?: number;
+    slashKeycap: boolean;
+    /** 入力欄の DOM を受け取る callback ref（フォーカス制御に使う。必ず input に付けること）。 */
+    inputRef: (node: HTMLInputElement | null) => void;
+}
 /**
  * トップバーの検索ピル本体。ドックが出ている間だけスロットへ portal する。
  * 見た目は SearchFilterBar と同じ「1つの丸ピルの中に 検索入力｜絞り込み」構図
  * （絞り込みをピルの外に置くと、ピルの右端が閉じずに継ぎ目のように見える）。
  */
-export declare function TopbarSearchDock({ controller, value, onValueChange, onSearch, onCleared, placeholder, inputAriaLabel, loading, dirty, disabled, leadingControl, viewControl, filterControl, widthClass, widthPx, coexistWithTabs, slashKeycap, }: {
+export declare function TopbarSearchDock({ controller, value, onValueChange, onSearch, onCleared, placeholder, inputAriaLabel, loading, dirty, disabled, leadingControl, viewControl, filterControl, widthClass, widthPx, coexistWithTabs, slashKeycap, renderPill, onGlobalSearch, }: {
     controller: TopbarSearchDockController;
     value: string;
     onValueChange: (value: string) => void;
@@ -111,7 +137,18 @@ export declare function TopbarSearchDock({ controller, value, onValueChange, onS
      * フォーカス中は消す（:focus-within）。畳み時（呼び出し元が渡さない／false にする）も出さない。
      */
     slashKeycap?: boolean;
-}): import("react").ReactPortal | null;
+    /**
+     * ピルの見た目を差し替える（任意）。省略時は既定のピル。ドックの出し入れ・フォーカス・
+     * Escape・候補パネルはこの部品が持つので、差し替え側は見た目と入力の作法だけを持つ。
+     * 受け取った inputRef は必ず入力欄に付けること（虫眼鏡・「/」でのフォーカスに使う）。
+     */
+    renderPill?: (pill: TopbarSearchPillRenderProps) => ReactNode;
+    /**
+     * 横断検索（任意。省略時は出さない）。語を入れてピルにフォーカスがある間、ピルの真下に
+     * 「「<語>」を全体で探す」の1行を出し、押すとこれが呼ばれる（Cmd+K の横断検索を開く想定）。
+     */
+    onGlobalSearch?: (query: string) => void;
+}): import("react").JSX.Element | null;
 /**
  * 一覧ヘッダーのアイコンボタン共通クラス。
  * hover は透過なしの hover:bg-gray-200（ヘッダーの bg-gray-50 に対してライトでも
@@ -124,7 +161,7 @@ export declare const LIST_HEADER_ICON_BUTTON = "flex h-9 w-9 shrink-0 items-cent
  * 虫眼鏡はトップバーのピルを開き、じょうごはその場で絞り込みパネルを開く（#386 と同じ流儀）。
  * 見出しのソートなどとは独立したクリック領域にするため、必ずボタンとして置く。
  */
-export declare function ListHeaderSearchIcons({ controller, searchLabel, filterControl, trailing, align, }: {
+export declare function ListHeaderSearchIcons({ controller, searchLabel, filterControl, trailing, align, buttonClassName, }: {
     controller: TopbarSearchDockController;
     /** 虫眼鏡の title / aria-label（「商品コード・JANで検索」など）。 */
     searchLabel: string;
@@ -140,5 +177,7 @@ export declare function ListHeaderSearchIcons({ controller, searchLabel, filterC
      * 表ヘッダーの最左セルへ置くときは 'start' を指定して左端に寄せる。
      */
     align?: 'start' | 'end';
+    /** 虫眼鏡ボタンのクラス（既定 LIST_HEADER_ICON_BUTTON）。アプリの配色に合わせるときに差し替える。 */
+    buttonClassName?: string;
 }): import("react").JSX.Element;
 //# sourceMappingURL=TopbarSearchDock.d.ts.map
