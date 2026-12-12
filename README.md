@@ -503,6 +503,19 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.36.0 の変更点（スモロジの手元版を一本化するためのオプション）
+
+- **TopbarSearchDock**: `renderPill`（ピルの見た目の差し替え。ドックの出し入れ・フォーカス・Escape はそのまま）、
+  `onGlobalSearch`（語を入れてピルにフォーカスがある間、真下に「「語」を全体で探す」の 1 行を出す）。
+  コントローラーに `focusSearch()`（「/」用。出す＋フォーカスだけで畳まない）。
+  `ListHeaderSearchIcons` に `buttonClassName`。型 `TopbarSearchPillRenderProps` を追加。
+- **StickySectionHeader**: `pushOff`（次の見出しが近づいたら帯を上へ押し出す＝CSS sticky と同じ受け渡し）、
+  `singleTrailing`（trailing を「追従中の帯」か「何も追従していないときの先頭の帯」の 1 本だけに出す）。
+- **GuideTour**: `seenState`＋`onFinish`（見た記録をアプリ側＝サーバーで持つ。このときは `storageKey` 不要）、
+  `priority`（同じ画面に複数あるときの順）、`narrator`（案内役の顔・名前・最後のステップ）、`tone`（`'gray'` 既定／`'palette'` 意味名トークン）。
+  `useAvailableGuides` の並びは優先度→id の順（同じ優先度なら id 順）。
+- 既定が変わるものはなし（足すだけ。GuideTour の一覧の並び順のみ上記。共通版の GuideTour を使っているアプリは無い）。
+
 ### v0.35.0 の変更点（AI接続の API キーのパネル）
 
 - **ApiKeyPanel**（追加）: 設定 › AI接続 の「API キー」と「使い方」の 2 枚のカード＋発行のポップアップ（発行直後にキーを 1 回だけ表示）＋止める確認。

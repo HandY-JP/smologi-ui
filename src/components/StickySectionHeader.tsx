@@ -41,14 +41,61 @@
 // 実測値から出す。センチネル行（table 内）の実測だと、表が横スクロールしているときに
 // 表の左端＝画面外の位置を拾ってしまい、帯の左端が一覧とずれる。
 //
+// 2026-09-23 バグ修正（本番報告「日付が変わる際どいところでスクロール中にチラつく」）:
+// #595 で「貼り付く線（topPx）」が動かなくなった後も、帯 A → 帯 B の受け渡しでチラつきが残っていた。
+// Playwright で #app-main を 2px/フレーム送りながら rAF ごとに実測したところ、空白フレームや
+// 二重表示のフレームは 0 で、原因は別のところにあった:
+//
+//   f25 y=9401  帯A「6/29」が top=64 に固定  次の見出しセル「6/26」の top=65 ← 帯Aの真下に潜り込む
+//   f26 y=9403  帯A「6/29」が top=64         セル「6/26」top=63 ← 帯Aの裏（ガラス越し）に完全に重なる
+//   f28 y=9407  帯A「6/29」が top=64         セル「6/26」top=59
+//   f29 y=9409  帯B「6/26」が top=64 へ切替   自分のセルは空（portal 済み）top=58
+//
+// つまり「貼り付いた帯 A は topPx から一切動かない」ため、次の見出し行が帯の**裏を通り抜ける**。
+// 帯は半透明ガラス（backdrop-filter）なので、通り抜ける 20 フレームほどのあいだ
+// 「6/29」の下に「6/26」がぼんやり二重に見え、切替の瞬間にそれが消える＝これがチラつきの正体。
+// （スクリーンショットでも帯の中に薄く次の日付が透けているのを確認した。）
+//
+// 直し方は CSS の position:sticky と同じ「押し出し（push-off）」にする。次の見出しセルの上端を
+// 毎フレーム測り、帯の top を `min(topPx, 次の見出しの上端 - 32)` にする。こうすると
+// 次の見出しが近づくぶんだけ帯が上へ退き、両者が同じ 32px の帯域に重なる瞬間が無くなる。
+// 貼り付きを次へ渡したあと（visuallyActive=false）も、画面上端へ抜けきるまで（top <= -32）は
+// 押し出しを続けて描画する。こうしないと切替の瞬間に帯が top=topPx-32 の位置で消えてしまう
+// （＝ポップ）。上方向へ戻すときも同じ式で連続に戻ってくる。
+// 併せて globals.css の .sb-sticky-cell から background-color / border-bottom-color の
+// 120ms トランジションを外した（切替の瞬間に「消えたはずの灰色帯が 8 フレーム残る／
+// 戻したとき 8 フレーム遅れて出る」クロスフェードが起きていたため）。
+//
 // 2026-09-15: 一覧に見出しが複数あると、スクロールの仕方次第で複数のセクションが同時に stuck
 // （通り過ぎた）状態になり得る。position:fixed で描画する都合上、CSS の sticky のように
 // 「後ろに隠れる」ができず、素直に両方ガラス表示するとテキストが同じ位置に重なってしまう。
 // `visuallyActive=false` を渡すと、内部的には stuck でも通常表示（＝画面外へ素通りして見えなく
 // なる）に留める。呼び出し側（useLastStuckSection）が「いちばん後ろの stuck セクションだけ」
 // visuallyActive=true にすることで、常に高々1つだけがガラス表示される。
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+//
+// 2026-09-23 本番指摘（発注履歴タブ）「表示が多くて見づらい。日付が邪魔している」:
+// `trailing`（SectionJumpNav＝表示中ページの全日付チップ列）は、これまで**帯ごとに毎回**
+// 描いていた。日付帯が何十も並ぶページでは、同じチップ列がそのまま何十回も繰り返し表示され、
+// 一覧が縦にとても長くなっていた。
+//
+// 直したい形: trailing を描くのは「追従中（stuck）の帯」だけ、何も追従していないとき（スクロール
+// 前・最上部にいるとき）は「先頭の帯」だけ。呼び出し側（各ページ）は変えず、この部品 1 か所だけで
+// 全ページに効かせる。呼び出し側から渡ってくる既存の信号だけで判定する:
+//   - `showGlass`（stuck && visuallyActive）＝このインスタンスが「いちばん後ろの stuck セクション」
+//     として選ばれている、まさにその帯。ここは何もしなくても「追従中の帯」の条件そのもの。
+//   - 「先頭の帯」＝一覧の中でいちばん上に描かれている StickySectionHeader。これは呼び出し側の
+//     状態を増やさずに、DOM 上の並び順から判定する（`.sb-sticky-row` の中で自分が最初かどうか）。
+//   - 「何も追従していない」＝画面のどこにも `.sb-sticky-row.is-stuck`（＝floating 中の帯）が無い。
+//     これも DOM を見れば分かる（floating の帯だけがこのクラスを持つ）。
+// どちらも既存のクラス名（`sb-sticky-row` / `is-stuck`）を使った DOM 参照だけで済み、
+// 新しいコンテキスト・レジストリを持たずに 1 ファイルの変更で全ページに効く。
+// 「先頭の帯」の判定はこのインスタンスだけで完結する軽い処理（querySelector で先頭1件を見るだけ）
+// だが、cross-instance の scroll 監視（`anySectionStuck` の再計算）は「自分が先頭のときだけ」
+// 有効にする（200件表示のような帯が多い一覧で、全帯が常時 scroll listener を持つ事態を避ける
+// ため。2026-09-15 の SectionJumpNav 性能修正と同じ配慮）。
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { shouldShowStickyTrailing } from '../lib/sticky-trailing-visibility';
 
 /** 帯の高さ（globals.css の .sb-sticky-inner と揃える）。 */
 const BAND_HEIGHT_PX = 32;
@@ -69,6 +116,20 @@ function findListBoundsElement(sentinel: HTMLElement): HTMLElement {
   return table as HTMLElement;
 }
 
+/**
+ * 押し出し（push-off）の基準になる「次のセクション見出しのセル」を探す。
+ * 同じ table の中の .sb-sticky-cell を並び順に見て、自分のセルの次を返す。最後のセクションなら null。
+ */
+function findNextSectionCell(sentinel: HTMLElement): HTMLElement | null {
+  const ownCell = sentinel.nextElementSibling?.querySelector<HTMLElement>('.sb-sticky-cell') ?? null;
+  if (!ownCell) return null;
+  const scope: ParentNode = sentinel.closest('table') ?? document;
+  const cells = Array.from(scope.querySelectorAll<HTMLElement>('.sb-sticky-cell'));
+  const index = cells.indexOf(ownCell);
+  if (index < 0) return null;
+  return cells[index + 1] ?? null;
+}
+
 export function StickySectionHeader({
   topPx,
   colSpan,
@@ -79,6 +140,8 @@ export function StickySectionHeader({
   visuallyActive = true,
   onStuckChange,
   dataTour,
+  pushOff = false,
+  singleTrailing = false,
 }: {
   /** stuck 時に固定する top（px）。畳み時は浮遊カプセルの下（60px 目安）、通常時は上段バーの高さに合わせて呼び出し側が計算する。 */
   topPx: number;
@@ -87,7 +150,10 @@ export function StickySectionHeader({
   className?: string;
   /** 見出しの実体（.sb-sticky-inner）に付ける id。「次のグループ／次の日付」ジャンプ導線の着地点として使う。 */
   id?: string;
-  /** 見出し右端に置く要素（「次のグループ ▸」等）。無ければ何も出さない。 */
+  /**
+   * 見出し右端に置く要素（「次のグループ ▸」等）。無ければ何も出さない。
+   * singleTrailing のときは「追従中の帯」か「何も追従していないときの先頭の帯」の1本だけに出す。
+   */
   trailing?: ReactNode;
   /** false のときは stuck でもガラス化しない（複数セクション同時 stuck の重なり防止。既定 true）。 */
   visuallyActive?: boolean;
@@ -99,11 +165,85 @@ export function StickySectionHeader({
    * 同じ値を複数の見出しに付けないこと（querySelector は先頭1件しか見ない）。
    */
   dataTour?: string;
+  /**
+   * 次の見出しが近づいたら帯を上へ押し出す（CSS sticky と同じ受け渡し。2026-09-23 smologi）。
+   * 既定 false（帯は topPx に固定のまま、貼り付きが次の帯へ切り替わる）。
+   */
+  pushOff?: boolean;
+  /**
+   * trailing を「追従中の帯」か「何も追従していないときの先頭の帯」の1本だけに出す
+   * （2026-09-23 smologi）。既定 false（trailing を渡した帯すべてに出す）。
+   */
+  singleTrailing?: boolean;
 }) {
   const [stuck, setStuck] = useState(false);
   const [fixedBounds, setFixedBounds] = useState<{ left: number; width: number; inView: boolean } | null>(null);
   const sentinelRef = useRef<HTMLTableRowElement | null>(null);
-  const showGlass = stuck && visuallyActive;
+  const rowRef = useRef<HTMLTableRowElement | null>(null);
+  const nextCellRef = useRef<HTMLElement | null>(null);
+  // 次の見出しに押し出された帯の top。次の見出しがまだ遠ければ topPx、画面上端より上へ
+  // 抜けきったら -BAND_HEIGHT_PX に丸める（丸めることで遠いセクションは値が動かず再レンダーしない）。
+  const [pushTopPx, setPushTopPx] = useState<number | null>(null);
+
+  /** 次の見出しに押されているか（押し出し量を実測できていて、まだ線より上に余地がある）。 */
+  const pushed = pushTopPx !== null && pushTopPx < topPx;
+  // 帯を描く top。貼り付きを持っている側は線（topPx）まで、持っていない（次へ渡した）側は
+  // 「線の真上」までに制限する。IntersectionObserver は 1 フレーム遅れて発火することがあり、
+  // 制限しないと新旧の帯が 1px 重なるフレームができる。
+  const bandTopPx = visuallyActive
+    ? (pushTopPx === null ? topPx : Math.min(topPx, pushTopPx))
+    : Math.min(topPx - BAND_HEIGHT_PX, pushTopPx ?? topPx);
+  /** 押し出されて画面上端より上へ抜けた（もう描く必要がない）。 */
+  const pushedOut = bandTopPx <= -BAND_HEIGHT_PX;
+  // 貼り付き中の帯を出す条件。いま貼り付きを持っている（visuallyActive）セクションに加えて、
+  // 「次へ渡したが、まだ押し出され切っていない」セクションも出す（切替の瞬間のポップ防止）。
+  const showGlass = stuck && !pushedOut && (visuallyActive || pushed);
+  // 2026-09-23 マージ（#604 帯ジャンプ列 × #607 押し出し）: trailing の出し分けは
+  // showGlass ではなく「いま貼り付きを持っている帯か」で見る。#607 以降 showGlass は
+  // 受け渡しの前後だけ 2 本のインスタンスで同時に true になるため、そのまま使うと
+  // ジャンプ列が一瞬だけ二重（線の上と線の位置）に出てしまう。
+  const holdsBand = stuck && visuallyActive;
+
+  // 「先頭の帯」判定: 一覧の中で、いま画面に出ている StickySectionHeader のうち
+  // DOM 上いちばん最初のものかどうか。何番目の日付／グループかではなく、実際に
+  // レンダーされている最初の行を見る（絞り込み・並べ替え・ページ送りでも自然に付いてくる）。
+  // 同じクラス名を使う他ページの一覧が同時に画面上に無い前提（通常は1ページ1一覧）。
+  const [isFirstRow, setIsFirstRow] = useState(false);
+  // 依存配列を持たず毎レンダー後に再判定する（意図的）: 一覧の並び替え・絞り込み・ページ送りで
+  // 他の StickySectionHeader インスタンスが増減しても、自分の props/state が変わらないまま
+  // 「先頭かどうか」だけが変わることがあるため。setIsFirstRow は真偽値が変わらない限り
+  // React が再レンダーを打ち切る（Object.is比較）ので、無限更新はしない。
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 依存配列を意図的に持たない（上のコメント参照）
+  useLayoutEffect(() => {
+    const el = rowRef.current;
+    if (!singleTrailing || !el || typeof document === 'undefined') return;
+    setIsFirstRow(document.querySelector('.sb-sticky-row') === el);
+  });
+
+  // 「何も追従していない」＝画面のどこにも floating 中の帯（is-stuck）が無いか。
+  // 先頭の帯のときだけ監視する（帯が多い一覧で全帯が常時 scroll listener を持たないように）。
+  // 自分自身が showGlass のときは以下の disjunction の前段で trailing が出るので、
+  // ここが false のままでも表示は壊れない。
+  const [noStuckAnywhere, setNoStuckAnywhere] = useState(true);
+  useEffect(() => {
+    if (!singleTrailing || !isFirstRow || typeof document === 'undefined') return;
+    const recompute = () => setNoStuckAnywhere(document.querySelector('.sb-sticky-row.is-stuck') === null);
+    recompute();
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => { raf = 0; recompute(); });
+    };
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('scroll', onScroll, true);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [singleTrailing, isFirstRow]);
+
+  // trailing（SectionJumpNav 等）を描くのは「追従中（stuck）の帯」＝showGlass の
+  // 自分自身か、「何も追従していないときの先頭の帯」だけ。他の帯では出さない。
+  const showTrailing = !singleTrailing || shouldShowStickyTrailing({ showGlass: holdsBand, isFirstRow, noStuckAnywhere });
 
   // 一覧の左右8px内側（仕様どおり）に合わせて、stuck 中の position:fixed の left/width を
   // 一覧の外枠の実測値から計算する。
@@ -127,6 +267,25 @@ export function StickySectionHeader({
     });
   }, [topPx]);
 
+  // 押し出し量の実測。次のセクション見出しのセルの上端から帯の高さを引いた値が、
+  // 「次の見出しに押されたときに帯が置かれるべき top」になる（CSS sticky と同じ式）。
+  const measurePush = useCallback(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    let next = nextCellRef.current;
+    if (!next || !next.isConnected) {
+      next = findNextSectionCell(sentinel);
+      nextCellRef.current = next;
+    }
+    if (!next) {
+      setPushTopPx((prev) => (prev === null ? prev : null));
+      return;
+    }
+    const raw = next.getBoundingClientRect().top - BAND_HEIGHT_PX;
+    const clamped = raw >= topPx ? topPx : raw <= -BAND_HEIGHT_PX ? -BAND_HEIGHT_PX : raw;
+    setPushTopPx((prev) => (prev === clamped ? prev : clamped));
+  }, [topPx]);
+
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -134,13 +293,14 @@ export function StickySectionHeader({
       ([entry]) => {
         const nowStuck = entry.boundingClientRect.top < Math.max(0, topPx) + 1;
         setStuck(nowStuck);
-        if (nowStuck) measureBounds();
+        if (nowStuck) { measureBounds(); if (pushOff) measurePush(); }
+        else { nextCellRef.current = null; setPushTopPx(null); }
       },
       { threshold: 0, rootMargin: `-${Math.max(0, topPx) + 1}px 0px 0px 0px` },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [topPx, measureBounds]);
+  }, [topPx, measureBounds, measurePush, pushOff]);
 
   // stuck の実測値（=画面上の実際の位置に基づく判定。visuallyActive とは独立）を呼び出し側へ
   // 報告する。unmount 時は false を報告してから離脱する（useLastStuckSection 側の Set に
@@ -151,6 +311,30 @@ export function StickySectionHeader({
     return () => onStuckChange?.(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stuck]);
+
+  // stuck のあいだは（表示中かどうかに関わらず）「次の見出しにどれだけ押されているか」を
+  // 毎フレーム測る。表示中でないセクションも測るのは、貼り付きを次の帯へ渡したあと
+  // 画面上端へ抜けきるまで押し出しを続ける必要があるため。
+  // 読むのは次の見出しセル 1 つの getBoundingClientRect だけで、値は上下に丸めてあるので、
+  // 受け渡しの前後にいる 2 つ以外のセクションは state が動かず再レンダーしない。
+  useEffect(() => {
+    if (!pushOff || !stuck) return;
+    let raf = 0;
+    // 実測は必ず rAF の中で行う（effect 本体から同期的に state を更新しない）。
+    const schedule = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => { raf = 0; measurePush(); });
+    };
+    schedule();
+    // capture: 実スクローラーは #app-main（window はスクロールしない）。
+    window.addEventListener('scroll', schedule, true);
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', schedule);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [pushOff, stuck, measurePush]);
 
   // ガラス表示中は、ウィンドウ幅の変化（サイドバー開閉・パネル押しのけ等）にも追従して
   // left/width を測り直す（一覧が横に伸び縮みしても見出しの帯がずれないように）。
@@ -184,15 +368,20 @@ export function StickySectionHeader({
   // 実寸が取れるまでは fixed 化しない（測る前に position:fixed にすると left/width 無しで
   // 画面左上に一瞬飛ぶため）。一覧が帯の位置より上へ流れ去ったとき（inView=false）も出さない。
   const floating = showGlass && !!fixedBounds && fixedBounds.inView;
+  // 押し出し中（bandTopPx < topPx）の帯は、トップバーの下端（topPx）より上を切り取る。
+  // トップバーの帯を透明にした（2026-10-03）ので、帯がバーの裏を通る間もそのまま見えてしまう。
+  // 影（下方向に広がる）は切らないよう、上辺だけ inset する。
+  const pushClipStyle = bandTopPx < topPx ? { clipPath: `inset(${Math.min(BAND_HEIGHT_PX, topPx - bandTopPx)}px -40px -40px -40px)` } : undefined;
   const inner = (
     <div
       className={`sb-sticky-inner${floating ? ' sb-sticky-inner-fixed' : ''}`}
-      style={floating && fixedBounds ? { top: topPx, left: fixedBounds.left, width: fixedBounds.width } : undefined}
+      style={floating && fixedBounds ? { top: bandTopPx, left: fixedBounds.left, width: fixedBounds.width, ...pushClipStyle } : undefined}
     >
       <span className="flex min-w-0 items-center overflow-hidden">{children}</span>
       {/* 右側（グループへ移動の一覧など）。残り幅を受け取って右寄せする（中の一覧が
-          「入り切る分だけ表示して残りは＋n に畳む」計算をするために、実際の余り幅が要る）。 */}
-      {trailing && <span className="ml-auto flex min-w-0 flex-1 items-center justify-end pl-3">{trailing}</span>}
+          「入り切る分だけ表示して残りは＋n に畳む」計算をするために、実際の余り幅が要る）。
+          追従中の帯／先頭の帯だけに出す（2026-09-23: 帯ごとに毎回出ていたのを1本化）。 */}
+      {trailing && showTrailing && <span className="ml-auto flex min-w-0 flex-1 items-center justify-end pl-3">{trailing}</span>}
     </div>
   );
 
@@ -202,7 +391,7 @@ export function StickySectionHeader({
       <tr ref={sentinelRef} aria-hidden className="pointer-events-none">
         <td colSpan={colSpan} style={{ padding: 0, border: 0, height: 0, lineHeight: 0 }} />
       </tr>
-      <tr className={`sb-sticky-row${floating ? ' is-stuck' : ''}${className ? ` ${className}` : ''}`}>
+      <tr ref={rowRef} className={`sb-sticky-row${floating ? ' is-stuck' : ''}${className ? ` ${className}` : ''}`}>
         {/* 高さは常に32pxで固定する（ガラス表示中は中の div が position:fixed で
             通常フローから抜けるため、td 側で明示しないと行の高さが0に潰れてしまう）。
             id（「次のグループ ▸」の着地点）は常に通常フローに残るこの td に付ける
