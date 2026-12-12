@@ -255,6 +255,23 @@ Seller・スモロジ・モバイルのスージー（起動ボタン・見出�
 
 しきい値と幅は `useSuzyPane({ open, breakpoint, width })` で変えられる（既定 `SUZY_PANE_BREAKPOINT = 1440`、`SUZY_PANE_WIDTH = 380`。CSS 側の幅は `--suzy-pane-width`）。
 
+### スージーのブラウザ側の小さな部品（`@handy-jp/smologi-ui/suzy-chat`、v0.38.0）
+
+Seller とスモロジに写しがあったものを 1 本にした。メインの index には混ぜていない（使わないアプリに重さを足さない）。
+置くのは**画面・ブラウザで動くものだけ**。文言の表・案内の表・アプリの API・サーバーの処理は各アプリに残す。
+
+| 中身 | 書き出し |
+|---|---|
+| 「スージーに質問」ラベルを出すか | `fetchHasAsked(apiBase, fetch)`（`{apiBase}/status` の `asked`）/ `readAskedLocal` / `markAskedLocal` / `shouldShowSuzyLabel` |
+| 声かけの既読（localStorage） | `readSeenFollowups` / `isFollowupSeen` / `markFollowupSeen` / `remainingFollowups` / `SUPPORT_CHAT_FOLLOWUPS_SEEN_KEY` |
+| 添付の上限と印 | `SUPPORT_CHAT_MAX_IMAGE_BASE64_CHARS` / `SUPPORT_CHAT_MAX_IMAGE_SOURCE_BYTES` / `SUPPORT_CHAT_CSV_*` / `withAttachmentMarker` |
+| CSV の見本（UTF-8 / Shift_JIS 判定、見出し＋5行） | `sampleCsvBytes` / `sampleCsvText` / `decodeCsvBytes` / `detectDelimiter` / `classifyAttachmentFile` / `SUPPORT_CHAT_MAX_CSV_SOURCE_BYTES` |
+| 画像の縮小（長辺 1280px・JPEG） | `resizeImageForChat(file)` |
+| いま開いている画面（画面名・タブ・エラー文。マスク付き） | `collectScreenContext` / `SUPPORT_CHAT_PANEL_ATTR` / `cleanScreenText` / `maskPersonalText` / `SupportChatScreenContext` |
+| エラーの声かけ | `pickSecondBubble` / `buildErrorAskTalk` / `buildErrorAskQuestion` |
+| チャットを外から開く・閉じる | `openSupportChat` / `closeSupportChat` / `OPEN_SUPPORT_CHAT_EVENT` / `CLOSE_SUPPORT_CHAT_EVENT` |
+| 右ペインの詳細とスージーの入れ替え | `useSuzyPaneHandoff(closeDetail, shouldClose)`（`'use client'`） |
+
 ### ダーク互換層の配色（`--dc-*`、v0.1.9）
 
 `dark-compat.css`（= `dark-compat-fields.css` 入力欄 → `dark-compat-core.css` ユーティリティ・自前クラス の連結）の色は、
