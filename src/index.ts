@@ -108,6 +108,8 @@ export * from './components/ProductThumb';
 export * from './components/ProductCells';
 export * from './components/ThemeIcon';
 export * from './components/GearIcon';
+export * from './components/Icons';
+export * from './components/MiniSpinner';
 export * from './components/AppSwitcherIcon';
 export * from './components/SidebarNewDot';
 export * from './components/WorkspaceSwitch';

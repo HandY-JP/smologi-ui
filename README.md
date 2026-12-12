@@ -503,6 +503,27 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.37.0 の変更点（共通アイコン・小さいくるくる）
+
+- **共通アイコン**（`components/Icons.tsx`）: Seller とスモロジの画面に書き写されていた同じ絵の svg を部品にした。
+  絵（path・viewBox・線の端と角の丸め）は書き写し元と 1 文字も同じ（`tests/icons.test.tsx` が元のファイル:行つきで守る）。
+  props は GearIcon / CloseMark と同じ作り: `className`（大きさ・色。既定 `h-4 w-4`、色は currentColor）・
+  `strokeWidth`（既定は元でいちばん多かった値）・`aria-hidden="true"`。ほかの svg 属性（`style`・`strokeLinecap` など）も渡せる。
+  - `PlusIcon` `CheckIcon`(2.5) `ChevronRightIcon` `ChevronLeftIcon` `ChevronDownIcon` `ChevronDownSmallIcon`
+    `DownloadIcon` `UploadIcon` `RefreshIcon`(1.8) `SyncIcon`(1.8) `EditSquareIcon` `PencilIcon` `PaperclipIcon`
+    `SearchIcon` `BoxIcon` `CubeIcon`(1.8) `TrashIcon` `ExternalLinkIcon`(1.8) `ClipboardIcon` `LogoutIcon`
+    `DocumentIcon` `WarningIcon` `MegaphoneIcon` `HelpCircleIcon`(1.8) `CopyIcon`(1.7・viewBox 20) `StarIcon`(1.6。`filled` で塗りの星)
+    （かっこ無しは線の太さ 2）
+  - 線が 1px 違う別の絵は寄せずに別名: `PlusWideIcon` `DownloadWideIcon`(1.8) `DownloadShortIcon`(1.8) `TrashBinIcon` `BoxLidIcon`(1.5)
+  - 既存の `GearIcon`・`CloseMark` はそのまま。
+- **`MiniSpinner`**: ボタン・行の中の小さい輪（10〜20px）。`size`（既定 `h-3.5 w-3.5`）・`tone`（既定 `border-line-strong border-t-ink-muted`）・
+  `thickness`（既定 `border-2`）・`layout`（既定 `inline-block shrink-0`）・`className`（追加）・`label`（読み上げ）。
+  どれも空文字で外せるので、今の手書きの輪をクラスそのままで置き換えられる。
+  `<MiniSpinner size="h-4 w-4" tone="border-white/30 border-t-white" />`
+- **`ArcSpinner`**: 薄い円＋濃い弧の svg のくるくる（`className` で大きさ・色）。
+- ボタンは足していない（モックの「替えた後」は既存の `sm-btn-secondary / primary / danger / ghost`・`sm-btn-sm`・`sm-btn-pill` で出せる）。
+- 既定が変わるものはなし（足すだけ）。
+
 ### v0.36.0 の変更点（スモロジの手元版を一本化するためのオプション）
 
 - **TopbarSearchDock**: `renderPill`（ピルの見た目の差し替え。ドックの出し入れ・フォーカス・Escape はそのまま）、
@@ -911,7 +932,8 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
 `SearchableSelect`、`GuideTour`、`SummaryTile`、`EmptyState`、`ErrorBanner`、
-`SortIndicator`、`Skeleton`、`ProductThumb`。
+`SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
+共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 
 ### 連携ページ・ショップ設定向け（v0.14.0）
 
