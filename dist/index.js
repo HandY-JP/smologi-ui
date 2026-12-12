@@ -77,6 +77,8 @@ export * from "./components/ProductThumb.js";
 export * from "./components/ProductCells.js";
 export * from "./components/ThemeIcon.js";
 export * from "./components/GearIcon.js";
+export * from "./components/Icons.js";
+export * from "./components/MiniSpinner.js";
 export * from "./components/AppSwitcherIcon.js";
 export * from "./components/SidebarNewDot.js";
 export * from "./components/WorkspaceSwitch.js";
