@@ -36,6 +36,7 @@ export * from './components/ColumnHeaderMenu';
 export * from './lib/column-widths';
 export * from './components/useColumnWidths';
 export * from './components/ColumnResizeGrip';
+export * from './components/ResizableTh';
 export * from './components/ColumnWidthResetPill';
 export * from './components/row-context-menu/index';
 export * from './lib/settings-search-store';
@@ -103,4 +104,7 @@ export * from './components/SuzySparkle';
 export * from './components/SuzyOrb';
 export * from './components/SuzyLauncher';
 export * from './lib/suzy-pane';
+export * from './components/useOutsideDismiss';
+export * from './lib/use-debounced';
+export * from './lib/download';
 //# sourceMappingURL=index.d.ts.map
