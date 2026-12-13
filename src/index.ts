@@ -53,6 +53,7 @@ export * from './components/ColumnHeaderMenu';
 export * from './lib/column-widths';
 export * from './components/useColumnWidths';
 export * from './components/ColumnResizeGrip';
+export * from './components/ResizableTh';
 export * from './components/ColumnWidthResetPill';
 // 行の右クリックメニュー（useRowContextMenu・項目の型・アイコン。smologi-b2b から移設）
 export * from './components/row-context-menu/index';
@@ -139,3 +140,8 @@ export * from './components/SuzySparkle';
 export * from './components/SuzyOrb';
 export * from './components/SuzyLauncher';
 export * from './lib/suzy-pane';
+
+// ---- 小さな共通の道具（v0.39.0。外側クリック・Esc で閉じる／debounce／ファイル保存） ----
+export * from './components/useOutsideDismiss';
+export * from './lib/use-debounced';
+export * from './lib/download';

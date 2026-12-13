@@ -520,6 +520,41 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.39.0 の変更点（小さな共通の道具: 外側で閉じる・debounce・ファイル保存・ResizableTh）
+
+各アプリで手書きしていた小さな処理を 1 本にした。どれも**既定はアプリの写しでいちばん多い形と同じ動き**で、
+違いのある写しのうち多いものだけをオプションにした。足すだけで、既存の部品の動きは変えていない。
+置き換えてよい形・置き換えてはいけない形の細かい表はアプリ側の作業メモ（SWAP-GUIDE）にある。
+
+- **`useOutsideDismiss(open, close, refs, options?)`**（`components/useOutsideDismiss.ts`）: open の間、
+  refs（1 つでも配列でも）の外側を押すか Escape を押したら `close()`。スモロジの `anchoredPopover.tsx` の
+  `useDismiss(open, close, refs)` と同じ動き: **document に bubble（オプションなし）で mousedown**、
+  ref が空なら「内側ではない」として閉じる、Escape は document の keydown（bubble・止めない）。
+  - `events`: 既定 `['mousedown']`。`['pointerdown']`・`['mousedown', 'touchstart']` も選べる。
+  - `escape: false`: Escape では閉じない（外側を押したときだけ）。
+  - `whenFirstRefEmpty: 'ignore'`: 1 つ目の ref が空なら何もしない（`if (ref.current && !ref.current.contains(t))` の形）。
+  - refs は依存に入れない（呼び出し側の `useRef` を渡す。state の要素は渡せない）。
+  - **入っていない形**（置き換えない）: capture で付けるもの、Escape で `stopPropagation`/`preventDefault` するもの、
+    `isComposing`（IME 変換中）を見るもの、確認ダイアログが前面のときは閉じないもの、window に付けるもの、
+    スクロール・リサイズ・blur でも閉じるもの、`closest('[data-…]')` で内側を決めるもの、Escape と外側で別の処理をするもの。
+  - 既存の **`useDismiss(ref, onDismiss, { enabled, ignore })`（`Modal.tsx`）とは別物**。あちらは capture で拾い、
+    Escape をモーダルと同じスタックに積んで止める（モーダルの中のポップオーバー向け）。名前が重なるのでこちらは `useOutsideDismiss`。
+- **`useDebouncedValue(value, ms)`**（`lib/use-debounced.ts`）: `useState(value)` ＋
+  `useEffect(() => { const t = setTimeout(() => set(value), ms); return () => clearTimeout(t); }, [value])` と同じ。
+  後ろ側だけ（止まってから ms 後に 1 回）・外したら待ちを消す・最初の描画は value そのもの。`ms` が 0 でも setTimeout を通す。
+- **`useDebouncedCallback(fn, ms)`**: 呼ぶたびに待ち直し、最後の呼び出しから ms 後に 1 回だけ実行する関数（描画をまたいで同じ関数）。
+  実行するのは「呼んだ時点の fn」とそのときの引数。外したら待ちを消す（実行しない）。`.cancel()` で待ちを消せる。flush は無い。
+- **`saveBlob(blob, filename, { append?, revokeAfterMs? })`**・**`downloadText(filename, text, mime, options?)`**（`lib/download.ts`）:
+  `createObjectURL → a.href / a.download → a.click() → revokeObjectURL` の順。既定は body に足さず、押した直後に URL を捨てる。
+  `append: true` で body に足して押し、すぐ外す。`revokeAfterMs: 1000` などで待ってから捨てる。
+  `downloadText` は `new Blob([text], { type: mime })`（BOM は text の先頭に付けて渡す）。ブラウザでだけ呼ぶ。
+- **`ResizableTh`・`useResizableTable`・`columnsMinWidth`・`FIXED_TABLE_CLASS`・型 `ResizableTable`**（`components/ResizableTh.tsx`）:
+  B2B（`components/customer/b2b/ResizableTh.tsx`）とポータル（`components/ResizableTh.tsx`）にあった**同じ 84 行**をそのまま移した
+  （import の行だけパッケージの中の相対参照に直した）。列幅の薄い糊（`useColumnWidths` ＋ `ColumnResizeGrip` を `<th>`・`<col>` に配る）。
+- **入れなかったもの**: `fetchJson` 風の道具。`fetch → res.json().catch(…) → if (!res.ok) throw new Error(x.error ?? '…')` は
+  5 アプリで約 200 か所あるが、`?? / ||`（空文字のときの扱い）と `.catch(() => null) / ({})`（本文が JSON の null のときの扱い）で
+  動きが 4 通りに割れ、まったく同じ動きの形は最大でも約 60 か所だったため。
+
 ### v0.37.0 の変更点（共通アイコン・小さいくるくる）
 
 - **共通アイコン**（`components/Icons.tsx`）: Seller とスモロジの画面に書き写されていた同じ絵の svg を部品にした。
@@ -951,6 +986,8 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 `SearchableSelect`、`GuideTour`、`SummaryTile`、`EmptyState`、`ErrorBanner`、
 `SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
+小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、
+`saveBlob`・`downloadText`（ファイル保存）、`ResizableTh`・`useResizableTable`（列幅の薄い糊）。詳しくは「v0.39.0 の変更点」。
 
 ### 連携ページ・ショップ設定向け（v0.14.0）
 

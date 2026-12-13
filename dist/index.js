@@ -35,6 +35,7 @@ export * from "./components/ColumnHeaderMenu.js";
 export * from "./lib/column-widths.js";
 export * from "./components/useColumnWidths.js";
 export * from "./components/ColumnResizeGrip.js";
+export * from "./components/ResizableTh.js";
 export * from "./components/ColumnWidthResetPill.js";
 export * from "./components/row-context-menu/index.js";
 export * from "./lib/settings-search-store.js";
@@ -102,4 +103,7 @@ export * from "./components/SuzySparkle.js";
 export * from "./components/SuzyOrb.js";
 export * from "./components/SuzyLauncher.js";
 export * from "./lib/suzy-pane.js";
+export * from "./components/useOutsideDismiss.js";
+export * from "./lib/use-debounced.js";
+export * from "./lib/download.js";
 //# sourceMappingURL=index.js.map

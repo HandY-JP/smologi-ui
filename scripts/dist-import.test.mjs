@@ -9,6 +9,14 @@ test('dist/index.js を import できる', async () => {
   assert.equal(typeof m.ProviderPicker, 'function');
 });
 
+test('v0.39.0 の小さな道具を dist/index.js から import できる', async () => {
+  const m = await import('../dist/index.js');
+  for (const name of ['useOutsideDismiss', 'useDebouncedValue', 'useDebouncedCallback', 'saveBlob', 'downloadText', 'ResizableTh', 'useResizableTable', 'columnsMinWidth']) {
+    assert.equal(typeof m[name], 'function', name);
+  }
+  assert.equal(m.FIXED_TABLE_CLASS, 'table-fixed [&_td]:[overflow-wrap:anywhere]');
+});
+
 test('integration.css が dist にあり exports と components.css から参照される', () => {
   assert.ok(existsSync(new URL('../dist/styles/integration.css', import.meta.url)));
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
