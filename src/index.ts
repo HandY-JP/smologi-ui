@@ -145,3 +145,7 @@ export * from './lib/suzy-pane';
 export * from './components/useOutsideDismiss';
 export * from './lib/use-debounced';
 export * from './lib/download';
+
+// ---- スクロールで塗られるワードマーク（v0.40.0。画面の一番下の「Smologi.」。CSS は wordmark.css／styles.css） ----
+export * from './components/ScrollWordmark';
+export * from './components/WordmarkFoot';

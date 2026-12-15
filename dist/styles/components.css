@@ -24,6 +24,8 @@
 @import './suzy.css';
 /* 共通のボタンと入力欄（v0.24.0）。 */
 @import './controls.css';
+/* スクロールで塗られるワードマーク（.scroll-wordmark・.wordmark-foot）。単独でも '@handy-jp/smologi-ui/wordmark.css' で読める（v0.40.0）。 */
+@import './wordmark.css';
 
 @keyframes toast-enter {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }

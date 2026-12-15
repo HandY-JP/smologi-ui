@@ -35,3 +35,15 @@ test('suzy.css が dist にあり exports と components.css から参照され�
   assert.doesNotMatch(components, /\.suzy-launcher\s*\{/);
   assert.match(readFileSync(new URL('../dist/styles/suzy.css', import.meta.url), 'utf8'), /\.suzy-launcher\s*\{/);
 });
+
+test('v0.40.0 のワードマークを dist/index.js から import でき、wordmark.css が exports と components.css から参照される', async () => {
+  const m = await import('../dist/index.js');
+  for (const name of ['ScrollWordmark', 'WordmarkFoot', 'scrollWordmarkProgress']) {
+    assert.equal(typeof m[name], 'function', name);
+  }
+  assert.ok(existsSync(new URL('../dist/styles/wordmark.css', import.meta.url)));
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.exports['./wordmark.css'], './dist/styles/wordmark.css');
+  assert.match(readFileSync(new URL('../dist/styles/components.css', import.meta.url), 'utf8'), /@import '\.\/wordmark\.css'/);
+  assert.equal(readFileSync(new URL('../dist/components/ScrollWordmark.js', import.meta.url), 'utf8').split('\n', 1)[0], '"use client";');
+});
