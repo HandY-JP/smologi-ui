@@ -107,4 +107,6 @@ export * from './lib/suzy-pane';
 export * from './components/useOutsideDismiss';
 export * from './lib/use-debounced';
 export * from './lib/download';
+export * from './components/ScrollWordmark';
+export * from './components/WordmarkFoot';
 //# sourceMappingURL=index.d.ts.map

@@ -520,6 +520,68 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.40.0 の変更点（スクロールで塗られるワードマーク: `ScrollWordmark`・`WordmarkFoot`）
+
+画面の一番下に置く大きな「Smologi.」。輪郭だけの文字が、スクロールで近づくにつれて左から塗られる（点はブランドの青）。
+モバイル（smologi-mobile の `components/mobile/scroll-wordmark/` と globals.css の「スクロールで塗られる大きな文字」の段）から
+移した。動き・見た目は同じで、アプリの事情（書体の読み込み・下タブの高さ・モードの色）だけを外に出した。
+Seller PC・スモロジ・B2B・ポータルでも同じ部品を置ける。
+
+- **CSS**: `styles.css` に入っている。`styles.css` を丸ごと読まないアプリは `@import '@handy-jp/smologi-ui/wordmark.css';`
+  （読み忘れると文字が素の大きさで 2 回出る）。
+- **`ScrollWordmark`**（`components/ScrollWordmark.tsx`、`'use client'`）: 文字だけ。
+  `text`（既定 `'Smologi'`）、`dot`（末尾の青い点。既定 true）、`scrollSelector`（スクロール枠の祖先のセレクタ）、
+  `scrollRef`（スクロール枠の要素の ref。`scrollSelector` より先に見る）、`className`、`style`。
+  スクロール枠を渡さないときは一番近い `overflow-y: auto|scroll` の祖先、無ければ window。
+  塗りの割合は要素の `--wp`（0%〜100%）で、`(枠の下端 − 文字の上端) ÷ (文字の高さ + 120px)`（`scrollWordmarkProgress` で書き出し）。
+  `prefers-reduced-motion: reduce` では最初から全部塗る。サーバーでは塗り 0% で描き、表示後に合わせる。飾りなので `aria-hidden`。
+- **`WordmarkFoot`**（`components/WordmarkFoot.tsx`、フックなし）: 台＋文字＋小さな行。
+  `tone: 'dark' | 'canvas'`（既定 `'dark'`。dark＝上の角が丸い黒い台、canvas＝地の色のまま）、`text`・`dot`・`scrollSelector`・`scrollRef`
+  （ScrollWordmark へ渡す）、`caption`（小さな行の左。例「Smologi Seller」）、`captionEnd`（右。更新時刻など。等幅数字）、
+  `children`（小さな行の後ろに自由に置く）、`bleedX`（左右にはみ出す幅。既定 `1rem`）、`bleedBottom`（下にはみ出す長さ。既定 0）、
+  `className`（台に付く）、`wordmarkClassName`（文字に付く）、`style`。
+  台は本文の余白ぶん外へはみ出して端まで届く（親の `space-y-*` に負けないよう margin は `!important`）。
+  黒い台の中では `--ink` / `--ink-muted` / `--ink-faint` を黒地用の値に差し替えるので、`children` の `text-ink-faint` などもそのまま読める。
+- **書体**: パッケージは書体を読み込まない（`next/font` を持たない）。CSS 変数 **`--wordmark-font`** があればそれ、
+  無ければ親の書体（太さは 800）。モバイルと同じ見た目にするなら Geist 800 を変数で渡す。
+  `--wordmark-font` は台にも祖先にも置ける（`className` に書体のクラスを直接渡してもよい。CSS 側は `:where()` で詳細度 0）。
+- **CSS 変数**（どれも任意。`tokens/_contract.css` にも書いた）:
+
+  | 変数 | 意味 | 既定 |
+  |---|---|---|
+  | `--wordmark-foot-bg` | 黒い台の面色（`"r g b"`） | 温かい黒 `31 28 26`（テーマで変えない。パレットにはどのテーマでも暗い意味名が無いため） |
+  | `--wordmark-font` | 大きな文字の書体 | 親の書体 |
+  | `--wordmark-foot-x` | 左右にはみ出す幅（`bleedX` と同じ） | `1rem` |
+  | `--wordmark-foot-bottom` | 下にはみ出す長さ（`bleedBottom` と同じ）。下の余白もこの長さ（最低 1.25rem） | `0` |
+
+  モバイルの対応: Amazon・楽天モードの黒（`--seller-top-bg`）にそろえるのは
+  `html.mobile-mode-amazon .wordmark-foot-dark { --wordmark-foot-bg: var(--seller-top-bg); }`（今の globals.css のまま）。
+  下タブの裏まで伸ばすのは `bleedBottom="var(--tabbar-space)"`（パッケージは `--tabbar-space` を知らないので、既定は 0）。
+- 色は最小パレットの `--ink`（無いアプリは `31 41 55`）。点の青 `#1769ff` はブランドの固定色（モード色にしない）。
+  ダーク系テーマ（`html.theme-dark`）では黒い台の上辺に細い線が付く。
+- モバイルの元との違いは 2 つだけ: 塗りの切り取り（clip-path）の上下を `-1em` に広げた（Geist 以外の書体で i の点が塗りから欠けないように。
+  Geist では見た目は同じ）、`bleedBottom` の既定を `--tabbar-space` から 0 にした（下の余白は最低 1.25rem）。
+
+```tsx
+// app/layout.tsx など（Next）。書体は変数で渡す
+import { Geist } from 'next/font/google';
+const wordmarkFont = Geist({ weight: '800', subsets: ['latin'], display: 'swap', variable: '--wordmark-font' });
+
+// 画面の一番下
+import { WordmarkFoot } from '@handy-jp/smologi-ui';
+
+<WordmarkFoot
+  tone="dark"                         // 'canvas' なら地の色のまま
+  className={wordmarkFont.variable}
+  caption="Smologi Seller"
+  captionEnd={updated && `${updated} 更新`}
+  bleedX="1.5rem"                     // 本文の左右の余白に合わせる（既定 1rem）
+/>
+
+// 文字だけ置くとき（スクロール枠が祖先の別要素なら scrollSelector / scrollRef）
+<ScrollWordmark className={wordmarkFont.variable} scrollSelector="[data-main-scroll]" />
+```
+
 ### v0.39.0 の変更点（小さな共通の道具: 外側で閉じる・debounce・ファイル保存・ResizableTh）
 
 各アプリで手書きしていた小さな処理を 1 本にした。どれも**既定はアプリの写しでいちばん多い形と同じ動き**で、
@@ -988,6 +1050,7 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、
 `saveBlob`・`downloadText`（ファイル保存）、`ResizableTh`・`useResizableTable`（列幅の薄い糊）。詳しくは「v0.39.0 の変更点」。
+画面の一番下の大きな「Smologi.」: `WordmarkFoot`・`ScrollWordmark`（スクロールで塗られる。詳しくは「v0.40.0 の変更点」）。
 
 ### 連携ページ・ショップ設定向け（v0.14.0）
 

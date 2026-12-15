@@ -49,6 +49,14 @@
  *   --sb-glass-edge-lo   （v0.5.0）下辺の暗い線の色。ライトは暖/寒の 6%、ダークは rgba(0,0,0,.3)。.sb-glass-chip / .sb-glass-field が使う
  *   --sb-glass-field-bg  （v0.5.0）入力欄用の面あり約 78% のガラス面色（.sb-glass-field）
  *
+ * スクロールで塗られるワードマーク（ScrollWordmark / WordmarkFoot。v0.40.0、任意の 4 変数。styles/wordmark.css）。
+ * 文字の色はパレットの --ink（"r g b"）。無いアプリは 31 41 55。
+ *
+ *   --wordmark-font        大きな文字の書体（font-family の値）。未定義なら親の書体
+ *   --wordmark-foot-bg     黒い台（tone="dark"）の面色 "r g b"。未定義なら温かい黒 31 28 26
+ *   --wordmark-foot-x      台が左右にはみ出す幅（既定 1rem）。WordmarkFoot の bleedX でも渡せる
+ *   --wordmark-foot-bottom 台が下にはみ出す長さ（既定 0）。WordmarkFoot の bleedBottom でも渡せる
+ *
  * 部品側のグレー・罫線はテーマ非依存（Tailwind の gray / 白黒の alpha）で
  * 書いてあり、ダーク時は styles/dark-compat.css が受ける。
  * その配色は任意の --dc-* 変数で差し替えられる（未定義なら Logistic の値。v0.1.9。

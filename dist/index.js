@@ -106,4 +106,6 @@ export * from "./lib/suzy-pane.js";
 export * from "./components/useOutsideDismiss.js";
 export * from "./lib/use-debounced.js";
 export * from "./lib/download.js";
+export * from "./components/ScrollWordmark.js";
+export * from "./components/WordmarkFoot.js";
 //# sourceMappingURL=index.js.map

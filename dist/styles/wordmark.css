@@ -1,0 +1,75 @@
+/* @handy/smologi-ui — スクロールで塗られるワードマーク（v0.40.0）: ScrollWordmark / WordmarkFoot。
+ *
+ * styles.css に含む。styles.css を丸ごと読まないアプリは '@handy-jp/smologi-ui/wordmark.css' を読む。
+ * 出自: smologi-mobile src/app/globals.css の「スクロールで塗られる大きな文字」の段（見た目は同じ）。
+ *
+ * 輪郭の文字の上に、同じ文字の塗りを --wp（0〜100%。ScrollWordmark がスクロールで更新する）ぶんだけ左から見せる。
+ * 色は最小パレットの --ink（"r g b"）。パレットの無いアプリでも出るよう後ろに既定値を持つ。
+ * 点の青はブランドの青（テーマ・モードで変えない固定色）。ここにだけ理由つきで持つ。
+ * 書体は読み込まない: --wordmark-font があればそれ、無ければ親の書体（:where で詳細度 0 なので書体のクラスが勝つ）。
+ *
+ * 台（.wordmark-foot）は 2 種:
+ *   dark   = 黒い台。色は --wordmark-foot-bg（"r g b"）。無ければ温かい黒 31 28 26（テーマで変えない。
+ *            パレットにはどのテーマでも暗い意味名トークンが無いため固定値）。台の中だけ --ink 系を黒地用の値に差し替える。
+ *   canvas = 地の色のまま。
+ * 台は本文の余白（--wordmark-foot-x / --wordmark-foot-bottom）ぶん端まではみ出す。既定は左右 1rem・下 0。
+ */
+:where(.scroll-wordmark) { font-family: var(--wordmark-font); }
+.scroll-wordmark {
+  --brand-dot: 23 105 255; /* ブランドの青 #1769ff */
+  position: relative;
+  overflow: hidden;
+  padding: 24px 0 0.14em; /* 下は「g」のしっぽが切れない余白 */
+  font-size: clamp(80px, 21vw, 150px);
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scroll-wordmark b { font-weight: 800; color: rgb(var(--brand-dot)); }
+.scroll-wordmark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--ink, 31 41 55) / 0.22);
+}
+.scroll-wordmark-fill {
+  position: absolute;
+  inset: 24px 0 0;
+  color: rgb(var(--ink, 31 41 55));
+  /* 上下は -1em: 行の高さ 0.78 からはみ出す i の点・g のしっぽを塗りの側で切らない（書体を選ばない。モバイルの元は 0） */
+  clip-path: inset(-1em calc(100% - var(--wp, 0%)) -1em 0);
+  transition: clip-path 200ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-wordmark-fill { transition: none; }
+}
+
+.wordmark-foot {
+  /* 親の space-y-* が margin を上書きするので !important */
+  margin: 1.5rem calc(-1 * var(--wordmark-foot-x, 1rem)) calc(-1 * var(--wordmark-foot-bottom, 0px)) !important;
+  /* 下は、はみ出す長さぶん（下タブの裏など）。はみ出さないときも小さな行が縁に付かない 1.25rem は取る */
+  padding: 1.75rem var(--wordmark-foot-x, 1rem) max(1.25rem, var(--wordmark-foot-bottom, 0px));
+}
+/* 黒い台: 中の文字は黒地用の値（台の外のトークンには触れない） */
+.wordmark-foot-dark {
+  --ink: 245 241 237; --ink-muted: 163 155 149; --ink-faint: 143 135 129;
+  background-color: rgb(var(--wordmark-foot-bg, 31 28 26));
+  border-radius: 26px 26px 0 0;
+}
+.wordmark-foot-dark .scroll-wordmark-outline { -webkit-text-stroke-color: rgb(255 255 255 / 0.18); }
+/* ダーク系の面では黒い台が背景に溶けないよう、台の上辺に細い線 */
+html.theme-dark .wordmark-foot-dark { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); }
+
+/* 文字の下の小さな行（WordmarkFoot の caption / captionEnd）。モバイルの mt-3 flex justify-between text-3xs text-ink-faint と同じ */
+.wordmark-foot-caption {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: var(--sm-text-meta, 11px);
+  line-height: var(--sm-leading-meta, 16px);
+  color: rgb(var(--ink-faint, 150 158 172));
+}
+.wordmark-foot-caption-end { font-variant-numeric: tabular-nums; }
