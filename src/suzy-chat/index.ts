@@ -1,5 +1,6 @@
 // スージー（サポートチャット）のブラウザ側の小さな部品。入口: `@handy-jp/smologi-ui/suzy-chat`。
-// 画面・ブラウザで動くものだけを置く（文言の表・アプリの API・サーバーの処理は各アプリに残す）。
+// 画面・ブラウザで動くものと、依存のない小さな純関数（回答のマーカー・リンク・画面の情報の検証など。サーバーでも使う）
+// だけを置く（文言の表・アプリの API・DB や AI を呼ぶサーバーの処理は各アプリに残す）。
 export { fetchHasAsked, readAskedLocal, markAskedLocal, shouldShowSuzyLabel } from './asked';
 export {
   SUPPORT_CHAT_FOLLOWUPS_SEEN_KEY,
@@ -43,3 +44,38 @@ export {
   closeSupportChat,
 } from './events';
 export { useSuzyPaneHandoff } from './use-suzy-pane-handoff';
+export { extractSupportChatMarker, stripSupportChatPseudoTags, type SupportChatMarkerSpec } from './markers';
+export { supportChatLinkRegExp } from './link';
+export {
+  FOLLOWUP_BADGE_POLL_MS,
+  parseFollowups,
+  fetchFollowups,
+  reportFollowupsShown,
+  countUnseenFollowups,
+  followupBadgeText,
+  showFollowupBadge,
+  followupBadgeAriaLabel,
+  type SupportChatFollowupItem,
+  type SupportChatFollowupResult,
+} from './followup-fetch';
+export { parseSupportChatScreenContext, buildScreenContextLine } from './screen-context';
+export {
+  IDLE_TIP_INTERVAL_MS,
+  IDLE_TIP_NAV_DELAY_MS,
+  IDLE_TIP_MAX_PER_OPEN,
+  tipsForPath,
+  pickIdleTip,
+  canSpeakIdleTip,
+  initialIdleState,
+  stepIdle,
+  readIdleTipsOff,
+  writeIdleTipsOff,
+  readSeenIdleTips,
+  markIdleTipSeen,
+  type IdleTip,
+  type IdleTipGroup,
+  type IdleGate,
+  type IdleState,
+  type IdleEvent,
+  type IdleSpeak,
+} from './idle';
