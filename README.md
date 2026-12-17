@@ -520,6 +520,19 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.41.0 の変更点（スージーの小さな純関数を `suzy-chat` へ）
+
+Seller・スモロジに写しがあったスージーの依存のない関数を `@handy-jp/smologi-ui/suzy-chat` に 1 本にした
+（サーバーでも使う。動きは Seller 版＝上位互換のまま）。文言・ヒントの表・API・DB を使う処理はアプリに残す。
+
+| 中身 | 書き出し |
+|---|---|
+| 回答の制御マーカー（`[[FLAG:…]]` など）と疑似タグの除去 | `extractSupportChatMarker` / `stripSupportChatPseudoTags` / `SupportChatMarkerSpec` |
+| 回答の `[表示](/path)` リンクの判定（カンマ区切りで複数の接頭辞） | `supportChatLinkRegExp(prefix)` |
+| 声かけの取得と起動ボタンの印（`sell_issue`・`href` 対応） | `parseFollowups` / `fetchFollowups` / `reportFollowupsShown` / `countUnseenFollowups` / `followupBadgeText` / `showFollowupBadge` / `followupBadgeAriaLabel` / `FOLLOWUP_BADGE_POLL_MS` / `SupportChatFollowupItem` |
+| 画面の情報のサーバー側の検証と文面 | `parseSupportChatScreenContext` / `buildScreenContextLine` |
+| 放っておかれたときの画面のヒント（タイマー・選び方・止める設定） | `stepIdle` / `initialIdleState` / `canSpeakIdleTip` / `tipsForPath` / `pickIdleTip` / `readIdleTipsOff` / `writeIdleTipsOff` / `readSeenIdleTips` / `markIdleTipSeen` / `IDLE_TIP_*` / `IdleTipGroup<T>`（ヒントの型はアプリの型を引数で渡す） |
+
 ### v0.40.0 の変更点（スクロールで塗られるワードマーク: `ScrollWordmark`・`WordmarkFoot`）
 
 画面の一番下に置く大きな「Smologi.」。輪郭だけの文字が、スクロールで近づくにつれて左から塗られる（点はブランドの青）。

@@ -7,4 +7,9 @@ export { SCREEN_CONTEXT_MAX_ERRORS, maskPersonalText, cleanScreenText, pickSecon
 export { SUPPORT_CHAT_PANEL_ATTR, collectScreenContext } from './screen-collect';
 export { OPEN_SUPPORT_CHAT_EVENT, CLOSE_SUPPORT_CHAT_EVENT, openSupportChat, closeSupportChat, } from './events';
 export { useSuzyPaneHandoff } from './use-suzy-pane-handoff';
+export { extractSupportChatMarker, stripSupportChatPseudoTags, type SupportChatMarkerSpec } from './markers';
+export { supportChatLinkRegExp } from './link';
+export { FOLLOWUP_BADGE_POLL_MS, parseFollowups, fetchFollowups, reportFollowupsShown, countUnseenFollowups, followupBadgeText, showFollowupBadge, followupBadgeAriaLabel, type SupportChatFollowupItem, type SupportChatFollowupResult, } from './followup-fetch';
+export { parseSupportChatScreenContext, buildScreenContextLine } from './screen-context';
+export { IDLE_TIP_INTERVAL_MS, IDLE_TIP_NAV_DELAY_MS, IDLE_TIP_MAX_PER_OPEN, tipsForPath, pickIdleTip, canSpeakIdleTip, initialIdleState, stepIdle, readIdleTipsOff, writeIdleTipsOff, readSeenIdleTips, markIdleTipSeen, type IdleTip, type IdleTipGroup, type IdleGate, type IdleState, type IdleEvent, type IdleSpeak, } from './idle';
 //# sourceMappingURL=index.d.ts.map
