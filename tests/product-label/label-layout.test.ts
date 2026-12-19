@@ -115,14 +115,39 @@ describe('商品名の行数', () => {
     expect(box('A4_40_52x29', false, '新品').nameLines).toBe(2);
     expect(box('A4_21', false, '新品').nameLines).toBe(2);
   });
-  it('出品者SKUありは用紙によらず 1 行（文字サイズは同じ）', () => {
+  it('出品者SKUありは商品名と SKU だけ少し小さく（8pt 以上）して 2 行。FNSKU・コンディションは同じ', () => {
     for (const id of ['A4_40_52x29', 'A4_21', 'ROLL_50x30']) {
-      const off = box(id, false, '新品', false);
-      const on = box(id, false, '新品', true);
-      expect(on.nameLines, id).toBe(1);
-      expect(on.nameFontSize, id).toBe(off.nameFontSize);
-      expect(on.extraFontSize, id).toBe(off.extraFontSize);
+      for (const img of [false, true]) {
+        const off = box(id, img, '新品', false);
+        const on = box(id, img, '新品', true);
+        expect(on.nameLines, `${id} ${img}`).toBe(2);
+        expect(on.extras.length, `${id} ${img}`).toBe(1);
+        expect(on.fontSize, id).toBe(off.fontSize);
+        expect(on.conditionFontSize, id).toBe(off.conditionFontSize);
+        expect(on.nameFontSize, id).toBeLessThanOrEqual(off.nameFontSize);
+        expect(on.nameFontSize, id).toBeGreaterThanOrEqual(8);
+        expect(on.extraFontSize, id).toBe(on.nameFontSize);
+        expect((on.fontSize + on.nameFontSize * 2 + on.extraFontSize) * 1.2, id).toBeLessThanOrEqual(on.text.h + 1e-6);
+      }
     }
+  });
+  it('40面・画像あり・SKU あり（写真の例）は商品名 2 行・約 8pt', () => {
+    const b = boxFor('A4_40_52x29', true, '新品', ['4904810000464']);
+    expect(b.nameLines).toBe(2);
+    expect(b.nameFontSize).toBeGreaterThanOrEqual(8);
+    expect(b.nameFontSize).toBeLessThan(8.5);
+    expect(b.extras.map((e) => e.text)).toEqual(['4904810000464']);
+  });
+  it('8pt にしても 2 行が入らないとき（コンディション別行など）は 1 行のまま、文字も小さくしない', () => {
+    const off = box('A4_40_52x29', true, '中古-非常に良い', false);
+    const on = box('A4_40_52x29', true, '中古-非常に良い', true);
+    expect(on.conditionOwnLine).toBe(true);
+    expect(on.nameLines).toBe(1);
+    expect(on.nameFontSize).toBe(off.nameFontSize);
+  });
+  it('compactMinPt が null の用紙は小さくしない（③小さい用紙は追加項目なしなので対象外）', () => {
+    const b = boxFor('A4_44_48x25', false, '新品', ['SKU-1']);
+    expect(b.nameLines).toBe(1);
   });
   it('40面・SKU ありで文字が本文の高さに収まる', () => {
     const b = box('A4_40_52x29', false, '中古-非常に良い', true);
@@ -313,7 +338,7 @@ describe('用紙グループ（①40面並み ②大きい ③小さい）', () 
   it('①は文字が 40 面と同じ pt（FNSKU・コンディション・商品名・追加項目すべて）', () => {
     const base = boxFor('A4_40_52x29', false, '新品');
     for (const id of G1) {
-      const b = boxFor(id, false, '新品', ['SKU-1']);
+      const b = boxFor(id, false, '新品');
       expect(b.fontSize, id).toBeCloseTo(base.fontSize, 9);
       expect(b.conditionFontSize, id).toBeCloseTo(base.conditionFontSize, 9);
       expect(b.nameFontSize, id).toBeCloseTo(base.nameFontSize, 9);

@@ -52,6 +52,11 @@ export interface LayoutTuning {
   barcodeMaxHeightMm: number | null;
   /** 商品名の最大行数。 */
   maxNameLines: number;
+  /**
+   * 追加項目（出品者SKU など）があって商品名が 1 行になるとき、商品名と追加項目の文字をこの pt まで小さくして 2 行を入れる。
+   * null は小さくしない（1 行のまま）。
+   */
+  compactMinPt: number | null;
   /** 商品画像を置けるか。false の用紙は画像オンでも画像なしで描く。 */
   imageAllowed: boolean;
   /** 追加項目の最大数（用紙の高さで更に絞られる。0 は不可）。 */
@@ -81,6 +86,7 @@ export const DEFAULT_LAYOUT_TUNING: LayoutTuning = {
   fontPtMin: null,
   barcodeMaxHeightMm: null,
   maxNameLines: 2,
+  compactMinPt: 8,
   imageAllowed: true,
   maxExtras: 2,
   expiryMinVMarginRatio: 0.15,
@@ -261,11 +267,11 @@ export function computeLabelBox(input: LabelBoxInput): LabelBox {
     h: body.h,
   };
 
-  // 文字: 用紙の高さに比例した固定サイズ（グループごとの上限・下限あり。縮小・省略はしない）。
+  // 文字: 用紙の高さに比例した固定サイズ（グループごとの上限・下限あり）。商品名と追加項目だけ、2 行を入れるために少し小さくすることがある（下の compactMinPt）。
   const fontSize = scaledPt(t.fnSkuSizePt, height, t);
   const conditionFontSize = scaledPt(t.conditionSizePt, height, t);
-  const nameFontSize = scaledPt(t.nameSizePt, height, t);
-  const extraFontSize = scaledPt(t.extraSizePt, height, t);
+  const normalNamePt = scaledPt(t.nameSizePt, height, t);
+  const normalExtraPt = scaledPt(t.extraSizePt, height, t);
   const lh = (size: number) => size * LINE_RATIO;
 
   // コンディションは自動判定: それぞれの文字サイズで FNSKU の右に隙間つきで収まるなら同じ行。収まらなければ次の行。
@@ -274,31 +280,49 @@ export function computeLabelBox(input: LabelBoxInput): LabelBox {
     const joinedW = input.measure(input.fnSku, fontSize, false) + conditionFontSize * CONDITION_GAP_EM + input.measure(input.condition, conditionFontSize, false);
     conditionOwnLine = joinedW > text.w;
   }
-
-  // 追加項目: 用紙の上限まで。先頭の 1 つは、コンディションが別行でその行の右端に入るなら行を増やさず同居させる。
-  // 長い項目（出品者SKU など）は行幅に入る分で末尾を「…」にする。
-  const wanted = (input.extras ?? []).slice(0, t.maxExtras > 0 ? 2 : 0).map((x) => truncateEndToWidth(x, text.w, (s) => input.measure(s, extraFontSize, false)));
-  const ride =
-    conditionOwnLine && wanted.length > 0
-      ? input.measure(input.condition ?? '', conditionFontSize, false) + Math.min(conditionFontSize, extraFontSize) * CONDITION_GAP_EM + input.measure(wanted[0], extraFontSize, false) <= text.w
-      : false;
   const baseH = lh(fontSize) + (conditionOwnLine ? lh(conditionFontSize) : 0);
-  const usedH = (placed: number, nameLines: number) => {
-    const rideUp = ride && placed >= 1 ? lh(Math.max(conditionFontSize, extraFontSize)) - lh(conditionFontSize) : 0;
-    const rows = placed - (ride && placed >= 1 ? 1 : 0);
-    return baseH + rideUp + lh(nameFontSize) * nameLines + lh(extraFontSize) * rows;
+
+  /** 商品名・追加項目の文字サイズを決めたときの並べ方（入る追加項目の数・商品名の行数）。 */
+  const arrange = (nameFontSize: number, extraFontSize: number) => {
+    // 追加項目: 用紙の上限まで。先頭の 1 つは、コンディションが別行でその行の右端に入るなら行を増やさず同居させる。
+    // 長い項目（出品者SKU など）は行幅に入る分で末尾を「…」にする。
+    const wanted = (input.extras ?? []).slice(0, t.maxExtras > 0 ? 2 : 0).map((x) => truncateEndToWidth(x, text.w, (s) => input.measure(s, extraFontSize, false)));
+    const ride =
+      conditionOwnLine && wanted.length > 0
+        ? input.measure(input.condition ?? '', conditionFontSize, false) + Math.min(conditionFontSize, extraFontSize) * CONDITION_GAP_EM + input.measure(wanted[0], extraFontSize, false) <= text.w
+        : false;
+    const usedH = (placed: number, nameLines: number) => {
+      const rideUp = ride && placed >= 1 ? lh(Math.max(conditionFontSize, extraFontSize)) - lh(conditionFontSize) : 0;
+      const rows = placed - (ride && placed >= 1 ? 1 : 0);
+      return baseH + rideUp + lh(nameFontSize) * nameLines + lh(extraFontSize) * rows;
+    };
+    // 必須の項目（FNSKU・コンディション・商品名 1 行）が先。入る数だけ追加項目を置く。
+    let placed = wanted.length;
+    while (placed > 0 && usedH(placed, 1) > text.h + 1e-6) placed -= 1;
+    // 余った高さは商品名の 2 行目へ（用紙の上限まで）。
+    let nameLines = 1;
+    for (let n = Math.max(1, t.maxNameLines); n > 1; n -= 1) {
+      if (usedH(placed, n) <= text.h + 1e-6) {
+        nameLines = n;
+        break;
+      }
+    }
+    return { nameFontSize, extraFontSize, wanted, ride, placed, nameLines };
   };
-  // 必須の項目（FNSKU・コンディション・商品名 1 行）が先。入る数だけ追加項目を置く。
-  let placed = wanted.length;
-  while (placed > 0 && usedH(placed, 1) > text.h + 1e-6) placed -= 1;
-  // 余った高さは商品名の 2 行目へ（用紙の上限まで）。
-  let nameLines = 1;
-  for (let n = Math.max(1, t.maxNameLines); n > 1; n -= 1) {
-    if (usedH(placed, n) <= text.h + 1e-6) {
-      nameLines = n;
-      break;
+
+  let a = arrange(normalNamePt, normalExtraPt);
+  // 追加項目のせいで商品名が 1 行になるときは、商品名と追加項目だけを少し小さく（下限 compactMinPt まで）して 2 行を入れる。
+  // 置く追加項目の数は減らさない。FNSKU・コンディションの文字は変えない。
+  if (a.nameLines < 2 && t.maxNameLines >= 2 && t.compactMinPt !== null && a.placed > 0) {
+    const rows = a.placed - (a.ride ? 1 : 0);
+    const fit = (text.h - baseH) / (LINE_RATIO * (2 + rows)) - 1e-6;
+    const size = Math.min(normalNamePt, normalExtraPt, Math.floor(fit * 100) / 100);
+    if (size >= t.compactMinPt) {
+      const c = arrange(Math.min(normalNamePt, size), Math.min(normalExtraPt, size));
+      if (c.nameLines >= 2 && c.placed >= a.placed) a = c;
     }
   }
+  const { nameFontSize, extraFontSize, wanted, ride, placed, nameLines } = a;
   const extras: PlacedExtra[] = wanted.slice(0, placed).map((txt, i) => ({ text: txt, placement: ride && i === 0 ? 'withCondition' : 'row' }));
   return {
     pad, width, height, barcode, body, image, text,

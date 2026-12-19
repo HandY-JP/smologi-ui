@@ -45,6 +45,11 @@ export interface LayoutTuning {
     barcodeMaxHeightMm: number | null;
     /** 商品名の最大行数。 */
     maxNameLines: number;
+    /**
+     * 追加項目（出品者SKU など）があって商品名が 1 行になるとき、商品名と追加項目の文字をこの pt まで小さくして 2 行を入れる。
+     * null は小さくしない（1 行のまま）。
+     */
+    compactMinPt: number | null;
     /** 商品画像を置けるか。false の用紙は画像オンでも画像なしで描く。 */
     imageAllowed: boolean;
     /** 追加項目の最大数（用紙の高さで更に絞られる。0 は不可）。 */

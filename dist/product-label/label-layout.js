@@ -23,6 +23,7 @@ const DEFAULT_LAYOUT_TUNING = {
   fontPtMin: null,
   barcodeMaxHeightMm: null,
   maxNameLines: 2,
+  compactMinPt: 8,
   imageAllowed: true,
   maxExtras: 2,
   expiryMinVMarginRatio: 0.15,
@@ -111,31 +112,45 @@ function computeLabelBox(input) {
   };
   const fontSize = scaledPt(t.fnSkuSizePt, height, t);
   const conditionFontSize = scaledPt(t.conditionSizePt, height, t);
-  const nameFontSize = scaledPt(t.nameSizePt, height, t);
-  const extraFontSize = scaledPt(t.extraSizePt, height, t);
+  const normalNamePt = scaledPt(t.nameSizePt, height, t);
+  const normalExtraPt = scaledPt(t.extraSizePt, height, t);
   const lh = (size) => size * LINE_RATIO;
   let conditionOwnLine = false;
   if (input.condition) {
     const joinedW = input.measure(input.fnSku, fontSize, false) + conditionFontSize * CONDITION_GAP_EM + input.measure(input.condition, conditionFontSize, false);
     conditionOwnLine = joinedW > text.w;
   }
-  const wanted = (input.extras ?? []).slice(0, t.maxExtras > 0 ? 2 : 0).map((x) => truncateEndToWidth(x, text.w, (s) => input.measure(s, extraFontSize, false)));
-  const ride = conditionOwnLine && wanted.length > 0 ? input.measure(input.condition ?? "", conditionFontSize, false) + Math.min(conditionFontSize, extraFontSize) * CONDITION_GAP_EM + input.measure(wanted[0], extraFontSize, false) <= text.w : false;
   const baseH = lh(fontSize) + (conditionOwnLine ? lh(conditionFontSize) : 0);
-  const usedH = (placed2, nameLines2) => {
-    const rideUp = ride && placed2 >= 1 ? lh(Math.max(conditionFontSize, extraFontSize)) - lh(conditionFontSize) : 0;
-    const rows = placed2 - (ride && placed2 >= 1 ? 1 : 0);
-    return baseH + rideUp + lh(nameFontSize) * nameLines2 + lh(extraFontSize) * rows;
+  const arrange = (nameFontSize2, extraFontSize2) => {
+    const wanted2 = (input.extras ?? []).slice(0, t.maxExtras > 0 ? 2 : 0).map((x) => truncateEndToWidth(x, text.w, (s) => input.measure(s, extraFontSize2, false)));
+    const ride2 = conditionOwnLine && wanted2.length > 0 ? input.measure(input.condition ?? "", conditionFontSize, false) + Math.min(conditionFontSize, extraFontSize2) * CONDITION_GAP_EM + input.measure(wanted2[0], extraFontSize2, false) <= text.w : false;
+    const usedH = (placed3, nameLines3) => {
+      const rideUp = ride2 && placed3 >= 1 ? lh(Math.max(conditionFontSize, extraFontSize2)) - lh(conditionFontSize) : 0;
+      const rows = placed3 - (ride2 && placed3 >= 1 ? 1 : 0);
+      return baseH + rideUp + lh(nameFontSize2) * nameLines3 + lh(extraFontSize2) * rows;
+    };
+    let placed2 = wanted2.length;
+    while (placed2 > 0 && usedH(placed2, 1) > text.h + 1e-6) placed2 -= 1;
+    let nameLines2 = 1;
+    for (let n = Math.max(1, t.maxNameLines); n > 1; n -= 1) {
+      if (usedH(placed2, n) <= text.h + 1e-6) {
+        nameLines2 = n;
+        break;
+      }
+    }
+    return { nameFontSize: nameFontSize2, extraFontSize: extraFontSize2, wanted: wanted2, ride: ride2, placed: placed2, nameLines: nameLines2 };
   };
-  let placed = wanted.length;
-  while (placed > 0 && usedH(placed, 1) > text.h + 1e-6) placed -= 1;
-  let nameLines = 1;
-  for (let n = Math.max(1, t.maxNameLines); n > 1; n -= 1) {
-    if (usedH(placed, n) <= text.h + 1e-6) {
-      nameLines = n;
-      break;
+  let a = arrange(normalNamePt, normalExtraPt);
+  if (a.nameLines < 2 && t.maxNameLines >= 2 && t.compactMinPt !== null && a.placed > 0) {
+    const rows = a.placed - (a.ride ? 1 : 0);
+    const fit = (text.h - baseH) / (LINE_RATIO * (2 + rows)) - 1e-6;
+    const size = Math.min(normalNamePt, normalExtraPt, Math.floor(fit * 100) / 100);
+    if (size >= t.compactMinPt) {
+      const c = arrange(Math.min(normalNamePt, size), Math.min(normalExtraPt, size));
+      if (c.nameLines >= 2 && c.placed >= a.placed) a = c;
     }
   }
+  const { nameFontSize, extraFontSize, wanted, ride, placed, nameLines } = a;
   const extras = wanted.slice(0, placed).map((txt, i) => ({ text: txt, placement: ride && i === 0 ? "withCondition" : "row" }));
   return {
     pad,
