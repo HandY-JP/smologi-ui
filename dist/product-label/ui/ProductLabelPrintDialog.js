@@ -197,114 +197,134 @@ function ProductLabelPrintDialog({
       panelClassName: "!max-w-[1180px] md:h-[min(800px,90dvh)]",
       panelMaxHeightClassName: "max-h-[90dvh]",
       bodyClassName: "p-0",
-      children: loadError ? /* @__PURE__ */ jsx("p", { className: "m-5 rounded-md border border-danger-ink/15 bg-danger-soft px-3 py-2 text-[14px] leading-[22px] text-danger-ink", children: loadError }) : !preview ? /* @__PURE__ */ jsx("div", { className: "py-16", children: /* @__PURE__ */ jsx(HandyPortalLoader, { variant: "inline" }) }) : /* @__PURE__ */ jsxs("div", { className: "grid md:h-full md:min-h-0 md:grid-cols-[380px_1fr]", children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-4 border-b border-line p-5 md:min-h-0 md:border-b-0 md:border-r", children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col gap-1.5", children: [
-            /* @__PURE__ */ jsx("label", { htmlFor: "pl-sheet", className: "text-[14px] leading-[22px] text-ink-muted", children: "\u30E9\u30D9\u30EB\u7528\u7D19" }),
-            /* @__PURE__ */ jsxs("div", { className: "flex gap-2", children: [
-              /* @__PURE__ */ jsx(
-                "select",
-                {
-                  id: "pl-sheet",
-                  className: `${field} min-w-0 flex-1`,
-                  value: settings.sheet,
-                  onChange: (e) => changeSheet(e.target.value),
-                  children: groupedSheets().map((g) => /* @__PURE__ */ jsx("optgroup", { label: g.label, children: g.sheets.map((s) => /* @__PURE__ */ jsx("option", { value: s.id, children: s.label }, s.id)) }, g.group))
-                }
-              ),
-              /* @__PURE__ */ jsx(GearPopover, { open: popOpen, onOpenChange: setPopOpen, useDismiss, children: /* @__PURE__ */ jsx(
-                SettingsBody,
-                {
-                  settings,
-                  patch,
-                  caps,
-                  limitNotice,
-                  onClearNotice: () => setLimitNotice(null),
-                  hasExpiryItems,
-                  itemOrderSelectable: Boolean(adapter.itemOrderSelectable),
-                  onItemOrder: (v) => {
-                    patch({ itemOrder: v });
-                    setSel(null);
-                  },
-                  saveState,
-                  onSave: () => {
-                    void saveDefault();
+      children: loadError ? /* @__PURE__ */ jsx("p", { className: "m-5 rounded-md border border-danger-ink/15 bg-danger-soft px-3 py-2 text-[14px] leading-[22px] text-danger-ink", children: loadError }) : !preview ? /* @__PURE__ */ jsx("div", { className: "py-16", children: /* @__PURE__ */ jsx(HandyPortalLoader, { variant: "inline" }) }) : /* @__PURE__ */ jsxs("div", { className: "flex flex-col md:h-full md:min-h-0", children: [
+        /* @__PURE__ */ jsxs("div", { className: "grid md:min-h-0 md:flex-1 md:grid-cols-[380px_1fr]", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-4 border-b border-line p-5 md:min-h-0 md:border-b-0 md:border-r", children: [
+            /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col gap-1.5", children: [
+              /* @__PURE__ */ jsx("label", { htmlFor: "pl-sheet", className: "text-[14px] leading-[22px] text-ink-muted", children: "\u30E9\u30D9\u30EB\u7528\u7D19" }),
+              /* @__PURE__ */ jsxs("div", { className: "flex gap-2", children: [
+                /* @__PURE__ */ jsx(
+                  "select",
+                  {
+                    id: "pl-sheet",
+                    className: `${field} min-w-0 flex-1`,
+                    value: settings.sheet,
+                    onChange: (e) => changeSheet(e.target.value),
+                    children: groupedSheets().map((g) => /* @__PURE__ */ jsx("optgroup", { label: g.label, children: g.sheets.map((s) => /* @__PURE__ */ jsx("option", { value: s.id, children: s.label }, s.id)) }, g.group))
                   }
-                }
-              ) })
+                ),
+                /* @__PURE__ */ jsx(GearPopover, { open: popOpen, onOpenChange: setPopOpen, useDismiss, children: /* @__PURE__ */ jsx(
+                  SettingsBody,
+                  {
+                    settings,
+                    patch,
+                    caps,
+                    limitNotice,
+                    onClearNotice: () => setLimitNotice(null),
+                    hasExpiryItems,
+                    itemOrderSelectable: Boolean(adapter.itemOrderSelectable),
+                    onItemOrder: (v) => {
+                      patch({ itemOrder: v });
+                      setSel(null);
+                    },
+                    saveState,
+                    onSave: () => {
+                      void saveDefault();
+                    }
+                  }
+                ) })
+              ] }),
+              hasExtraOmitted(preview ?? [], sheet, { image: settings.image, extra: settings.extra }) && /* @__PURE__ */ jsx("p", { className: "text-[12px] leading-[18px] text-warning-ink", children: "\u3053\u306E\u7528\u7D19\u3067\u306F\u8FFD\u52A0\u9805\u76EE\u304C\u5165\u308A\u304D\u3089\u306A\u3044\u5546\u54C1\u304C\u3042\u308A\u307E\u3059\uFF08\u305D\u306E\u5546\u54C1\u306F\u5165\u3089\u306A\u3044\u9805\u76EE\u3092\u7701\u7565\u3057\u3066\u5370\u5237\u3057\u307E\u3059\uFF09\u3002" }),
+              limitNotice && /* @__PURE__ */ jsx("p", { className: "text-[12px] leading-[18px] text-warning-ink", children: limitNotice })
             ] }),
-            hasExtraOmitted(preview ?? [], sheet, { image: settings.image, extra: settings.extra }) && /* @__PURE__ */ jsx("p", { className: "text-[12px] leading-[18px] text-warning-ink", children: "\u3053\u306E\u7528\u7D19\u3067\u306F\u8FFD\u52A0\u9805\u76EE\u304C\u5165\u308A\u304D\u3089\u306A\u3044\u5546\u54C1\u304C\u3042\u308A\u307E\u3059\uFF08\u305D\u306E\u5546\u54C1\u306F\u5165\u3089\u306A\u3044\u9805\u76EE\u3092\u7701\u7565\u3057\u3066\u5370\u5237\u3057\u307E\u3059\uFF09\u3002" }),
-            limitNotice && /* @__PURE__ */ jsx("p", { className: "text-[12px] leading-[18px] text-warning-ink", children: limitNotice })
-          ] }),
-          !isRoll && /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col gap-1.5", children: [
-            /* @__PURE__ */ jsx("label", { htmlFor: "pl-start", className: "text-[14px] leading-[22px] text-ink-muted", children: "\u5370\u5237\u3092\u59CB\u3081\u308B\u4F4D\u7F6E" }),
-            /* @__PURE__ */ jsxs("div", { className: "flex items-stretch", children: [
-              /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "1\u3064\u524D", onClick: () => setStart(clampStart(sheet, effectiveStart - 1)), className: "h-11 w-11 rounded-l-lg border border-line-strong bg-surface text-[18px] leading-[26px] text-ink hover:bg-surface-subtle", children: "\u2212" }),
-              /* @__PURE__ */ jsx(
-                "input",
-                {
-                  id: "pl-start",
-                  type: "number",
-                  inputMode: "numeric",
-                  min: 1,
-                  max: sheet.faces,
-                  value: effectiveStart,
-                  onChange: (e) => setStart(clampStart(sheet, Number(e.target.value))),
-                  className: "h-11 w-20 border-y border-line-strong bg-surface px-2 text-center text-[15px] leading-[22px] tabular-nums text-ink focus:outline focus:outline-2 focus:outline-[var(--sb-accent-bg)]"
-                }
-              ),
-              /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "1\u3064\u5F8C", onClick: () => setStart(clampStart(sheet, effectiveStart + 1)), className: "h-11 w-11 rounded-r-lg border border-line-strong bg-surface text-[18px] leading-[26px] text-ink hover:bg-surface-subtle", children: "\uFF0B" }),
-              /* @__PURE__ */ jsxs("span", { className: "ml-3 self-center text-[14px] leading-[22px] text-ink-muted", children: [
-                "/ ",
-                sheet.faces
+            !isRoll && /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col gap-1.5", children: [
+              /* @__PURE__ */ jsx("label", { htmlFor: "pl-start", className: "text-[14px] leading-[22px] text-ink-muted", children: "\u5370\u5237\u3092\u59CB\u3081\u308B\u4F4D\u7F6E" }),
+              /* @__PURE__ */ jsxs("div", { className: "flex items-stretch", children: [
+                /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "1\u3064\u524D", onClick: () => setStart(clampStart(sheet, effectiveStart - 1)), className: "h-11 w-11 rounded-l-lg border border-line-strong bg-surface text-[18px] leading-[26px] text-ink hover:bg-surface-subtle", children: "\u2212" }),
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    id: "pl-start",
+                    type: "number",
+                    inputMode: "numeric",
+                    min: 1,
+                    max: sheet.faces,
+                    value: effectiveStart,
+                    onChange: (e) => setStart(clampStart(sheet, Number(e.target.value))),
+                    className: "h-11 w-20 border-y border-line-strong bg-surface px-2 text-center text-[15px] leading-[22px] tabular-nums text-ink focus:outline focus:outline-2 focus:outline-[var(--sb-accent-bg)]"
+                  }
+                ),
+                /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "1\u3064\u5F8C", onClick: () => setStart(clampStart(sheet, effectiveStart + 1)), className: "h-11 w-11 rounded-r-lg border border-line-strong bg-surface text-[18px] leading-[26px] text-ink hover:bg-surface-subtle", children: "\uFF0B" }),
+                /* @__PURE__ */ jsxs("span", { className: "ml-3 self-center text-[14px] leading-[22px] text-ink-muted", children: [
+                  "/ ",
+                  sheet.faces
+                ] })
               ] })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "flex min-h-0 flex-col gap-1.5", children: [
-            /* @__PURE__ */ jsxs("span", { className: "shrink-0 text-[14px] leading-[22px] text-ink-muted", children: [
-              "\u5546\u54C1\uFF08",
-              preview.reduce((n, t) => n + (t.mode === "generate" ? t.items.length : 1), 0),
-              "\u54C1\u76EE\uFF09"
             ] }),
-            /* @__PURE__ */ jsx("div", { className: "max-h-48 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-line md:max-h-none", children: (ordered ?? preview).map((t, ti) => /* @__PURE__ */ jsx(
-              TargetRows,
-              {
-                target: t,
-                targetIndex: ti,
-                multiple: preview.length > 1,
-                selectedKey,
-                onSelect: (key) => {
-                  setSel(key);
-                  setView("label");
-                }
-              },
-              `${t.shipmentId}
-${t.attachmentUrl}`
-            )) })
-          ] }),
-          error && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-danger-ink/15 bg-danger-soft px-3 py-2 text-[12px] leading-[18px] text-danger-ink", children: error }),
-          hasUngeneratable && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink", children: text.ungeneratable }),
-          notice && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink", children: notice }),
-          summary === null && /* @__PURE__ */ jsx("p", { className: "shrink-0 text-[14px] leading-[22px] text-ink-muted", children: "\u679A\u6570\u3092\u6570\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002" }),
-          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 gap-2", children: [
-            /* @__PURE__ */ jsx("button", { type: "button", onClick: onClose, className: "inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle", children: "\u3042\u3068\u3067" }),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  void doPrint();
+            /* @__PURE__ */ jsxs("div", { className: "flex min-h-0 flex-col gap-1.5", children: [
+              /* @__PURE__ */ jsxs("span", { className: "shrink-0 text-[14px] leading-[22px] text-ink-muted", children: [
+                "\u5546\u54C1\uFF08",
+                preview.reduce((n, t) => n + (t.mode === "generate" ? t.items.length : 1), 0),
+                "\u54C1\u76EE\uFF09"
+              ] }),
+              /* @__PURE__ */ jsx("div", { className: "max-h-48 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-line md:max-h-none", children: (ordered ?? preview).map((t, ti) => /* @__PURE__ */ jsx(
+                TargetRows,
+                {
+                  target: t,
+                  targetIndex: ti,
+                  multiple: preview.length > 1,
+                  selectedKey,
+                  onSelect: (key) => {
+                    setSel(key);
+                    setView("label");
+                  }
                 },
-                disabled: !canPrint,
-                className: "inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-[var(--sb-accent-bg)] px-4 text-[15px] leading-[22px] font-semibold text-on-accent shadow-sm transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40",
-                children: busy ? /* @__PURE__ */ jsxs(Fragment, { children: [
-                  /* @__PURE__ */ jsx(InlineActionSpinner, { className: "mr-2" }),
-                  "PDF \u3092\u4F5C\u6210\u4E2D\u2026"
-                ] }) : isRoll ? "\u5370\u5237" : "\u3053\u306E\u4F4D\u7F6E\u3067\u5370\u5237"
-              }
-            )
+                `${t.shipmentId}
+${t.attachmentUrl}`
+              )) })
+            ] }),
+            error && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-danger-ink/15 bg-danger-soft px-3 py-2 text-[12px] leading-[18px] text-danger-ink", children: error }),
+            hasUngeneratable && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink", children: text.ungeneratable }),
+            notice && /* @__PURE__ */ jsx("p", { className: "shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink", children: notice }),
+            summary === null && /* @__PURE__ */ jsx("p", { className: "shrink-0 text-[14px] leading-[22px] text-ink-muted", children: "\u679A\u6570\u3092\u6570\u3048\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002" })
           ] }),
-          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col gap-1", children: [
+          /* @__PURE__ */ jsx("div", { className: `relative flex min-w-0 flex-col p-5 md:min-h-0 ${viewMode === "sheet" && pages > 1 ? "pb-14" : ""}`, children: viewMode === "sheet" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx("div", { className: "h-[460px] min-h-0 [container-type:size] md:h-auto md:flex-1", children: /* @__PURE__ */ jsx("div", { className: "mx-auto", style: { width: `min(100cqw, calc(100cqh * ${ratio}))`, aspectRatio: `${sheet.pageW}/${sheet.pageH}` }, children: /* @__PURE__ */ jsx(
+              SheetPage,
+              {
+                sheet,
+                settings,
+                start: effectiveStart,
+                onPick: setStart,
+                preview: ordered ?? preview,
+                countOpts,
+                total,
+                page: pageIdx,
+                faces,
+                faceOpts
+              }
+            ) }) }),
+            pages > 1 && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute bottom-6 right-6", children: /* @__PURE__ */ jsxs("div", { className: "app-sticky-glass pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-1 text-[14px] leading-[22px]", children: [
+              /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "\u524D\u306E\u7528\u7D19", disabled: pageIdx === 0, onClick: () => setPage(pageIdx - 1), className: "h-8 w-8 rounded-full text-[18px] leading-[26px] text-ink hover:bg-surface-subtle disabled:opacity-35", children: "\u2039" }),
+              /* @__PURE__ */ jsxs("b", { className: "min-w-[5.5rem] text-center tabular-nums text-ink", children: [
+                pageIdx + 1,
+                " / ",
+                pages,
+                " \u679A\u76EE"
+              ] }),
+              /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "\u6B21\u306E\u7528\u7D19", disabled: pageIdx >= pages - 1, onClick: () => setPage(pageIdx + 1), className: "h-8 w-8 rounded-full text-[18px] leading-[26px] text-ink hover:bg-surface-subtle disabled:opacity-35", children: "\u203A" })
+            ] }) })
+          ] }) : /* @__PURE__ */ jsx("div", { className: "h-[460px] min-h-0 [container-type:size] md:h-auto md:flex-1", children: selectedLabel ? /* @__PURE__ */ jsx(
+            "div",
+            {
+              className: "mx-auto flex items-center justify-center overflow-hidden rounded-md border border-line bg-[var(--label-paper)] text-[var(--label-ink)] shadow-sm",
+              style: { width: `min(100cqw, calc(100cqh * ${sheet.labelW / sheet.labelH}))`, aspectRatio: `${sheet.labelW}/${sheet.labelH}`, marginTop: "max(0px, calc((100cqh - 100cqw * " + sheet.labelH / sheet.labelW + ") / 2))" },
+              children: /* @__PURE__ */ jsx(LabelFace, { label: selectedLabel, faces, options: faceOpts, placeholder: "skeleton" })
+            }
+          ) : /* @__PURE__ */ jsx("p", { className: "text-[14px] leading-[22px] text-ink-muted", children: "\u898B\u672C\u3092\u8868\u793A\u3067\u304D\u308B\u5546\u54C1\u304C\u3042\u308A\u307E\u305B\u3093\u3002" }) }) })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 flex-col-reverse gap-3 border-t border-line px-5 py-3 md:flex-row md:items-center md:justify-between", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-1", children: [
             summary !== null && summary.labels > HEAVY_LABEL_COUNT && /* @__PURE__ */ jsx("p", { className: "text-[12px] leading-[18px] text-ink-muted", children: "\u679A\u6570\u304C\u591A\u3044\u305F\u3081\u6642\u9593\u304C\u304B\u304B\u308A\u307E\u3059\u3002" }),
             /* @__PURE__ */ jsxs("p", { className: "text-[12px] leading-[18px] text-ink-muted", children: [
               isRoll ? `\u30D7\u30EA\u30F3\u30BF\u30FC\u306E\u7528\u7D19\u30B5\u30A4\u30BA\u3092 ${sheet.pageW}\xD7${sheet.pageH}mm \u306B\u5408\u308F\u305B\u3001\u500D\u7387\u306F 100% \u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : "\u5370\u5237\u753B\u9762\u3067\u500D\u7387\u306F 100%\uFF08\u5B9F\u969B\u306E\u30B5\u30A4\u30BA\uFF09\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
@@ -322,42 +342,26 @@ ${t.attachmentUrl}`
                 }
               )
             ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 gap-2", children: [
+            /* @__PURE__ */ jsx("button", { type: "button", onClick: onClose, className: "inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle", children: "\u3042\u3068\u3067" }),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => {
+                  void doPrint();
+                },
+                disabled: !canPrint,
+                className: "inline-flex h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[var(--sb-accent-bg)] px-6 text-[15px] leading-[22px] font-semibold text-on-accent shadow-sm transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40 md:flex-none",
+                children: busy ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx(InlineActionSpinner, { className: "mr-2" }),
+                  "PDF \u3092\u4F5C\u6210\u4E2D\u2026"
+                ] }) : isRoll ? "\u5370\u5237" : "\u3053\u306E\u4F4D\u7F6E\u3067\u5370\u5237"
+              }
+            )
           ] })
-        ] }),
-        /* @__PURE__ */ jsx("div", { className: `relative flex min-w-0 flex-col p-5 md:min-h-0 ${viewMode === "sheet" && pages > 1 ? "pb-14" : ""}`, children: viewMode === "sheet" ? /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("div", { className: "h-[460px] min-h-0 [container-type:size] md:h-auto md:flex-1", children: /* @__PURE__ */ jsx("div", { className: "mx-auto", style: { width: `min(100cqw, calc(100cqh * ${ratio}))`, aspectRatio: `${sheet.pageW}/${sheet.pageH}` }, children: /* @__PURE__ */ jsx(
-            SheetPage,
-            {
-              sheet,
-              settings,
-              start: effectiveStart,
-              onPick: setStart,
-              preview: ordered ?? preview,
-              countOpts,
-              total,
-              page: pageIdx,
-              faces,
-              faceOpts
-            }
-          ) }) }),
-          pages > 1 && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute bottom-6 right-6", children: /* @__PURE__ */ jsxs("div", { className: "app-sticky-glass pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-1 text-[14px] leading-[22px]", children: [
-            /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "\u524D\u306E\u7528\u7D19", disabled: pageIdx === 0, onClick: () => setPage(pageIdx - 1), className: "h-8 w-8 rounded-full text-[18px] leading-[26px] text-ink hover:bg-surface-subtle disabled:opacity-35", children: "\u2039" }),
-            /* @__PURE__ */ jsxs("b", { className: "min-w-[5.5rem] text-center tabular-nums text-ink", children: [
-              pageIdx + 1,
-              " / ",
-              pages,
-              " \u679A\u76EE"
-            ] }),
-            /* @__PURE__ */ jsx("button", { type: "button", "aria-label": "\u6B21\u306E\u7528\u7D19", disabled: pageIdx >= pages - 1, onClick: () => setPage(pageIdx + 1), className: "h-8 w-8 rounded-full text-[18px] leading-[26px] text-ink hover:bg-surface-subtle disabled:opacity-35", children: "\u203A" })
-          ] }) })
-        ] }) : /* @__PURE__ */ jsx("div", { className: "h-[460px] min-h-0 [container-type:size] md:h-auto md:flex-1", children: selectedLabel ? /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: "mx-auto flex items-center justify-center overflow-hidden rounded-md border border-line bg-[var(--label-paper)] text-[var(--label-ink)] shadow-sm",
-            style: { width: `min(100cqw, calc(100cqh * ${sheet.labelW / sheet.labelH}))`, aspectRatio: `${sheet.labelW}/${sheet.labelH}`, marginTop: "max(0px, calc((100cqh - 100cqw * " + sheet.labelH / sheet.labelW + ") / 2))" },
-            children: /* @__PURE__ */ jsx(LabelFace, { label: selectedLabel, faces, options: faceOpts, placeholder: "skeleton" })
-          }
-        ) : /* @__PURE__ */ jsx("p", { className: "text-[14px] leading-[22px] text-ink-muted", children: "\u898B\u672C\u3092\u8868\u793A\u3067\u304D\u308B\u5546\u54C1\u304C\u3042\u308A\u307E\u305B\u3093\u3002" }) }) })
+        ] })
       ] })
     }
   );

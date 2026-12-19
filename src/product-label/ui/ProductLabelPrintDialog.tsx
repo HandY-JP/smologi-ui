@@ -303,7 +303,8 @@ export function ProductLabelPrintDialog({
       ) : !preview ? (
         <div className="py-16"><HandyPortalLoader variant="inline" /></div>
       ) : (
-        <div className="grid md:h-full md:min-h-0 md:grid-cols-[380px_1fr]">
+        <div className="flex flex-col md:h-full md:min-h-0">
+        <div className="grid md:min-h-0 md:flex-1 md:grid-cols-[380px_1fr]">
           <div className="flex min-w-0 flex-col gap-4 border-b border-line p-5 md:min-h-0 md:border-b-0 md:border-r">
             <div className="flex shrink-0 flex-col gap-1.5">
               <label htmlFor="pl-sheet" className="text-[14px] leading-[22px] text-ink-muted">ラベル用紙</label>
@@ -389,38 +390,6 @@ export function ProductLabelPrintDialog({
             {notice && <p className="shrink-0 rounded-md border border-warning-ink/15 bg-warning-soft px-3 py-2 text-[12px] leading-[18px] text-warning-ink">{notice}</p>}
             {summary === null && <p className="shrink-0 text-[14px] leading-[22px] text-ink-muted">枚数を数えられませんでした。</p>}
 
-            <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={onClose} className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle">
-                あとで
-              </button>
-              <button
-                type="button"
-                onClick={() => { void doPrint(); }}
-                disabled={!canPrint}
-                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-[var(--sb-accent-bg)] px-4 text-[15px] leading-[22px] font-semibold text-on-accent shadow-sm transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {busy ? <><InlineActionSpinner className="mr-2" />PDF を作成中…</> : isRoll ? '印刷' : 'この位置で印刷'}
-              </button>
-            </div>
-            <div className="flex shrink-0 flex-col gap-1">
-              {summary !== null && summary.labels > HEAVY_LABEL_COUNT && (
-                <p className="text-[12px] leading-[18px] text-ink-muted">枚数が多いため時間がかかります。</p>
-              )}
-              <p className="text-[12px] leading-[18px] text-ink-muted">
-                {isRoll
-                  ? `プリンターの用紙サイズを ${sheet.pageW}×${sheet.pageH}mm に合わせ、倍率は 100% にしてください。`
-                  : '印刷画面で倍率は 100%（実際のサイズ）にしてください。'}
-                {' '}
-                <button
-                  type="button"
-                  onClick={() => { void doPrint('tab'); }}
-                  disabled={!canPrint}
-                  className="underline hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  新しいタブで PDF を開く
-                </button>
-              </p>
-            </div>
           </div>
 
           <div className={`relative flex min-w-0 flex-col p-5 md:min-h-0 ${viewMode === 'sheet' && pages > 1 ? 'pb-14' : ''}`}>
@@ -467,6 +436,41 @@ export function ProductLabelPrintDialog({
               </div>
             )}
           </div>
+        </div>
+        <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-line px-5 py-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            {summary !== null && summary.labels > HEAVY_LABEL_COUNT && (
+              <p className="text-[12px] leading-[18px] text-ink-muted">枚数が多いため時間がかかります。</p>
+            )}
+            <p className="text-[12px] leading-[18px] text-ink-muted">
+              {isRoll
+                ? `プリンターの用紙サイズを ${sheet.pageW}×${sheet.pageH}mm に合わせ、倍率は 100% にしてください。`
+                : '印刷画面で倍率は 100%（実際のサイズ）にしてください。'}
+              {' '}
+              <button
+                type="button"
+                onClick={() => { void doPrint('tab'); }}
+                disabled={!canPrint}
+                className="underline hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                新しいタブで PDF を開く
+              </button>
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={onClose} className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-line-strong bg-surface px-5 text-[15px] leading-[22px] font-semibold text-ink transition-colors hover:bg-surface-subtle">
+              あとで
+            </button>
+            <button
+              type="button"
+              onClick={() => { void doPrint(); }}
+              disabled={!canPrint}
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[var(--sb-accent-bg)] px-6 text-[15px] leading-[22px] font-semibold text-on-accent shadow-sm transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40 md:flex-none"
+            >
+              {busy ? <><InlineActionSpinner className="mr-2" />PDF を作成中…</> : isRoll ? '印刷' : 'この位置で印刷'}
+            </button>
+          </div>
+        </div>
         </div>
       )}
     </Modal>
