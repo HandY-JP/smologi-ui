@@ -520,6 +520,21 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.46.0 の変更点（アップデート情報: `ReleaseNotesList`）
+
+Seller で作った「アップデート情報」（リリース・お知らせ・障害・メンテナンスの一覧）を共通にした。スモロジでも使う。
+中身の一覧（`ReleaseNote[]`、新しい順）と、上の道具バー（「すべて既読にする」と検索）・ホームの帯の置き場所はアプリが持つ。
+
+- `ReleaseNotesList`: `notes`・`store`（`{ namespace, owner }`。既読の覚え方の鍵）・`query`（呼ぶ側は `key={query}` で渡す）・
+  `pageSizeStorageKey`・`LinkComponent`（詳細の「〇〇を開く」に Next.js の `Link` を渡す）。月→日の見出し、1件1行、
+  未読は薄い青＋太字（初回は最新日の分だけ）、詳細のある行は押すと `ReleaseNoteDetailModal`（開いた行は既読）。
+- `useReleaseNotesSeen(store, 'opened' | 'read', notes)`: 見た日と「いちばん新しい日まで見た」にする関数（「すべて既読にする」に使う）。
+- `useReleaseNotesHasNew(store, notes, onlyNotify)`: 帯（`notify` の行だけ）・メニューの青い点を出すか。
+- 行の `tag` は種類のピルの横の小さな札（「Amazon」「楽天」「お客様にも」など）。`detail` は使い方が変わった行だけに書く。
+- 鍵は `<namespace>:release-notes:<opened|read|rows>:<owner>`（Seller は `seller`＝単体版と同じ鍵なので既読は引き継がれる）。
+- `detail.points`（短い箇条書き。見分け方など）と `detail.image`（`{ src, alt }`）: 新しい機能の写真。詳細のポップアップの題名の下に出す（各アプリの public に置く）。
+- `RELEASE_NOTE_KIND_TONE`: 種類ごとの `TonePill` の色。一覧の外（モバイルの「新しい機能」の説明など）で同じ色にするときに使う。
+
 ### v0.44.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
 
 ボタンの移動・名前の変更・操作の変更・なくした機能の代わりを、移動先を指す吹き出しで 1 回だけ知らせる。

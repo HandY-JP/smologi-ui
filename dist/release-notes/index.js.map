@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../src/release-notes/index.ts"],"sourcesContent":["// アップデート情報（Seller・スモロジ共通）。一覧の中身・上の道具バー・帯の置き場所は各アプリが持つ。\nexport * from './model';\nexport * from './use-release-notes-seen';\nexport * from './ReleaseNoteDetailModal';\nexport * from './ReleaseNotesList';\n"],"mappings":"AACA,cAAc;AACd,cAAc;AACd,cAAc;AACd,cAAc;","names":[]}
