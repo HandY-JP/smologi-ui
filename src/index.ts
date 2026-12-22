@@ -88,6 +88,7 @@ export * from './components/Tooltip';
 export * from './components/CellPopover';
 export * from './components/GuideTour';
 export * from './components/ChangeCallout';
+export * from './release-notes/index';
 export * from './components/SummaryTile';
 export * from './components/TonePill';
 export * from './components/Button';

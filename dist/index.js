@@ -59,6 +59,7 @@ export * from "./components/Tooltip.js";
 export * from "./components/CellPopover.js";
 export * from "./components/GuideTour.js";
 export * from "./components/ChangeCallout.js";
+export * from "./release-notes/index.js";
 export * from "./components/SummaryTile.js";
 export * from "./components/TonePill.js";
 export * from "./components/Button.js";
