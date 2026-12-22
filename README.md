@@ -545,6 +545,26 @@ const change: UiChange = {
 
 `GuideTour` と位置決めを共用にした（`anchored-card.ts`）。`useEscapeDismiss` を書き出した。
 
+
+### v0.45.0 の変更点（アプリ連携の案内: `AppLinkUpsell`）
+
+Seller とスモロジの**片方だけ**を使っている会社に「つなぐとできること」を見せる部品。文言・出す相手の判定・行き先は
+アプリ側が渡す。日常の画面に出すので**値段は書かない**（料金は Portal の申し込み画面だけ）。既定が変わるものはなし（足すだけ）。
+意味名の色クラス（`bg-accent-soft` など）を使うので、Tailwind の `colors` に意味名が要る（「最小パレット」の節）。
+
+- `AppLinkUpsellCard` — 設定・連携の画面のカード。`badge` `title` `self: 'seller'|'smologi'` `points` `primaryLabel` `onPrimary`
+  `secondary?`（`{label, href}` か `{label, onClick}`）`footnote?`。
+- `AppLinkHintLine` — その機能を使う画面の 1 行。`text` `actionLabel` `onAction` `onDismiss` `dismissLabel?`（既定「表示しない」）。
+- `useAppLinkHintDismissed(key)` — `[dismissed, dismiss]`。localStorage の `app-link-hint:<key>` に覚える。読めるまでは `true`（出さない）。
+- `AppLinkStartModal` — 「始め方」の番号つきステップ。`Modal` の「あとで」＋別タブで開くリンク。`canStart={false}` ならリンクの代わりに
+  `cannotStartText`（既定「管理者のアカウントから始められます」）。
+- `AppLinkFlow` — Amazon・Seller・スモロジの図（カードの中身）。置き場の幅が 580px 未満なら縦並び。
+
+```tsx
+const [dismissed, dismiss] = useAppLinkHintDismissed('seller:returns');
+{!dismissed && <AppLinkHintLine text="倉庫で受け取った数を、ここに出せます" actionLabel="始め方" onAction={openStart} onDismiss={dismiss} />}
+```
+
 ### v0.41.0 の変更点（スージーの小さな純関数を `suzy-chat` へ）
 
 Seller・スモロジに写しがあったスージーの依存のない関数を `@handy-jp/smologi-ui/suzy-chat` に 1 本にした
