@@ -55,8 +55,18 @@ export function ReleaseNoteDetailModal({
         <span className="tabular-nums">{formatReleaseNoteDay(note.date)}</span>
       </p>
       <h3 className={`mb-4 border-b border-line pb-3 ${TEXT.item} font-semibold text-ink`}>{note.title}</h3>
+      {detail.image && (
+        // 写真は各アプリの public に置いた静的ファイル（大きさは表示の幅に合わせる）。
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={detail.image.src} alt={detail.image.alt} className="mb-4 w-full rounded-lg border border-line" />
+      )}
       <Section heading="何が変わったか">{detail.what}</Section>
       <Section heading="どこで・どう使うか">{detail.how}</Section>
+      {detail.points && detail.points.length > 0 && (
+        <ul className={`list-disc space-y-1 pl-5 ${TEXT.body} text-ink`}>
+          {detail.points.map((point) => <li key={point}>{point}</li>)}
+        </ul>
+      )}
     </Modal>
   );
 }

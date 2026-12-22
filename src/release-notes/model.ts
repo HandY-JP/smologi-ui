@@ -18,6 +18,10 @@ export interface ReleaseNoteDetail {
   how: string;
   /** その画面を開くボタン（無ければ出さない）。 */
   link?: { href: string; label: string };
+  /** 見分け方などの短い箇条書き（例「オレンジの線 … あと7日分を切った」）。 */
+  points?: readonly string[];
+  /** 画面の写真（新しい機能の見た目。各アプリの public に置いたパス）。 */
+  image?: { src: string; alt: string };
 }
 
 export interface ReleaseNote {

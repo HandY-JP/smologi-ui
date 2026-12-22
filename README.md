@@ -532,6 +532,8 @@ Seller で作った「アップデート情報」（リリース・お知らせ�
 - `useReleaseNotesHasNew(store, notes, onlyNotify)`: 帯（`notify` の行だけ）・メニューの青い点を出すか。
 - 行の `tag` は種類のピルの横の小さな札（「Amazon」「楽天」「お客様にも」など）。`detail` は使い方が変わった行だけに書く。
 - 鍵は `<namespace>:release-notes:<opened|read|rows>:<owner>`（Seller は `seller`＝単体版と同じ鍵なので既読は引き継がれる）。
+- `detail.points`（短い箇条書き。見分け方など）と `detail.image`（`{ src, alt }`）: 新しい機能の写真。詳細のポップアップの題名の下に出す（各アプリの public に置く）。
+- `RELEASE_NOTE_KIND_TONE`: 種類ごとの `TonePill` の色。一覧の外（モバイルの「新しい機能」の説明など）で同じ色にするときに使う。
 
 ### v0.44.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
 

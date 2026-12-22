@@ -41,8 +41,12 @@ function ReleaseNoteDetailModal({
           /* @__PURE__ */ jsx("span", { className: "tabular-nums", children: formatReleaseNoteDay(note.date) })
         ] }),
         /* @__PURE__ */ jsx("h3", { className: `mb-4 border-b border-line pb-3 ${TEXT.item} font-semibold text-ink`, children: note.title }),
+        detail.image && // 写真は各アプリの public に置いた静的ファイル（大きさは表示の幅に合わせる）。
+        // eslint-disable-next-line @next/next/no-img-element
+        /* @__PURE__ */ jsx("img", { src: detail.image.src, alt: detail.image.alt, className: "mb-4 w-full rounded-lg border border-line" }),
         /* @__PURE__ */ jsx(Section, { heading: "\u4F55\u304C\u5909\u308F\u3063\u305F\u304B", children: detail.what }),
-        /* @__PURE__ */ jsx(Section, { heading: "\u3069\u3053\u3067\u30FB\u3069\u3046\u4F7F\u3046\u304B", children: detail.how })
+        /* @__PURE__ */ jsx(Section, { heading: "\u3069\u3053\u3067\u30FB\u3069\u3046\u4F7F\u3046\u304B", children: detail.how }),
+        detail.points && detail.points.length > 0 && /* @__PURE__ */ jsx("ul", { className: `list-disc space-y-1 pl-5 ${TEXT.body} text-ink`, children: detail.points.map((point) => /* @__PURE__ */ jsx("li", { children: point }, point)) })
       ]
     }
   );
