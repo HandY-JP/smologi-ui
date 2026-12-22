@@ -520,6 +520,31 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.43.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
+
+ボタンの移動・名前の変更・操作の変更・なくした機能の代わりを、移動先を指す吹き出しで 1 回だけ知らせる。
+見た目だけの変更・速さ・不具合直し・新機能だけのときは出さない。
+
+- `ChangeCallout`: `change`（`UiChange`）・`seenState`（`{ createdAt, seen }`。分からない間は null）・`onSeen(id)`・`active`。
+  周りを暗くして対象だけ明るく見せる。「わかりました」・暗い所・Esc で消え、明るい所はそのまま押せる。同時に出るのは 1 つ。
+- 出る条件は `shouldShowChangeCallout`: 変更（`changedAt`）より前からのアカウント・未読・`days`（既定 30）日以内。
+  `onSeen` は**出した時点**で呼ばれる（何も押さず画面を閉じても次は出ない）。
+- 見直しは `requestChangeCallout(id)`。次に対象が画面に出たとき、見た後・期限後でももう一度出る。
+- `title` は 1 行、`body` は 2 行まで。`target` は `[data-change="…"]` のような専用の属性を付けて指す。
+
+```tsx
+const change: UiChange = {
+  id: 'admin:change-attachment-tabs',
+  title: '書類の切り替えは、ここに移りました',
+  body: '押すと1つずつ大きく出ます。',
+  target: '[data-change="attachment-tabs"]',
+  changedAt: '2026-12-23T00:00:00+09:00',
+};
+<ChangeCallout change={change} seenState={server} onSeen={markSeen} />
+```
+
+`GuideTour` と位置決めを共用にした（`anchored-card.ts`）。`useEscapeDismiss` を書き出した。
+
 ### v0.41.0 の変更点（スージーの小さな純関数を `suzy-chat` へ）
 
 Seller・スモロジに写しがあったスージーの依存のない関数を `@handy-jp/smologi-ui/suzy-chat` に 1 本にした
@@ -1058,7 +1083,7 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
-`SearchableSelect`、`GuideTour`、`SummaryTile`、`EmptyState`、`ErrorBanner`、
+`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.43.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、
 `SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、
