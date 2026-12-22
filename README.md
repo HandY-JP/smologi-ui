@@ -520,7 +520,7 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
-### v0.43.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
+### v0.44.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
 
 ボタンの移動・名前の変更・操作の変更・なくした機能の代わりを、移動先を指す吹き出しで 1 回だけ知らせる。
 見た目だけの変更・速さ・不具合直し・新機能だけのときは出さない。
@@ -1093,7 +1093,7 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
-`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.43.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、
+`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.44.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、
 `SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、
