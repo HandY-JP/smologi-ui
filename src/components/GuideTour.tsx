@@ -16,6 +16,7 @@
 // 画面に無ければ普通のガイドのまま。
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { placeAnchoredCard, useAnchorRect } from './anchored-card';
 
 export interface GuideTourStep {
   /** ハイライト対象の CSS セレクタ（例: '[data-tour="save"]'）。省略時は中央にカードのみ表示 */
@@ -186,19 +187,10 @@ export function GuideTour({
 }) {
   const [phase, setPhase] = useState<'hidden' | 'intro' | 'steps'>('hidden');
   const [idx, setIdx] = useState(0);
-  const [rect, setRect] = useState<DOMRect | null>(null);
   const [mounted, setMounted] = useState(false);
   // 案内役が話す形か（開いた時点で narrator.presenceSelector の要素が画面にあるか）。
   const [withNarrator, setWithNarrator] = useState(false);
   const [regTick, setRegTick] = useState(0);
-  // ステップカードの実高さ。位置計算（下→上→クランプ）に使う。内容が変わるステップ毎に測り直す。
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const [cardH, setCardH] = useState(0);
-  useLayoutEffect(() => {
-    if (phase !== 'steps') return;
-    setCardH(cardRef.current?.offsetHeight ?? 0);
-  }, [phase, idx, rect]);
-
   useEffect(() => { setMounted(true); }, []);
 
   const externalSeen = seenState !== undefined;
@@ -207,6 +199,16 @@ export function GuideTour({
     () => (withNarrator && narratorFinalStep ? [...steps, narratorFinalStep] : steps),
     [steps, withNarrator, narratorFinalStep],
   );
+
+  // 現在ステップの対象の位置（スクロール・リサイズ・レイアウト変化に追従）。
+  const rect = useAnchorRect(allSteps[idx]?.target, phase === 'steps', 'center');
+  // ステップカードの実高さ。位置計算（下→上→クランプ）に使う。内容が変わるステップ毎に測り直す。
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [cardH, setCardH] = useState(0);
+  useLayoutEffect(() => {
+    if (phase !== 'steps') return;
+    setCardH(cardRef.current?.offsetHeight ?? 0);
+  }, [phase, idx, rect]);
 
   const presenceSelector = narrator?.presenceSelector;
   const open = useCallback((next: 'intro' | 'steps') => {
@@ -297,25 +299,6 @@ export function GuideTour({
     };
   }, [id, label, introTitle, priority, showIntroOnMount, active, open]);
 
-  // 現在ステップの対象要素の位置を追跡する（スクロール・リサイズ・レイアウト変化に追従）。
-  useLayoutEffect(() => {
-    if (phase !== 'steps') return;
-    const step = allSteps[idx];
-    const el = step?.target ? document.querySelector(step.target) : null;
-    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const update = () => setRect(el ? el.getBoundingClientRect() : null);
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
-    // scrollIntoView のアニメーションや遅延レイアウトに追従するための保険
-    const iv = window.setInterval(update, 250);
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
-      window.clearInterval(iv);
-    };
-  }, [phase, idx, allSteps]);
-
   // Esc でいつでも終了（終了扱い=以後表示しない）。
   useEffect(() => {
     if (phase === 'hidden') return;
@@ -328,22 +311,13 @@ export function GuideTour({
 
   const c = TONE_CLASSES[tone];
 
-  // ステップカードの位置: 実際のカード高さ（ref で計測）を使い、下→上の順で収まる側に置く。
-  // どちらにも収まらない大きな対象（一覧全体など）では、画面内に収まるようクランプして
-  // 対象に重ねて表示する（カードが画面外に切れるのを防ぐのが最優先）。
-  const cardPos = (() => {
-    if (!rect) return null;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const margin = 10;
-    const h = cardH || 220; // 初回描画前は概算値。描画後に計測値で再配置される
-    const left = Math.min(Math.max(rect.left, 12), Math.max(12, vw - CARD_W - 12));
-    let top: number;
-    if (rect.bottom + margin + h <= vh - 12) top = rect.bottom + margin;       // 下に収まる
-    else if (rect.top - margin - h >= 12) top = rect.top - margin - h;          // 上に収まる
-    else top = Math.max(12, vh - h - 12);                                       // 収まらない→画面下端に寄せる
-    return { left, top };
-  })();
+  // ステップカードの位置（高さは ref で計測。初回描画前は概算値で、描画後に再配置される）。
+  const cardPos = rect && placeAnchoredCard(
+    rect, { width: CARD_W, height: cardH || 220 }, { width: window.innerWidth, height: window.innerHeight },
+  );
+  const cardStyle = cardPos
+    ? { left: cardPos.left, top: cardPos.top }
+    : { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' };
 
   const step = allSteps[idx];
   const isLast = idx === allSteps.length - 1;
@@ -356,7 +330,7 @@ export function GuideTour({
     <div
       ref={cardRef}
       className={`fixed z-[1102] w-[340px] max-w-[calc(100vw-24px)] rounded-lg ${c.cardBg} p-4 shadow-xl ring-1 ring-black/10 row-fade-in`}
-      style={cardPos ?? { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}
+      style={cardStyle}
       role="dialog"
       aria-label={step.title}
     >

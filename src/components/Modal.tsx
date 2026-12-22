@@ -55,7 +55,8 @@ function lockBodyScroll(): () => void {
 // 既存実装に合わせて capture フェーズ＋stopPropagation。外側のドロワーへ Escape を伝えない。
 const escapeStack: symbol[] = [];
 
-function useEscapeDismiss(enabled: boolean, onDismiss: () => void): void {
+/** Escape だけを拾う（最前面のとき）。外側クリックも要るなら useDismiss。 */
+export function useEscapeDismiss(enabled: boolean, onDismiss: () => void): void {
   const onDismissRef = useRef(onDismiss);
   useEffect(() => { onDismissRef.current = onDismiss; });
 

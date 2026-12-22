@@ -1,6 +1,8 @@
 import { type ReactNode, type RefObject } from 'react';
 export type ModalLayer = 'base' | 'over';
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
+/** Escape だけを拾う（最前面のとき）。外側クリックも要るなら useDismiss。 */
+export declare function useEscapeDismiss(enabled: boolean, onDismiss: () => void): void;
 /**
  * 外側クリック（mousedown）と Escape で閉じる共通フック。
  * ポップオーバー・ドロップダウンなど、モーダルシェルを使わない要素向け。

@@ -22,15 +22,18 @@ function apiKeyTargetsLabel(row, allLabel) {
   const hidden = row.hiddenStoreCount > 0 ? `\u307B\u304B${row.hiddenStoreCount}` : "";
   return [names, hidden].filter(Boolean).join(" ") || "\u2014";
 }
-function apiKeyCurlExample(origin, tool, args) {
+const API_KEY_BASE_PATH = "/api/v1";
+function apiKeyCurlExample(origin, tool, args, opts = {}) {
   return [
-    `curl -X POST ${origin}/api/v1/tools/${tool} \\`,
+    `curl -X POST ${origin}${opts.basePath ?? API_KEY_BASE_PATH}/tools/${tool} \\`,
     '  -H "Authorization: Bearer <API \u30AD\u30FC>" \\',
+    ...(opts.headers ?? []).map((h) => `  -H "${h}" \\`),
     '  -H "Content-Type: application/json" \\',
     `  -d '${JSON.stringify(args)}'`
   ].join("\n");
 }
 export {
+  API_KEY_BASE_PATH,
   apiKeyCurlExample,
   apiKeyTargetsLabel,
   formatApiKeyCount,

@@ -520,7 +520,33 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
-### v0.43.0 の変更点（アプリ連携の案内: `AppLinkUpsell`）
+### v0.44.0 の変更点（画面を変えたときの案内: `ChangeCallout`）
+
+ボタンの移動・名前の変更・操作の変更・なくした機能の代わりを、移動先を指す吹き出しで 1 回だけ知らせる。
+見た目だけの変更・速さ・不具合直し・新機能だけのときは出さない。
+
+- `ChangeCallout`: `change`（`UiChange`）・`seenState`（`{ createdAt, seen }`。分からない間は null）・`onSeen(id)`・`active`。
+  周りを暗くして対象だけ明るく見せる。「わかりました」・暗い所・Esc で消え、明るい所はそのまま押せる。同時に出るのは 1 つ。
+- 出る条件は `shouldShowChangeCallout`: 変更（`changedAt`）より前からのアカウント・未読・`days`（既定 30）日以内。
+  `onSeen` は**出した時点**で呼ばれる（何も押さず画面を閉じても次は出ない）。
+- 見直しは `requestChangeCallout(id)`。次に対象が画面に出たとき、見た後・期限後でももう一度出る。
+- `title` は 1 行、`body` は 2 行まで。`target` は `[data-change="…"]` のような専用の属性を付けて指す。
+
+```tsx
+const change: UiChange = {
+  id: 'admin:change-attachment-tabs',
+  title: '書類の切り替えは、ここに移りました',
+  body: '押すと1つずつ大きく出ます。',
+  target: '[data-change="attachment-tabs"]',
+  changedAt: '2026-12-23T00:00:00+09:00',
+};
+<ChangeCallout change={change} seenState={server} onSeen={markSeen} />
+```
+
+`GuideTour` と位置決めを共用にした（`anchored-card.ts`）。`useEscapeDismiss` を書き出した。
+
+
+### v0.45.0 の変更点（アプリ連携の案内: `AppLinkUpsell`）
 
 Seller とスモロジの**片方だけ**を使っている会社に「つなぐとできること」を見せる部品。文言・出す相手の判定・行き先は
 アプリ側が渡す。日常の画面に出すので**値段は書かない**（料金は Portal の申し込み画面だけ）。既定が変わるものはなし（足すだけ）。
@@ -668,6 +694,16 @@ import { WordmarkFoot } from '@handy-jp/smologi-ui';
   `<MiniSpinner size="h-4 w-4" tone="border-white/30 border-t-white" />`
 - **`ArcSpinner`**: 薄い円＋濃い弧の svg のくるくる（`className` で大きさ・色）。
 - ボタンは足していない（モックの「替えた後」は既存の `sm-btn-secondary / primary / danger / ghost`・`sm-btn-sm`・`sm-btn-pill` で出せる）。
+- 既定が変わるものはなし（足すだけ）。
+
+### v0.43.0 の変更点（API キーのパネルの言葉を渡せる）
+
+- **ApiKeyPanel** の `copy` に足した（どれも省くと今までの言葉）: `keysLead`（「API キー」の説明）・`writeLabel`（書けるキーの呼び名。既定「読む＋変更」）・
+  `readNote`（「読むだけ」を選んだときの注意）・`limitNote`（一覧の下の文。既定は今日の回数と 1 日の上限）・`usageLead`（「使い方」の説明）・
+  `apiBasePath`（入口のパス。既定 `/api/v1`。見本の curl・説明書・仕様書の行き先）・`exampleHeaders`（見本の curl に足すヘッダーの行）・
+  `issueNote`（発行のポップアップの下の 1 行）・`namePlaceholder`（名前の見本）・`revokeLine`（止める確かめの文）。
+  スモロジの「倉庫運営 API」（運営会社のキー。`/api/operator/v1`・「読む＋記録」）が使う。
+- `apiKeyCurlExample(origin, tool, args, { basePath, headers })`（第 4 引数を足した。省くと今まで）・`API_KEY_BASE_PATH`。
 - 既定が変わるものはなし（足すだけ）。
 
 ### v0.36.0 の変更点（スモロジの手元版を一本化するためのオプション）
@@ -1077,7 +1113,7 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
-`SearchableSelect`、`GuideTour`、`SummaryTile`、`EmptyState`、`ErrorBanner`、
+`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.44.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、
 `SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、

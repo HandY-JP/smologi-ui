@@ -291,6 +291,7 @@ function ModalBody({
 }
 export {
   Modal,
-  useDismiss
+  useDismiss,
+  useEscapeDismiss
 };
 //# sourceMappingURL=Modal.js.map

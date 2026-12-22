@@ -2,6 +2,7 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { placeAnchoredCard, useAnchorRect } from "./anchored-card.js";
 const DEFAULT_GUIDE_PRIORITY = 100;
 const START_GUIDE_EVENT = "smologi:start-guide";
 const guideRegistry = /* @__PURE__ */ new Map();
@@ -103,16 +104,9 @@ function GuideTour({
 }) {
   const [phase, setPhase] = useState("hidden");
   const [idx, setIdx] = useState(0);
-  const [rect, setRect] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [withNarrator, setWithNarrator] = useState(false);
   const [regTick, setRegTick] = useState(0);
-  const cardRef = useRef(null);
-  const [cardH, setCardH] = useState(0);
-  useLayoutEffect(() => {
-    if (phase !== "steps") return;
-    setCardH(cardRef.current?.offsetHeight ?? 0);
-  }, [phase, idx, rect]);
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -122,6 +116,13 @@ function GuideTour({
     () => withNarrator && narratorFinalStep ? [...steps, narratorFinalStep] : steps,
     [steps, withNarrator, narratorFinalStep]
   );
+  const rect = useAnchorRect(allSteps[idx]?.target, phase === "steps", "center");
+  const cardRef = useRef(null);
+  const [cardH, setCardH] = useState(0);
+  useLayoutEffect(() => {
+    if (phase !== "steps") return;
+    setCardH(cardRef.current?.offsetHeight ?? 0);
+  }, [phase, idx, rect]);
   const presenceSelector = narrator?.presenceSelector;
   const open = useCallback((next) => {
     setWithNarrator(!!presenceSelector && typeof document !== "undefined" && document.querySelector(presenceSelector) !== null);
@@ -209,22 +210,6 @@ function GuideTour({
       window.removeEventListener(START_GUIDE_EVENT, onStart);
     };
   }, [id, label, introTitle, priority, showIntroOnMount, active, open]);
-  useLayoutEffect(() => {
-    if (phase !== "steps") return;
-    const step2 = allSteps[idx];
-    const el = step2?.target ? document.querySelector(step2.target) : null;
-    if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
-    const update = () => setRect(el ? el.getBoundingClientRect() : null);
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    const iv = window.setInterval(update, 250);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-      window.clearInterval(iv);
-    };
-  }, [phase, idx, allSteps]);
   useEffect(() => {
     if (phase === "hidden") return;
     const onKey = (e) => {
@@ -235,19 +220,12 @@ function GuideTour({
   }, [phase, finish]);
   if (!mounted || phase === "hidden" || !active) return null;
   const c = TONE_CLASSES[tone];
-  const cardPos = (() => {
-    if (!rect) return null;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const margin = 10;
-    const h = cardH || 220;
-    const left = Math.min(Math.max(rect.left, 12), Math.max(12, vw - CARD_W - 12));
-    let top;
-    if (rect.bottom + margin + h <= vh - 12) top = rect.bottom + margin;
-    else if (rect.top - margin - h >= 12) top = rect.top - margin - h;
-    else top = Math.max(12, vh - h - 12);
-    return { left, top };
-  })();
+  const cardPos = rect && placeAnchoredCard(
+    rect,
+    { width: CARD_W, height: cardH || 220 },
+    { width: window.innerWidth, height: window.innerHeight }
+  );
+  const cardStyle = cardPos ? { left: cardPos.left, top: cardPos.top } : { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
   const step = allSteps[idx];
   const isLast = idx === allSteps.length - 1;
   const showNarrator = withNarrator && !!narrator;
@@ -263,7 +241,7 @@ function GuideTour({
     {
       ref: cardRef,
       className: `fixed z-[1102] w-[340px] max-w-[calc(100vw-24px)] rounded-lg ${c.cardBg} p-4 shadow-xl ring-1 ring-black/10 row-fade-in`,
-      style: cardPos ?? { left: "50%", top: "50%", transform: "translate(-50%, -50%)" },
+      style: cardStyle,
       role: "dialog",
       "aria-label": step.title,
       children: [
