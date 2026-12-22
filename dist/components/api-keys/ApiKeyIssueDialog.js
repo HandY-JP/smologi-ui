@@ -94,7 +94,7 @@ function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onClose }) 
       children: /* @__PURE__ */ jsxs("div", { className: "space-y-4", children: [
         /* @__PURE__ */ jsxs("label", { className: "block", children: [
           /* @__PURE__ */ jsx("span", { className: LABEL, children: "\u540D\u524D\uFF08\u3042\u3068\u3067\u898B\u5206\u3051\u308B\u305F\u3081\uFF09" }),
-          /* @__PURE__ */ jsx("input", { className: "sm-field w-full", value: name, maxLength: 60, placeholder: "\u4F8B: \u58F2\u4E0A\u306E\u96C6\u8A08\u30B7\u30FC\u30C8", onChange: (e) => setName(e.target.value) })
+          /* @__PURE__ */ jsx("input", { className: "sm-field w-full", value: name, maxLength: 60, placeholder: copy.namePlaceholder ?? "\u4F8B: \u58F2\u4E0A\u306E\u96C6\u8A08\u30B7\u30FC\u30C8", onChange: (e) => setName(e.target.value) })
         ] }),
         copy.readOnly ? null : /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("span", { className: LABEL, children: "\u3067\u304D\u308B\u3053\u3068" }),
@@ -106,11 +106,12 @@ function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onClose }) 
               onChange: setWrite,
               options: [
                 { value: "read", label: "\u8AAD\u3080\u3060\u3051" },
-                { value: "write", label: "\u8AAD\u3080\uFF0B\u5909\u66F4", disabled: !canWrite, title: canWrite ? void 0 : copy.writeDisabledHint }
+                { value: "write", label: copy.writeLabel ?? "\u8AAD\u3080\uFF0B\u5909\u66F4", disabled: !canWrite, title: canWrite ? void 0 : copy.writeDisabledHint }
               ]
             }
           ),
-          write === "write" ? /* @__PURE__ */ jsx("p", { className: `m-0 mt-1.5 ${TEXT.note} text-ink-muted`, children: copy.writeNote }) : null
+          write === "write" ? /* @__PURE__ */ jsx("p", { className: `m-0 mt-1.5 ${TEXT.note} text-ink-muted`, children: copy.writeNote }) : null,
+          write === "read" && copy.readNote ? /* @__PURE__ */ jsx("p", { className: `m-0 mt-1.5 ${TEXT.note} text-ink-muted`, children: copy.readNote }) : null
         ] }),
         targets.length > 1 ? /* @__PURE__ */ jsxs("fieldset", { className: "m-0 border-0 p-0", children: [
           /* @__PURE__ */ jsx("legend", { className: LABEL, children: copy.target }),
@@ -131,6 +132,7 @@ function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onClose }) 
             }
           )
         ] }),
+        copy.issueNote ? /* @__PURE__ */ jsx("p", { className: `m-0 rounded-[10px] bg-surface-subtle px-3 py-2 ${TEXT.note} text-ink-muted`, children: copy.issueNote }) : null,
         error ? /* @__PURE__ */ jsx("p", { className: `m-0 ${TEXT.note} text-danger-ink`, role: "alert", children: error }) : null
       ] })
     }

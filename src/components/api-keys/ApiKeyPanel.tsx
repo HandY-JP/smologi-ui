@@ -10,7 +10,7 @@ import { RowMenuIcon } from '../row-context-menu/icons';
 import { useToast } from '../Toast';
 import { TEXT } from '../../lib/typography';
 import { ApiKeyIssueDialog } from './ApiKeyIssueDialog';
-import { apiKeyCurlExample, apiKeyTargetsLabel, formatApiKeyCount, formatApiKeyLastUsed } from './format';
+import { API_KEY_BASE_PATH, apiKeyCurlExample, apiKeyTargetsLabel, formatApiKeyCount, formatApiKeyLastUsed } from './format';
 import type { ApiKeyData, ApiKeyIssueInput, ApiKeyPanelCopy, ApiKeyRow } from './types';
 
 const TH = `px-2 py-1.5 text-left ${TEXT.note} font-semibold text-ink-muted whitespace-nowrap border-b border-line`;
@@ -27,9 +27,11 @@ function Card({ title, lead, children }: { title: string; lead: ReactNode; child
   );
 }
 
-function AbilityTag({ write }: { write: boolean }) {
+const DEFAULT_WRITE_LABEL = '読む＋変更';
+
+function AbilityTag({ write, writeLabel }: { write: boolean; writeLabel: string }) {
   const tone = write ? 'bg-success-soft text-success-ink' : 'bg-surface-muted text-ink-muted';
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-px ${TEXT.note} font-semibold ${tone}`}>{write ? '読む＋変更' : '読むだけ'}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-px ${TEXT.note} font-semibold ${tone}`}>{write ? writeLabel : '読むだけ'}</span>;
 }
 
 export interface ApiKeyPanelProps {
@@ -50,6 +52,7 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
   const showTargets = data.stores.length > 1;
   const now = new Date();
   const full = activeCount >= data.maxActive;
+  const basePath = copy.apiBasePath ?? API_KEY_BASE_PATH;
 
   const stop = async () => {
     if (!target) return;
@@ -64,7 +67,7 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
     <>
       <Card
         title="API キー"
-        lead="自社のシステムやスプレッドシートから、AI接続と同じデータを読めるようにします。キーを持つ相手はこの会社のデータを読めるので、取り扱いに注意してください。"
+        lead={copy.keysLead ?? '自社のシステムやスプレッドシートから、AI接続と同じデータを読めるようにします。キーを持つ相手はこの会社のデータを読めるので、取り扱いに注意してください。'}
       >
         {data.canManage ? (
           <button
@@ -105,7 +108,7 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
                         最後に使った日 {formatApiKeyLastUsed(k.lastUsedAt, now)}・今日 {formatApiKeyCount(k.todayCount)} 回
                       </span>
                     </td>
-                    <td className={TD}><AbilityTag write={k.write} /></td>
+                    <td className={TD}><AbilityTag write={k.write} writeLabel={copy.writeLabel ?? DEFAULT_WRITE_LABEL} /></td>
                     {showTargets ? <td className={`${TD} hidden md:table-cell`}>{apiKeyTargetsLabel(k, copy.allTargets)}</td> : null}
                     <td className={`${TD} hidden md:table-cell`}>{k.createdByEmail}</td>
                     <td className={`${TD} hidden whitespace-nowrap tabular-nums sm:table-cell`}>{formatApiKeyLastUsed(k.lastUsedAt, now)}</td>
@@ -125,21 +128,23 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
         )}
         {keys.length > 0 ? (
           <p className={`m-0 mt-3.5 ${TEXT.label} text-ink-muted`}>
+            {copy.limitNote ?? (<>
             今日の API の利用 <b className="tabular-nums text-ink">{formatApiKeyCount(data.today)}</b> 回。
             {showTargets
               ? `1日の上限は、呼び出したキーの${copy.target}1つあたり ${formatApiKeyCount(data.perStorePerDay)} 回です（会社で合計して数えます。日本時間 0時に戻ります。AI接続の回数とは別です）。`
               : `1日の上限は ${formatApiKeyCount(data.perStorePerDay)} 回です（日本時間 0時に戻ります。AI接続の回数とは別です）。`}
+            </>)}
           </p>
         ) : null}
       </Card>
 
-      <Card title="使い方" lead="キーを付けて呼び出します。使える道具と項目は AI接続と同じです。">
+      <Card title="使い方" lead={copy.usageLead ?? 'キーを付けて呼び出します。使える道具と項目は AI接続と同じです。'}>
         <pre className={`m-0 mt-3 overflow-x-auto rounded-[10px] bg-surface-muted px-3 py-2.5 font-mono ${TEXT.note} text-ink`}>
-          {apiKeyCurlExample(copy.origin, copy.example.tool, copy.example.args)}
+          {apiKeyCurlExample(copy.origin, copy.example.tool, copy.example.args, { basePath, headers: copy.exampleHeaders })}
         </pre>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}/api/v1/docs.md`} target="_blank" rel="noreferrer">説明書を開く</a>
-          <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}/api/v1/openapi.json`} target="_blank" rel="noreferrer">仕様書（OpenAPI）</a>
+          <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}${basePath}/docs.md`} target="_blank" rel="noreferrer">説明書を開く</a>
+          <a className="sm-btn sm-btn-secondary sm-btn-sm no-underline" href={`${copy.origin}${basePath}/openapi.json`} target="_blank" rel="noreferrer">仕様書（OpenAPI）</a>
         </div>
         <p className={`m-0 mt-3 ${TEXT.note} text-ink-muted`}>{copy.note}</p>
       </Card>
@@ -151,7 +156,7 @@ export function ApiKeyPanel({ data, copy, onIssue, onRevoke }: ApiKeyPanelProps)
         open={target !== null}
         panelClassName={CONFIRM_PANEL}
         title="このキーを止めますか？"
-        lines={['止めると、このキーを使っている連携はすぐに読めなくなります。元には戻せません。']}
+        lines={[copy.revokeLine ?? '止めると、このキーを使っている連携はすぐに読めなくなります。元には戻せません。']}
         confirmLabel="キーを止める"
         cancelLabel="あとで"
         tone="danger"
