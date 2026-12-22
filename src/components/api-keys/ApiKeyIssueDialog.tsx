@@ -41,7 +41,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
   open: boolean;
   targets: ApiKeyTarget[];
   canWrite: boolean;
-  copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote' | 'readOnly'>;
+  copy: Pick<ApiKeyPanelCopy, 'target' | 'writeDisabledHint' | 'writeNote' | 'readOnly' | 'writeLabel' | 'readNote' | 'issueNote' | 'namePlaceholder'>;
   onIssue: (input: ApiKeyIssueInput) => Promise<{ key: string } | { error: string }>;
   onClose: () => void;
 }) {
@@ -106,7 +106,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
       <div className="space-y-4">
         <label className="block">
           <span className={LABEL}>名前（あとで見分けるため）</span>
-          <input className="sm-field w-full" value={name} maxLength={60} placeholder="例: 売上の集計シート" onChange={(e) => setName(e.target.value)} />
+          <input className="sm-field w-full" value={name} maxLength={60} placeholder={copy.namePlaceholder ?? '例: 売上の集計シート'} onChange={(e) => setName(e.target.value)} />
         </label>
         {copy.readOnly ? null : (
         <div>
@@ -117,10 +117,11 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
             onChange={setWrite}
             options={[
               { value: 'read', label: '読むだけ' },
-              { value: 'write', label: '読む＋変更', disabled: !canWrite, title: canWrite ? undefined : copy.writeDisabledHint },
+              { value: 'write', label: copy.writeLabel ?? '読む＋変更', disabled: !canWrite, title: canWrite ? undefined : copy.writeDisabledHint },
             ]}
           />
           {write === 'write' ? <p className={`m-0 mt-1.5 ${TEXT.note} text-ink-muted`}>{copy.writeNote}</p> : null}
+          {write === 'read' && copy.readNote ? <p className={`m-0 mt-1.5 ${TEXT.note} text-ink-muted`}>{copy.readNote}</p> : null}
         </div>
         )}
         {targets.length > 1 ? (
@@ -145,6 +146,7 @@ export function ApiKeyIssueDialog({ open, targets, canWrite, copy, onIssue, onCl
             options={[{ value: 'none', label: 'なし' }, { value: '90', label: '90日' }, { value: '365', label: '1年' }]}
           />
         </div>
+        {copy.issueNote ? <p className={`m-0 rounded-[10px] bg-surface-subtle px-3 py-2 ${TEXT.note} text-ink-muted`}>{copy.issueNote}</p> : null}
         {error ? <p className={`m-0 ${TEXT.note} text-danger-ink`} role="alert">{error}</p> : null}
       </div>
     </Modal>
