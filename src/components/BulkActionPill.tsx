@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { ChevronDownIcon } from './Icons';
 
 /**
  * 画面下中央の一括操作ピル（反転ガラス）の共通部品。
@@ -145,7 +146,7 @@ function BulkPillActionButton({
           >
             {action.busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70" aria-hidden="true" />}
             {label}
-            <span className="text-[11px] leading-[16px] opacity-70" aria-hidden="true">▾</span>
+            <ChevronDownIcon className="h-4 w-4 shrink-0" />
           </button>
         </WithReason>
         {menu}
@@ -179,7 +180,7 @@ function BulkPillActionButton({
             onClick={() => onToggleMenu(action.key)}
             className={`${buttonClass} sb-bulk-split-caret`}
           >
-            <span className="text-[11px] leading-[16px] opacity-80" aria-hidden="true">▾</span>
+            <ChevronDownIcon className="h-4 w-4 shrink-0" />
           </button>
         </span>
         {menu}

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDownIcon } from "./Icons.js";
 const MENU_CLASS = "absolute bottom-full z-[60] mb-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-1.5 text-left shadow-xl";
 const MENU_ITEM_CLASS = "flex w-full items-start justify-between gap-4 rounded-lg px-3 py-2.5 text-left text-[14px] leading-[22px] font-medium text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--surface-subtle))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--sb-accent-bg)] disabled:cursor-not-allowed disabled:opacity-40";
 function actionClass(tone) {
@@ -77,7 +78,7 @@ function BulkPillActionButton({
           children: [
             action.busy && /* @__PURE__ */ jsx("span", { className: "h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70", "aria-hidden": "true" }),
             label,
-            /* @__PURE__ */ jsx("span", { className: "text-[11px] leading-[16px] opacity-70", "aria-hidden": "true", children: "\u25BE" })
+            /* @__PURE__ */ jsx(ChevronDownIcon, { className: "h-4 w-4 shrink-0" })
           ]
         }
       ) }),
@@ -111,7 +112,7 @@ function BulkPillActionButton({
             "aria-haspopup": "true",
             onClick: () => onToggleMenu(action.key),
             className: `${buttonClass} sb-bulk-split-caret`,
-            children: /* @__PURE__ */ jsx("span", { className: "text-[11px] leading-[16px] opacity-80", "aria-hidden": "true", children: "\u25BE" })
+            children: /* @__PURE__ */ jsx(ChevronDownIcon, { className: "h-4 w-4 shrink-0" })
           }
         )
       ] }),
