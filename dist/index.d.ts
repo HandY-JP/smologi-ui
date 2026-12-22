@@ -71,6 +71,7 @@ export * from './lib/period';
 export * from './lib/use-bottom-bar-height-var';
 export * from './components/EmptyState';
 export * from './components/integration/index';
+export * from './components/AppLinkUpsell';
 export * from './components/ErrorBanner';
 export * from './components/SortIndicator';
 export * from './components/Skeleton';

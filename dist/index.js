@@ -70,6 +70,7 @@ export * from "./lib/period.js";
 export * from "./lib/use-bottom-bar-height-var.js";
 export * from "./components/EmptyState.js";
 export * from "./components/integration/index.js";
+export * from "./components/AppLinkUpsell.js";
 export * from "./components/ErrorBanner.js";
 export * from "./components/SortIndicator.js";
 export * from "./components/Skeleton.js";

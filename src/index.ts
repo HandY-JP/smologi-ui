@@ -101,6 +101,8 @@ export * from './components/EmptyState';
 
 // ---- 連携ページ・ショップ設定（v0.14.0） ----
 export * from './components/integration/index';
+// アプリ連携の案内（v0.43.0。片方だけ使っている会社に「つなぐとできること」を出す）
+export * from './components/AppLinkUpsell';
 export * from './components/ErrorBanner';
 export * from './components/SortIndicator';
 export * from './components/Skeleton';
