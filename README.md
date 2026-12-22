@@ -651,6 +651,16 @@ import { WordmarkFoot } from '@handy-jp/smologi-ui';
 - ボタンは足していない（モックの「替えた後」は既存の `sm-btn-secondary / primary / danger / ghost`・`sm-btn-sm`・`sm-btn-pill` で出せる）。
 - 既定が変わるものはなし（足すだけ）。
 
+### v0.43.0 の変更点（API キーのパネルの言葉を渡せる）
+
+- **ApiKeyPanel** の `copy` に足した（どれも省くと今までの言葉）: `keysLead`（「API キー」の説明）・`writeLabel`（書けるキーの呼び名。既定「読む＋変更」）・
+  `readNote`（「読むだけ」を選んだときの注意）・`limitNote`（一覧の下の文。既定は今日の回数と 1 日の上限）・`usageLead`（「使い方」の説明）・
+  `apiBasePath`（入口のパス。既定 `/api/v1`。見本の curl・説明書・仕様書の行き先）・`exampleHeaders`（見本の curl に足すヘッダーの行）・
+  `issueNote`（発行のポップアップの下の 1 行）・`namePlaceholder`（名前の見本）・`revokeLine`（止める確かめの文）。
+  スモロジの「倉庫運営 API」（運営会社のキー。`/api/operator/v1`・「読む＋記録」）が使う。
+- `apiKeyCurlExample(origin, tool, args, { basePath, headers })`（第 4 引数を足した。省くと今まで）・`API_KEY_BASE_PATH`。
+- 既定が変わるものはなし（足すだけ）。
+
 ### v0.36.0 の変更点（スモロジの手元版を一本化するためのオプション）
 
 - **TopbarSearchDock**: `renderPill`（ピルの見た目の差し替え。ドックの出し入れ・フォーカス・Escape はそのまま）、

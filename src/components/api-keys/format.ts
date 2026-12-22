@@ -31,11 +31,20 @@ export function apiKeyTargetsLabel(row: { allStores: boolean; stores: { name: st
   return [names, hidden].filter(Boolean).join(' ') || '—';
 }
 
-/** 使い方の curl の見本。 */
-export function apiKeyCurlExample(origin: string, tool: string, args: Record<string, unknown>): string {
+/** 荷主の API の入口（copy.apiBasePath の既定）。 */
+export const API_KEY_BASE_PATH = '/api/v1';
+
+/** 使い方の curl の見本。basePath を省くと /api/v1、headers は Authorization のあとに足す行。 */
+export function apiKeyCurlExample(
+  origin: string,
+  tool: string,
+  args: Record<string, unknown>,
+  opts: { basePath?: string; headers?: string[] } = {},
+): string {
   return [
-    `curl -X POST ${origin}/api/v1/tools/${tool} \\`,
+    `curl -X POST ${origin}${opts.basePath ?? API_KEY_BASE_PATH}/tools/${tool} \\`,
     '  -H "Authorization: Bearer <API キー>" \\',
+    ...(opts.headers ?? []).map((h) => `  -H "${h}" \\`),
     '  -H "Content-Type: application/json" \\',
     `  -d '${JSON.stringify(args)}'`,
   ].join('\n');

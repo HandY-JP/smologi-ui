@@ -59,4 +59,25 @@ export interface ApiKeyPanelCopy {
   writeNote: string;
   /** 読むだけのアプリ（B2B）。発行のポップアップに「できること」を出さない（キーはいつも読むだけ）。 */
   readOnly?: boolean;
+  // ここから下は省くと今までの言葉（荷主の AI接続）。ほかの使い方（スモロジの倉庫運営 API など）で言葉だけ変える。
+  /** 「API キー」のカードの説明。 */
+  keysLead?: string;
+  /** 書けるキーの呼び名（既定「読む＋変更」）。一覧の札と発行のポップアップの選択肢。 */
+  writeLabel?: string;
+  /** 「読むだけ」を選んだときの注意（既定は出さない）。 */
+  readNote?: string;
+  /** 一覧の下の文（既定は今日の回数と 1 日の上限）。 */
+  limitNote?: string;
+  /** 「使い方」のカードの説明。 */
+  usageLead?: string;
+  /** 入口のパス（既定 '/api/v1'。道具は <これ>/tools/<名前>、説明書は <これ>/docs.md・openapi.json）。 */
+  apiBasePath?: string;
+  /** 使い方の見本に足すヘッダーの行（例 'Idempotency-Key: <呼び出しごとに違う番号>'）。 */
+  exampleHeaders?: string[];
+  /** 発行のポップアップの下の 1 行（だれの操作として残るか など）。 */
+  issueNote?: string;
+  /** 発行のポップアップの名前の見本（既定「例: 売上の集計シート」）。 */
+  namePlaceholder?: string;
+  /** キーを止める確かめの文（既定「…すぐに読めなくなります…」）。 */
+  revokeLine?: string;
 }
