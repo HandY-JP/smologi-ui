@@ -153,3 +153,6 @@ export * from './lib/download';
 // ---- スクロールで塗られるワードマーク（v0.40.0。画面の一番下の「Smologi.」。CSS は wordmark.css／styles.css） ----
 export * from './components/ScrollWordmark';
 export * from './components/WordmarkFoot';
+
+// ---- スタッフを追加（v0.47.0。ポータルのスタッフから選ぶ・メールで招待する。全アプリ共通） ----
+export * from './components/staff-add/index';
