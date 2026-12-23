@@ -111,4 +111,5 @@ export * from "./lib/use-debounced.js";
 export * from "./lib/download.js";
 export * from "./components/ScrollWordmark.js";
 export * from "./components/WordmarkFoot.js";
+export * from "./components/error-screen/index.js";
 //# sourceMappingURL=index.js.map

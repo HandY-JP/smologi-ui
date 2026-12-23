@@ -135,6 +135,11 @@ export declare const WarningIcon: {
     ({ className, strokeWidth, ...rest }: IconProps): import("react").JSX.Element;
     displayName: string;
 };
+/** 封筒（メール）。元はエラーの画面のモック。 */
+export declare const MailIcon: {
+    ({ className, strokeWidth, ...rest }: IconProps): import("react").JSX.Element;
+    displayName: string;
+};
 /** 拡声器（お知らせ）。 */
 export declare const MegaphoneIcon: {
     ({ className, strokeWidth, ...rest }: IconProps): import("react").JSX.Element;

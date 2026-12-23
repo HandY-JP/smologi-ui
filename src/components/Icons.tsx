@@ -194,6 +194,16 @@ export const WarningIcon = strokeIcon('WarningIcon', {
     <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
   ),
 });
+/** 封筒（メール）。元はエラーの画面のモック。 */
+export const MailIcon = strokeIcon('MailIcon', {
+  strokeWidth: 2,
+  shapes: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+});
 /** 拡声器（お知らせ）。 */
 export const MegaphoneIcon = strokeIcon('MegaphoneIcon', {
   strokeWidth: 2,

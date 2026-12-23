@@ -115,6 +115,13 @@ const WarningIcon = strokeIcon("WarningIcon", {
   strokeWidth: 2,
   shapes: /* @__PURE__ */ jsx("path", { d: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" })
 });
+const MailIcon = strokeIcon("MailIcon", {
+  strokeWidth: 2,
+  shapes: /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("rect", { x: "3", y: "5", width: "18", height: "14", rx: "2" }),
+    /* @__PURE__ */ jsx("path", { d: "m3 7 9 6 9-6" })
+  ] })
+});
 const MegaphoneIcon = strokeIcon("MegaphoneIcon", {
   strokeWidth: 2,
   shapes: /* @__PURE__ */ jsx("path", { d: "M10.34 15.84A3 3 0 006.6 18.6M3 11v2a2 2 0 002 2h2l5.5 3.5a1 1 0 001.5-.87V6.37a1 1 0 00-1.5-.87L7 9H5a2 2 0 00-2 2zM18 9.5a4 4 0 010 5" })
@@ -165,6 +172,7 @@ export {
   ExternalLinkIcon,
   HelpCircleIcon,
   LogoutIcon,
+  MailIcon,
   MegaphoneIcon,
   PaperclipIcon,
   PencilIcon,

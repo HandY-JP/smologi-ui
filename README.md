@@ -520,6 +520,30 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.47.0 の変更点（エラーの画面: `ErrorScreen`）
+
+404・403・そのほかのエラーの画面を共通にした。上に数字のブロックとボールが落ちて崩れる絵、下に言葉とボタン。
+既定が変わるものはなし（足すだけ）。CSS は `styles.css` に含む（単独なら `error-screen.css` と `controls.css`）。
+
+- `ErrorScreen`: `kind`（`'404' | '403' | 'error'`）で言葉と数字が決まる。`title`・`body` で差し替え、`primary`・`secondary` は
+  `{ label, href }` か `{ label, onClick }`、`contact` は「連絡する」のメール、`fullPage` は枠の無い画面で縦の真ん中に置く。
+  何も取りに行かない。塗りのボタンは 1 つだけ（403 で `primary` が無いときは連絡が主。ほかは `primary` が主で、連絡は小さいリンク）。
+- `adminContact(emails, { app, screen, name })`: 403 の「管理者に連絡する」。`supportContact(email, kind, { app, screen, name })`:
+  スモロジの窓口。どちらも宛先が空なら `undefined`＝リンクを出さない。
+  **管理者のアドレスは、ログイン中の人の自分の会社の分だけをサーバー側で調べて渡す**（ログイン前・ほかの会社の画面では渡さない）。
+- `FallingDigits`: 絵だけ。色は `--sb-accent-bg` と最小パレット（`--ink`・`--line`）から取り、`html` の class・style・data-theme の変化で塗り直す。
+  落ち着いたら止まり、触る・押すとまた動く。動きを減らす設定では止まった絵。
+- `MailIcon`（封筒）を共通アイコンに足した。
+
+```tsx
+<ErrorScreen
+  fullPage
+  kind="404"
+  primary={{ label: 'ホームへ戻る', href: '/' }}
+  contact={supportContact(process.env.NEXT_PUBLIC_SUPPORT_EMAIL, '404', { app: 'Smologi Factory', screen: path })}
+/>
+```
+
 ### v0.46.0 の変更点（アップデート情報: `ReleaseNotesList`）
 
 Seller で作った「アップデート情報」（リリース・お知らせ・障害・メンテナンスの一覧）を共通にした。スモロジでも使う。
@@ -1128,7 +1152,7 @@ import { Modal, LargeModal, ConfirmDialog } from '@handy-jp/smologi-ui';
 ### 小物
 
 `Toast`（`ToastProvider` + `useToast()`）、`Tooltip`、`CellPopover`（セルの中身をその場で出す）、
-`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.44.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、
+`SearchableSelect`、`GuideTour`、`ChangeCallout`（画面を変えたときに移動先を指す吹き出し。v0.44.0）、`SummaryTile`、`EmptyState`、`ErrorBanner`、`ErrorScreen`（404・403・そのほかの画面。v0.47.0）、
 `SortIndicator`、`Skeleton`、`ProductThumb`、`MiniSpinner`・`ArcSpinner`（ボタン・行の中のくるくる）、
 共通アイコン（`PlusIcon` ほか。一覧は「v0.37.0 の変更点」）。
 小さな道具: `useOutsideDismiss`（外側クリック・Esc で閉じる）、`useDebouncedValue`・`useDebouncedCallback`、

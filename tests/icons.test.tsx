@@ -97,6 +97,7 @@ const ROWS: Row[] = [
     2,
     'smologi src/components/admin/logistics/AdminShipmentEditPanel.tsx:220',
   ],
+  ['MailIcon', '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path>', 2, 'エラーの画面のモック（v0.47.0）'],
   [
     'MegaphoneIcon',
     '<path d="M10.34 15.84A3 3 0 006.6 18.6M3 11v2a2 2 0 002 2h2l5.5 3.5a1 1 0 001.5-.87V6.37a1 1 0 00-1.5-.87L7 9H5a2 2 0 00-2 2zM18 9.5a4 4 0 010 5"></path>',
