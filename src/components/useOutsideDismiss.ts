@@ -15,6 +15,7 @@
 // 共通パーツの useDismiss（Modal.tsx。capture で拾い、Escape はモーダルと同じスタックに積んで止める）とは
 // 別物。名前が重なるのでこちらは useOutsideDismiss とした。モーダルの中のポップオーバーは useDismiss を使う。
 import { useEffect, type RefObject } from 'react';
+import { isInSelectPanel } from '../lib/select-panel-position';
 
 export type OutsideDismissEvent = 'mousedown' | 'pointerdown' | 'touchstart';
 
@@ -54,6 +55,7 @@ export function useOutsideDismiss(
       const target = event.target as Node;
       if (whenFirstRefEmpty === 'ignore' && !list[0]?.current) return;
       if (list.some((r) => r.current?.contains(target))) return;
+      if (isInSelectPanel(target)) return;
       close();
     };
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };

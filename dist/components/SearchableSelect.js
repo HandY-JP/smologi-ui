@@ -2,6 +2,13 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscapeDismiss } from "./Modal.js";
+import {
+  sameSelectPanelPosition,
+  SELECT_PANEL_ATTR,
+  selectPanelPosition,
+  selectPanelZIndex
+} from "../lib/select-panel-position.js";
 let closeCurrentlyOpenSelect = null;
 function SearchableSelect({
   options,
@@ -24,7 +31,6 @@ function SearchableSelect({
   const listboxId = useId();
   const activeOptionId = activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : void 0;
   const inline = variant === "inline";
-  const portalPanel = inline;
   const [panelNode, setPanelNode] = useState(null);
   const [panelPosition, setPanelPosition] = useState(null);
   const closeSelf = useCallback(() => {
@@ -32,6 +38,10 @@ function SearchableSelect({
     setQuery("");
     setActiveIndex(-1);
   }, []);
+  useEscapeDismiss(open, () => {
+    closeSelf();
+    inputRef.current?.blur();
+  });
   useEffect(() => {
     if (!open) return;
     if (closeCurrentlyOpenSelect && closeCurrentlyOpenSelect !== closeSelf) {
@@ -43,7 +53,7 @@ function SearchableSelect({
     };
   }, [open, closeSelf]);
   useEffect(() => {
-    if (!open || portalPanel || typeof window === "undefined") return;
+    if (!open || inline || typeof window === "undefined") return;
     const scrollers = [];
     let node = rootRef.current?.parentElement ?? null;
     while (node && node !== document.body) {
@@ -59,20 +69,18 @@ function SearchableSelect({
     return () => {
       scrollers.forEach((el) => el.removeEventListener("scroll", handleScroll));
     };
-  }, [open, portalPanel, closeSelf]);
+  }, [open, inline, closeSelf]);
   useLayoutEffect(() => {
-    if (!open || !portalPanel || typeof window === "undefined") return;
-    const MARGIN = 8;
+    if (!open || typeof window === "undefined") return;
+    const zIndex = inline ? 80 : selectPanelZIndex(rootRef.current);
     const update = () => {
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-      const width = Math.min(Math.max(rect.width, 320), Math.max(160, viewportWidth - MARGIN * 2));
-      const top = Math.max(MARGIN, Math.min(rect.bottom + 4, viewportHeight - 120));
-      const maxHeight = Math.max(120, viewportHeight - top - MARGIN);
-      const left = Math.min(Math.max(MARGIN, rect.left), Math.max(MARGIN, viewportWidth - width - MARGIN));
-      setPanelPosition((prev) => prev && prev.top === top && prev.left === left && prev.width === width && prev.maxHeight === maxHeight ? prev : { top, left, width, maxHeight });
+      const next = selectPanelPosition(rect, {
+        width: document.documentElement.clientWidth || window.innerWidth,
+        height: document.documentElement.clientHeight || window.innerHeight
+      }, inline);
+      setPanelPosition((prev) => prev && sameSelectPanelPosition(prev, next) ? prev : { ...next, zIndex });
     };
     update();
     const startedAt = Date.now();
@@ -87,7 +95,7 @@ function SearchableSelect({
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [open, portalPanel, panelNode]);
+  }, [open, inline, panelNode]);
   useEffect(() => {
     if (!open) return;
     const handle = (event) => {
@@ -146,7 +154,7 @@ function SearchableSelect({
     setQuery("");
     setActiveIndex(-1);
   };
-  const panelBody = /* @__PURE__ */ jsx("div", { className: "max-h-full overflow-y-auto p-1", style: portalPanel ? void 0 : { maxHeight: "14rem" }, children: visibleOptions.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2 py-2 text-[12px] leading-[18px] text-[rgb(var(--ink-muted))]", children: q ? `\u300C${query}\u300D\u306B\u4E00\u81F4\u3059\u308B\u9805\u76EE\u304C\u3042\u308A\u307E\u305B\u3093` : emptyText }) : visibleOptions.map((option, index) => /* @__PURE__ */ jsx("div", { className: index === activeIndex ? "rounded bg-[rgb(var(--accent-soft))]" : "", children: renderRow(option, `${listboxId}-option-${index}`) }, `${option.value || "__empty__"}:${index}`)) });
+  const panelBody = /* @__PURE__ */ jsx("div", { className: "max-h-full overflow-y-auto p-1", children: visibleOptions.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2 py-2 text-[12px] leading-[18px] text-[rgb(var(--ink-muted))]", children: q ? `\u300C${query}\u300D\u306B\u4E00\u81F4\u3059\u308B\u9805\u76EE\u304C\u3042\u308A\u307E\u305B\u3093` : emptyText }) : visibleOptions.map((option, index) => /* @__PURE__ */ jsx("div", { className: index === activeIndex ? "rounded bg-[rgb(var(--accent-soft))]" : "", children: renderRow(option, `${listboxId}-option-${index}`) }, `${option.value || "__empty__"}:${index}`)) });
   return /* @__PURE__ */ jsxs(
     "div",
     {
@@ -201,8 +209,6 @@ function SearchableSelect({
                       e.preventDefault();
                       pick(visibleOptions[activeIndex >= 0 ? activeIndex : 0].value);
                     } else if (e.key === "Escape") {
-                      if (open) e.stopPropagation();
-                      closeSelf();
                       inputRef.current?.blur();
                     }
                   },
@@ -232,25 +238,20 @@ function SearchableSelect({
             ]
           }
         ),
-        open && !disabled && !portalPanel && /* @__PURE__ */ jsx(
-          "div",
-          {
-            id: listboxId,
-            role: "listbox",
-            className: "absolute left-0 z-30 mt-1 w-full overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg",
-            children: panelBody
-          }
-        ),
-        open && !disabled && portalPanel && panelPosition && typeof document !== "undefined" ? createPortal(
+        open && !disabled && panelPosition && typeof document !== "undefined" ? createPortal(
           /* @__PURE__ */ jsx(
             "div",
             {
               ref: setPanelNode,
               id: listboxId,
               role: "listbox",
-              className: "themed-popover-panel fixed z-[80] flex flex-col overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg",
+              ...{ [SELECT_PANEL_ATTR]: "" },
+              className: "themed-popover-panel fixed flex flex-col overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg",
               style: {
+                // inline は sticky なトップバー／浮遊ドックより上・モーダルより下。default は乗っている面のすぐ上。
+                zIndex: panelPosition.zIndex,
                 top: panelPosition.top,
+                bottom: panelPosition.bottom,
                 left: panelPosition.left,
                 width: panelPosition.width,
                 maxHeight: panelPosition.maxHeight

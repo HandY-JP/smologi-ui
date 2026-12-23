@@ -2,6 +2,7 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isInSelectPanel } from "../lib/select-panel-position.js";
 const LAYER_Z = {
   base: "z-[70]",
   over: "z-[90]"
@@ -69,6 +70,7 @@ function useDismiss(ref, onDismiss, { enabled = true, ignore } = {}) {
       if (!target) return;
       if (ref.current?.contains(target)) return;
       if (ignore?.current?.contains(target)) return;
+      if (isInSelectPanel(target)) return;
       onDismissRef.current();
     };
     document.addEventListener("mousedown", onMouseDown, true);
