@@ -520,6 +520,18 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 / Toast の z-index 60→100 とホバー中は消えない。**入れていないもの**: `StickySectionHeader`（押し出し・trailing 1 本化は
 アプリの globals.css と一体）、`GuideTour`、`ColumnHeaderMenu`。
 
+### v0.48.0 の変更点（`SearchableSelect` の候補を大きく）
+
+枠付き（既定）の `SearchableSelect` の候補パネルを、幅 400px 以上・高さ 560px まで（画面に収まるぶん）にした。以前は欄と同じ幅・高さ 224px。
+使う側の変更は要らない。
+
+- パネルは body へ portal する。モーダルの中の狭い列でも切れない。重ね順は欄が乗っている面のすぐ上（祖先の z-index の最大 + 1）。
+- 下の空きが 240px 未満で上のほうが広いときは、上へ開く。
+- `useDismiss`・`useOutsideDismiss` は、このパネルの中のクリックを「外側」と見なさない（絞り込みポップオーバーの中に置いても閉じない）。
+  **アプリ側で外側クリックを手書きしている入れ物の中に置くとき**は `[data-sm-select-panel]` の中を除外する。
+- 候補を開いたまま Escape を押したときは候補だけが閉じる（以前は、置いてあるモーダルごと閉じていた）。
+- トップバーに埋め込む `variant="inline"` の大きさは変わらない。
+
 ### v0.46.0 の変更点（アップデート情報: `ReleaseNotesList`）
 
 Seller で作った「アップデート情報」（リリース・お知らせ・障害・メンテナンスの一覧）を共通にした。スモロジでも使う。

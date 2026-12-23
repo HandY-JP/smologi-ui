@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { isInSelectPanel } from "../lib/select-panel-position.js";
 const DEFAULT_EVENTS = ["mousedown"];
 function useOutsideDismiss(open, close, refs, { events = DEFAULT_EVENTS, escape = true, whenFirstRefEmpty = "close" } = {}) {
   const eventsKey = events.join(",");
@@ -11,6 +12,7 @@ function useOutsideDismiss(open, close, refs, { events = DEFAULT_EVENTS, escape 
       const target = event.target;
       if (whenFirstRefEmpty === "ignore" && !list[0]?.current) return;
       if (list.some((r) => r.current?.contains(target))) return;
+      if (isInSelectPanel(target)) return;
       close();
     };
     const onKeyDown = (event) => {

@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { isInSelectPanel } from '../lib/select-panel-position';
 
 export type ModalLayer = 'base' | 'over';
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
@@ -107,6 +108,7 @@ export function useDismiss(
       if (!target) return;
       if (ref.current?.contains(target)) return;
       if (ignore?.current?.contains(target)) return;
+      if (isInSelectPanel(target)) return;
       onDismissRef.current();
     };
     document.addEventListener('mousedown', onMouseDown, true);

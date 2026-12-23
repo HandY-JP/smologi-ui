@@ -15,11 +15,18 @@
 // 多数並べる画面で、1 つ目の候補パネルを開いたまま 2 つ目を開くと両方のパネルが重なって表示
 // されていた（各インスタンスが自分の開閉状態しか知らないため）。対策は3つ:
 // 1) モジュールスコープで「現在開いている1つ」を管理し、新しく開くときに前を閉じる。
-// 2) default（非 portal）は、祖先のスクロール領域（ウィザード内の overflow-y:auto など）が
-//    スクロールしたら閉じる（inline/portal は既存の window スクロール捕捉で位置追従済み）。
+// 2) default は、祖先のスクロール領域（ウィザード内の overflow-y:auto など）が
+//    スクロールしたら閉じる（inline は window スクロール捕捉で位置追従）。
 // 3) Tab／Shift+Tab で他の要素へフォーカスが移ったら閉じる（パネル内への移動は除外）。
+//
+// 2026-12-23: default も body へ portal し、候補を広く・高く出す（以前は欄と同じ幅・高さ 14rem 固定で、
+// 会社選びでは約6社しか見えなかった）。大きさと置き場所は lib/select-panel-position.ts。
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useEscapeDismiss } from './Modal';
+import {
+  sameSelectPanelPosition, SELECT_PANEL_ATTR, selectPanelPosition, selectPanelZIndex, type SelectPanelPosition,
+} from '../lib/select-panel-position';
 
 export type SearchableOption = {
   value: string;
@@ -78,18 +85,23 @@ export function SearchableSelect({
   const listboxId = useId();
   const activeOptionId = activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined;
   const inline = variant === 'inline';
-  // トップバーのピルに埋め込む inline だけ portal する（祖先の重ね順・overflow に負けないように）。
-  const portalPanel = inline;
   // portal したパネルの DOM。実寸を測ってから位置を決めるので ref ではなく state で受ける。
   const [panelNode, setPanelNode] = useState<HTMLDivElement | null>(null);
   const [panelPosition, setPanelPosition] =
-    useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
+    useState<(SelectPanelPosition & { zIndex: number }) | null>(null);
 
   const closeSelf = useCallback(() => {
     setOpen(false);
     setQuery('');
     setActiveIndex(-1);
   }, []);
+
+  // 候補が開いているときの Escape は候補だけを閉じる。モーダルと同じスタックに積むので、
+  // モーダルの中で押しても入力画面ごとは閉じない。
+  useEscapeDismiss(open, () => {
+    closeSelf();
+    inputRef.current?.blur();
+  });
 
   // 同時に1つだけ開く: 自分が開いたら、既に開いている別インスタンスがあれば先に閉じて
   // 自分を登録する。自分が閉じる（または unmount する）ときは登録を外す。
@@ -104,10 +116,10 @@ export function SearchableSelect({
     };
   }, [open, closeSelf]);
 
-  // default（非 portal）だけ: 祖先のスクロール領域（CSV ウィザードの列一覧など）が
-  // スクロールしたら閉じる。inline/portal は下の位置追従（window スクロール捕捉）で足りる。
+  // default だけ: 祖先のスクロール領域（CSV ウィザードの列一覧など）が
+  // スクロールしたら閉じる。inline は下の位置追従（window スクロール捕捉）で足りる。
   useEffect(() => {
-    if (!open || portalPanel || typeof window === 'undefined') return;
+    if (!open || inline || typeof window === 'undefined') return;
     const scrollers: HTMLElement[] = [];
     let node = rootRef.current?.parentElement ?? null;
     while (node && node !== document.body) {
@@ -123,27 +135,20 @@ export function SearchableSelect({
     return () => {
       scrollers.forEach((el) => el.removeEventListener('scroll', handleScroll));
     };
-  }, [open, portalPanel, closeSelf]);
+  }, [open, inline, closeSelf]);
 
-  // トリガーの直下へ貼り付ける。画面右・下へはみ出す分はクランプし、あふれる高さは内部スクロール。
+  // トリガーの直下（下が狭ければ上）へ貼り付ける。画面からはみ出す分はクランプし、あふれる高さは内部スクロール。
   useLayoutEffect(() => {
-    if (!open || !portalPanel || typeof window === 'undefined') return;
-    const MARGIN = 8;
+    if (!open || typeof window === 'undefined') return;
+    const zIndex = inline ? 80 : selectPanelZIndex(rootRef.current);
     const update = () => {
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-      // 幅はトリガーの実寸と 20rem の広いほう（狭いピルでもお客様名が読めるように）。
-      const width = Math.min(Math.max(rect.width, 320), Math.max(160, viewportWidth - MARGIN * 2));
-      const top = Math.max(MARGIN, Math.min(rect.bottom + 4, viewportHeight - 120));
-      const maxHeight = Math.max(120, viewportHeight - top - MARGIN);
-      const left = Math.min(Math.max(MARGIN, rect.left), Math.max(MARGIN, viewportWidth - width - MARGIN));
-      setPanelPosition((prev) => (
-        prev && prev.top === top && prev.left === left && prev.width === width && prev.maxHeight === maxHeight
-          ? prev
-          : { top, left, width, maxHeight }
-      ));
+      const next = selectPanelPosition(rect, {
+        width: document.documentElement.clientWidth || window.innerWidth,
+        height: document.documentElement.clientHeight || window.innerHeight,
+      }, inline);
+      setPanelPosition((prev) => (prev && sameSelectPanelPosition(prev, next) ? prev : { ...next, zIndex }));
     };
     update();
     // 開いた直後は周り（検索ピルの開閉アニメ等）が動くので数フレームだけ追従する。
@@ -159,7 +164,7 @@ export function SearchableSelect({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [open, portalPanel, panelNode]);
+  }, [open, inline, panelNode]);
 
   useEffect(() => {
     if (!open) return;
@@ -233,7 +238,7 @@ export function SearchableSelect({
   };
 
   const panelBody = (
-    <div className="max-h-full overflow-y-auto p-1" style={portalPanel ? undefined : { maxHeight: '14rem' }}>
+    <div className="max-h-full overflow-y-auto p-1">
       {visibleOptions.length === 0 ? (
         <div className="px-2 py-2 text-[12px] leading-[18px] text-[rgb(var(--ink-muted))]">
           {q ? `「${query}」に一致する項目がありません` : emptyText}
@@ -307,10 +312,7 @@ export function SearchableSelect({
               e.preventDefault();
               pick(visibleOptions[activeIndex >= 0 ? activeIndex : 0].value);
             } else if (e.key === 'Escape') {
-              // 候補が開いているときはこのコンボだけを閉じ、外側（商品マスタの document
-              // レベル Escape や、将来 handlesEscape=true の画面のドック畳み）へ伝播させない。
-              if (open) e.stopPropagation();
-              closeSelf();
+              // 候補が開いているときの Escape は上の useEscapeDismiss が先に受ける。ここは閉じているときだけ。
               inputRef.current?.blur();
             }
           }}
@@ -348,26 +350,19 @@ export function SearchableSelect({
         </button>
       </div>
 
-      {open && !disabled && !portalPanel && (
-        <div
-          id={listboxId}
-          role="listbox"
-          className="absolute left-0 z-30 mt-1 w-full overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg"
-        >
-          {panelBody}
-        </div>
-      )}
-
-      {open && !disabled && portalPanel && panelPosition && typeof document !== 'undefined'
+      {open && !disabled && panelPosition && typeof document !== 'undefined'
         ? createPortal(
           <div
             ref={setPanelNode}
             id={listboxId}
             role="listbox"
-            // モーダル（z-90）より下・sticky なトップバー／浮遊ドックより上。
-            className="themed-popover-panel fixed z-[80] flex flex-col overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg"
+            {...{ [SELECT_PANEL_ATTR]: '' }}
+            className="themed-popover-panel fixed flex flex-col overflow-hidden rounded-md border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-lg"
             style={{
+              // inline は sticky なトップバー／浮遊ドックより上・モーダルより下。default は乗っている面のすぐ上。
+              zIndex: panelPosition.zIndex,
               top: panelPosition.top,
+              bottom: panelPosition.bottom,
               left: panelPosition.left,
               width: panelPosition.width,
               maxHeight: panelPosition.maxHeight,
