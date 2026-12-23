@@ -156,3 +156,5 @@ export * from './components/WordmarkFoot';
 
 // ---- エラーの画面（v0.47.0。404・403・そのほか。CSS は error-screen.css／styles.css） ----
 export * from './components/error-screen/index';
+// ---- スタッフを追加（v0.47.0。ポータルのスタッフから選ぶ・メールで招待する。全アプリ共通） ----
+export * from './components/staff-add/index';

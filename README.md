@@ -544,6 +544,18 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 />
 ```
 
+### v0.47.0 の変更点（スタッフを追加: `StaffAddDialog`）
+
+「スタッフを追加」のポップアップを全アプリで共通にした。元の一覧はポータルの会社のスタッフ。
+「ポータルから選ぶ」（複数可）と「メールで招待」を持ち、ポータルを呼ぶこと・できたあとの知らせ・一覧の読み直しはアプリが持つ。
+
+- `StaffAddDialog`: `appName`・`roles`（`{ value, label, hint }`。種類はアプリが決める）・`candidates`（`StaffCandidate[]`。読み込み中は null）・
+  `canInvite`（ポータルが返す値。false なら「メールで招待」を出さない）・`onGrant({ ids, role })`・`onInvite({ email, role })`。
+  送る関数は `{ ok: true }` か `{ ok: false, error }` を返す。だめなら理由をボタンの横に出し、開いたままにする。
+- 招待のメールアドレスがもうポータルにいる人なら、招待メールを送らず `onGrant` を呼ぶ。
+- `appFields`: 権限の隣に足すアプリだけの欄（工場の拠点）。`extraWay`: アプリだけの足し方（工場の「番号で登録」）。
+- `StaffRoleField`: 権限の選択だけを、直すポップアップなどでも使うとき用。
+
 ### v0.46.0 の変更点（アップデート情報: `ReleaseNotesList`）
 
 Seller で作った「アップデート情報」（リリース・お知らせ・障害・メンテナンスの一覧）を共通にした。スモロジでも使う。

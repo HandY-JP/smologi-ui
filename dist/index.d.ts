@@ -113,4 +113,5 @@ export * from './lib/download';
 export * from './components/ScrollWordmark';
 export * from './components/WordmarkFoot';
 export * from './components/error-screen/index';
+export * from './components/staff-add/index';
 //# sourceMappingURL=index.d.ts.map
