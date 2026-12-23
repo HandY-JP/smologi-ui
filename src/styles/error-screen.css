@@ -1,0 +1,34 @@
+/* @handy/smologi-ui — エラーの画面（404・403・そのほか）の CSS（v0.47.0）: ErrorScreen / FallingDigits。
+ * styles.css に含む。styles.css を丸ごと読まないアプリは '@handy-jp/smologi-ui/error-screen.css' と controls.css を読む。
+ *
+ * 色はアプリのトークンだけ: 文字・線・面は最小パレット（--ink / --ink-muted / --line / --surface。"r g b"）、
+ * アプリの色は --sb-accent-bg。パレットを読んでいないアプリ（ポータル）でも出るよう、後ろにパレットのライトと同じ値を持つ。
+ */
+.sm-error {
+  overflow: hidden;
+  border: 1px solid rgb(var(--line, 229 232 238));
+  border-radius: 14px;
+  background-color: rgb(var(--surface, 255 255 255));
+  color: rgb(var(--ink, 31 41 55));
+}
+.sm-error-muted { color: rgb(var(--ink-muted, 91 101 117)); }
+.sm-error-link:focus-visible { outline: 2px solid var(--sb-accent-bg, #2563eb); outline-offset: 2px; border-radius: 4px; }
+
+.sm-error-stage { position: relative; height: 300px; border-bottom: 1px solid rgb(var(--line, 229 232 238)); }
+@media (max-width: 480px) { .sm-error-stage { height: 240px; } }
+/* canvas の塗りの色。FallingDigits が計算ずみの値を読む（枠線は幅 0 なので見えない）:
+   color = 外側の数字 / 上 = 真ん中の数字とボール / 右 = 淡いボール / 下 = 床の線。 */
+.sm-error-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  border: 0 solid;
+  color: rgb(var(--ink, 31 41 55));
+  border-top-color: var(--sb-accent-bg, #2563eb);
+  border-right-color: color-mix(in srgb, var(--sb-accent-bg, #2563eb) 46%, #ffffff);
+  border-bottom-color: rgb(var(--line, 229 232 238));
+}
+.sm-error-replay { position: absolute; top: 10px; right: 10px; color: rgb(var(--ink-muted, 91 101 117)); font-weight: 400; }
+/* 動きを減らす設定の人の絵は止まっているので、「もう一度」は出さない。 */
+@media (prefers-reduced-motion: reduce) { .sm-error-replay { display: none; } }

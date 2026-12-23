@@ -153,3 +153,6 @@ export * from './lib/download';
 // ---- スクロールで塗られるワードマーク（v0.40.0。画面の一番下の「Smologi.」。CSS は wordmark.css／styles.css） ----
 export * from './components/ScrollWordmark';
 export * from './components/WordmarkFoot';
+
+// ---- エラーの画面（v0.47.0。404・403・そのほか。CSS は error-screen.css／styles.css） ----
+export * from './components/error-screen/index';

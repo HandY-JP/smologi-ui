@@ -26,6 +26,8 @@
 @import './controls.css';
 /* スクロールで塗られるワードマーク（.scroll-wordmark・.wordmark-foot）。単独でも '@handy-jp/smologi-ui/wordmark.css' で読める（v0.40.0）。 */
 @import './wordmark.css';
+/* エラーの画面（.sm-error*）。単独でも '@handy-jp/smologi-ui/error-screen.css' で読める（v0.47.0）。 */
+@import './error-screen.css';
 
 @keyframes toast-enter {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }

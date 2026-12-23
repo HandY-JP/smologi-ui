@@ -112,4 +112,5 @@ export * from './lib/use-debounced';
 export * from './lib/download';
 export * from './components/ScrollWordmark';
 export * from './components/WordmarkFoot';
+export * from './components/error-screen/index';
 //# sourceMappingURL=index.d.ts.map
