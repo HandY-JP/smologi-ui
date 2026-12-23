@@ -527,7 +527,7 @@ B2B は globals.css で `--surface` を同じ形式（`r g b`）で持ってい�
 
 - `ErrorScreen`: `kind`（`'404' | '403' | 'error'`）で言葉と数字が決まる。`title`・`body` で差し替え、`primary`・`secondary` は
   `{ label, href }` か `{ label, onClick }`、`contact` は「連絡する」のメール、`fullPage` は枠の無い画面で縦の真ん中に置く。
-  何も取りに行かない。塗りのボタンは 1 つだけ（403 は連絡が先、ほかは戻るが先。無ければ次のものが主になる）。
+  何も取りに行かない。塗りのボタンは 1 つだけ（403 で `primary` が無いときは連絡が主。ほかは `primary` が主で、連絡は小さいリンク）。
 - `adminContact(emails, { app, screen, name })`: 403 の「管理者に連絡する」。`supportContact(email, kind, { app, screen, name })`:
   スモロジの窓口。どちらも宛先が空なら `undefined`＝リンクを出さない。
   **管理者のアドレスは、ログイン中の人の自分の会社の分だけをサーバー側で調べて渡す**（ログイン前・ほかの会社の画面では渡さない）。

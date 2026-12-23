@@ -46,6 +46,11 @@ describe('ボタンと連絡先', () => {
     expect(mainLabels(missing)).toEqual(['ホームへ戻る']);
     expect(missing.querySelector('a[href^="mailto:"]')?.textContent).toBe('スモロジの窓口に連絡する');
   });
+  it('403 でも primary があればそれが主で、連絡は小さいリンク（ログイン前の窓口など）', () => {
+    const box = html(<ErrorScreen kind="403" primary={{ label: 'ログインする', href: '/login' }} contact={supportContact('desk@example.com', '403', context)} />);
+    expect(mainLabels(box)).toEqual(['ログインする']);
+    expect(box.querySelector('a[href^="mailto:"]')?.className).toContain('sm-error-link');
+  });
   it('宛先が無ければ連絡は出さず、残ったボタンが主になる', () => {
     expect(adminContact([], context)).toBeUndefined();
     for (const empty of [undefined, null, '', '  ']) expect(supportContact(empty, '404', context)).toBeUndefined();

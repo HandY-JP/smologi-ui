@@ -16,7 +16,7 @@ function Action({ action, main }) {
 }
 function ErrorScreen({ kind, title, body, primary, secondary, contact, fullPage = false }) {
   const copy = ERROR_SCREEN_COPY[kind];
-  const actions = (kind === "403" ? [contact, primary, secondary] : [primary, secondary, contact]).filter((a) => a != null);
+  const actions = (kind === "403" && !primary ? [contact, secondary] : [primary, secondary, contact]).filter((a) => a != null);
   const card = /* @__PURE__ */ jsxs("section", { className: "sm-error mx-auto w-full max-w-[848px]", children: [
     /* @__PURE__ */ jsx(FallingDigits, { text: copy.digits }),
     /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-2.5 px-4 pb-7 pt-6 text-center sm:px-6", children: [

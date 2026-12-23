@@ -38,7 +38,8 @@ function Action({ action, main }: { action: ErrorScreenAction | ErrorScreenConta
 
 export function ErrorScreen({ kind, title, body, primary, secondary, contact, fullPage = false }: ErrorScreenProps) {
   const copy = ERROR_SCREEN_COPY[kind];
-  const actions = (kind === '403' ? [contact, primary, secondary] : [primary, secondary, contact]).filter((a) => a != null);
+  // 403 で主ボタンの指定が無いときだけ、連絡（管理者あて）を主ボタンにする。ログイン前などで primary があれば、連絡は小さいリンク。
+  const actions = (kind === '403' && !primary ? [contact, secondary] : [primary, secondary, contact]).filter((a) => a != null);
   const card = (
     <section className="sm-error mx-auto w-full max-w-[848px]">
       <FallingDigits text={copy.digits} />
